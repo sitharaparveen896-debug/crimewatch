@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { useAction } from "@/components/admin/useAction";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export type FieldSpec =
   | { name: string; label: string; type: "text" | "email" | "password" | "color"; hint?: string; maxLength?: number; required?: boolean; wide?: boolean }
@@ -78,6 +79,8 @@ export function RecordForm({ fields, initial, endpoint, method, submitLabel, res
                       </option>
                     ))}
                   </select>
+                ) : f.type === "password" ? (
+                  <PasswordInput {...common} maxLength={f.maxLength} autoComplete="new-password" value={String(values[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} />
                 ) : (
                   <input
                     {...common}
@@ -87,7 +90,7 @@ export function RecordForm({ fields, initial, endpoint, method, submitLabel, res
                     min={f.type === "number" ? f.min : undefined}
                     max={f.type === "number" ? f.max : undefined}
                     maxLength={"maxLength" in f ? f.maxLength : undefined}
-                    autoComplete={f.type === "password" ? "new-password" : "off"}
+                    autoComplete="off"
                     value={String(values[f.name] ?? "")}
                     onChange={(e) => set(f.name, e.target.value)}
                   />

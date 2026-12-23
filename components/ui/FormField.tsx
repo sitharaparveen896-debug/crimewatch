@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
@@ -15,7 +16,11 @@ export function FormField({ id, label, error, hint, ...input }: Props) {
       <label htmlFor={id} className="label">
         {label}
       </label>
-      <input id={id} className="input" aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...input} />
+      {input.type === "password" ? (
+        <PasswordInput id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...input} />
+      ) : (
+        <input id={id} className="input" aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...input} />
+      )}
       {hint && (
         <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
           {hint}

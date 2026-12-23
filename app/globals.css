@@ -144,6 +144,11 @@ h3 {
   }
 }
 
+/* Edge adds its own eye to password fields; ours works in every browser. */
+input::-ms-reveal {
+  display: none;
+}
+
 /* iOS Safari zooms the page when a focused field is under 16px. */
 @supports (-webkit-touch-callout: none) {
   input,
