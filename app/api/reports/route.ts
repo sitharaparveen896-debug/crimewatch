@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   if (length > MAX_UPLOAD_BYTES + 256 * 1024) return jsonError(413, "The upload is too large. Images must be 5 MB or smaller.", { fieldErrors: { image: "Images must be 5 MB or smaller." } });
 
   const user = await getCurrentUser();
-  const limited = rateLimitAll([
+  const limited = await rateLimitAll([
     [`report:ip:${clientIp(req)}`, RATE_RULES.report],
     user ? [`report:user:${user.id}`, RATE_RULES.report] : ["report:anon:global", RATE_RULES.reportAnonGlobal],
   ]);

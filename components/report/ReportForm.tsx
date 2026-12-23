@@ -6,7 +6,7 @@ import { AlertTriangle, Check, Copy, ImagePlus, ShieldAlert, X } from "lucide-re
 import { apiFetch } from "@/lib/api-client";
 import { localModerate } from "@/lib/ai/local";
 import { ACCEPTED_IMAGE_EXT, ACCEPTED_IMAGE_TYPES, reportSchema } from "@/lib/validation-report";
-import { MAX_UPLOAD_BYTES } from "@/lib/constants";
+import { shrinkImage } from "@/lib/shrink-image";
 import { FormField } from "@/components/ui/FormField";
 import { useToast } from "@/components/ui/Toast";
 
@@ -29,6 +29,8 @@ interface SubmitResult {
 
 const EMPTY = { title: "", description: "", category: "", area: "", observedAt: "", contact: "", anonymous: false };
 const DESCRIPTION_MAX = 3000;
+/** After shrinking. Vercel refuses requests over about 4.5 MB. */
+const MAX_SEND_BYTES = 4 * 1024 * 1024;
 
 function omit(o: Record<string, string>, key: string): Record<string, string> {
   const copy = { ...o };
@@ -76,21 +78,23 @@ export function ReportForm({ categories, areas, user }: Props) {
     if (errors[k]) setErrors((s) => omit(s, k));
   };
 
-  function onPickImage(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0] ?? null;
+  async function onPickImage(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.target;
+    const file = input.files?.[0] ?? null;
     setErrors((s) => omit(s, "image"));
     if (!file) return;
     if (!(ACCEPTED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
       setErrors((s) => ({ ...s, image: "Only JPG, PNG or WebP images are accepted." }));
-      e.target.value = "";
+      input.value = "";
       return;
     }
-    if (file.size > MAX_UPLOAD_BYTES) {
-      setErrors((s) => ({ ...s, image: `This image is ${(file.size / 1024 / 1024).toFixed(1)} MB. Images must be 5 MB or smaller.` }));
-      e.target.value = "";
+    const ready = await shrinkImage(file);
+    if (ready.size > MAX_SEND_BYTES) {
+      setErrors((s) => ({ ...s, image: `This image is ${(ready.size / 1024 / 1024).toFixed(1)} MB. Please choose one under 4 MB.` }));
+      input.value = "";
       return;
     }
-    showImage(file);
+    showImage(ready);
   }
 
   function clearImage() {
@@ -398,7 +402,7 @@ function ImagePicker({
         >
           <ImagePlus aria-hidden className="size-6 text-faint" />
           <span className="font-semibold text-ink">Add a photo</span>
-          <span className="text-xs text-muted">JPG, PNG or WebP, up to 5 MB</span>
+          <span className="text-xs text-muted">JPG, PNG or WebP. Large photos are made smaller.</span>
           <input
             ref={inputRef}
             type="file"

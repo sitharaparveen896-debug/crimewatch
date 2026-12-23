@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   const csrf = checkSameOrigin(req);
   if (csrf) return csrf;
   const user = await getCurrentUser();
-  const limited = rateLimitAll([
+  const limited = await rateLimitAll([
     [`flag:${clientIp(req)}`, RATE_RULES.flag],
     [user ? `flag-user:${user.id}` : "flag:anon-global", user ? RATE_RULES.flag : { limit: 100, windowMs: 60 * 60 * 1000 }],
   ]);

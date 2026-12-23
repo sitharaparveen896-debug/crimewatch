@@ -24,7 +24,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/reports/[id
   if (csrf) return csrf;
   const auth = await requireApiUser();
   if (auth instanceof Response) return auth;
-  const limited = rateLimit(`comment:${auth.id}`, RATE_RULES.comment);
+  const limited = await rateLimit(`comment:${auth.id}`, RATE_RULES.comment);
   if (limited) return limited;
 
   const { id } = await ctx.params;

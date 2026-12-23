@@ -1,16 +1,22 @@
-// CrimeWatch Kochi — local SQLite schema (Prisma 6).
+// CrimeWatch Kochi — PostgreSQL schema (Prisma 6), hosted on Supabase.
 //
 // Enum-like fields are stored as String and validated in TypeScript
-// (see lib/constants.ts) so the schema stays portable to PostgreSQL later
-// (SRS 12.1). JSON payloads are stored as String for the same reason.
+// (see lib/constants.ts). JSON payloads are stored as String.
+//
+// Supabase exposes the public schema through its REST API. Every new table
+// needs ENABLE ROW LEVEL SECURITY in its migration (no policies): the app
+// connects as the table owner, and the public API then sees nothing.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  /// Transaction pooler (port 6543), used by the app
+  url       = env("DATABASE_URL")
+  /// Session pooler (port 5432), used by migrations
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -293,4 +299,14 @@ model Setting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+/// Fixed-window rate limits, shared by every server instance (NFR-08).
+/// The key is a keyed hash, so no IP address is stored.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }

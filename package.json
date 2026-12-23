@@ -9,10 +9,10 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "postinstall": "prisma generate",
-    "setup": "node scripts/setup-env.mjs && prisma generate && prisma db push && npm run db:seed",
-    "db:push": "prisma db push",
+    "setup": "node scripts/setup-env.mjs && prisma generate",
+    "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma db push --force-reset && npm run db:seed",
+    "db:seed:live": "tsx prisma/seed.ts --live",
     "db:studio": "prisma studio"
   },
   "dependencies": {

@@ -1,8 +1,11 @@
 /**
  * CrimeWatch Kochi — demo seed.
  *
- * Idempotent: wipes every table and the demo image folder, then recreates
- * everything. Run with `npm run db:seed` (or `npm run db:reset` to also
+ * Demo mode (default) wipes every table, then recreates everything, so it
+ * refuses to run on a database that has users unless SEED_RESET=yes.
+ * `--live` never deletes: it fills an EMPTY database with settings, areas,
+ * categories, tips and the staff accounts from ADMIN_EMAIL / ADMIN_PASSWORD
+ * and POLICE_EMAIL / POLICE_PASSWORD, with no demo posts or logins. Run with `npm run db:seed` (or `npm run db:reset` to also
  * recreate the schema).
  *
  * ALL CONTENT HERE IS GENERIC DEMO DATA. No real people, no real incidents.
@@ -12,7 +15,8 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import sharp from "sharp";
-import { mkdir, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import {
   BCRYPT_COST,
@@ -364,6 +368,7 @@ function escapeXml(s: string) {
 }
 
 async function makeDemoImage(file: string, colour: string, label: string, areaName: string) {
+  if (existsSync(path.join(DEMO_DIR, file))) return;
   const svg = `
   <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900">
     <defs>
@@ -382,7 +387,106 @@ async function makeDemoImage(file: string, colour: string, label: string, areaNa
   await sharp(Buffer.from(svg)).webp({ quality: 80 }).toFile(path.join(DEMO_DIR, file));
 }
 
+type CategoryMap = Map<string, { id: string; colour: string; name: string }>;
+type AreaMap = Map<string, { id: string; lat: number; lng: number; name: string }>;
+
+async function seedTips(categories: CategoryMap) {
+  /* Safety tips: two per category + general tips */
+  const TIPS: Record<string, [string, string][]> = {
+    "drug-trafficking": [
+      ["Talk early, talk often", "Open conversations with teenagers about peer pressure and substances reduce risk. Counselling support is available through school and district programmes."],
+      ["Never carry unknown packages", "Do not agree to carry parcels or bags for strangers, even for payment. You may be held responsible for the contents."],
+    ],
+    "human-trafficking": [
+      ["Verify job offers", "Check that overseas recruiters are registered with the official emigration authorities. Never hand over your passport to an agent."],
+      ["Know the signs", "Someone who seems controlled by another person, lacks their own ID, or cannot move freely may need help. Call 112 instead of intervening yourself."],
+    ],
+    harassment: [
+      ["Share your live location", "When travelling late, share your live location with a trusted contact and choose well-lit, busy routes."],
+      ["Save helplines", "Save 112 and the women's helpline 1091 on speed dial. Many phones also support an SOS shortcut — set it up today."],
+    ],
+    cybercrime: [
+      ["OTPs are private", "No bank, courier or police officer will ever ask for your OTP, UPI PIN or password."],
+      ["Act fast after fraud", "Call 1930 or file at cybercrime.gov.in within the first hours — quick reporting improves the chance of freezing funds."],
+    ],
+    "theft-robbery": [
+      ["Phones away from the kerb", "Hold phones on the side away from traffic and avoid using them at road edges."],
+      ["Double-lock two-wheelers", "Use a disc lock in addition to the steering lock and park in lit, busy spots."],
+    ],
+    "public-nuisance": [
+      ["Avoid confrontation", "Move away from aggressive or intoxicated groups and report to the local police station instead of engaging."],
+      ["Agree prices up front", "For guides, autos and services, agree the price before starting to avoid disputes."],
+    ],
+    "traffic-safety": [
+      ["Be visible at night", "Wear light-coloured clothing when walking at night and use pedestrian crossings."],
+      ["Helmets save lives", "Always wear a properly fastened helmet, including pillion riders."],
+    ],
+    other: [
+      ["Trust your instincts", "If a place or situation feels unsafe, leave and move to a public, staffed location."],
+      ["Know your nearest help points", "Note police aid posts, hospitals and staffed counters near places you visit often."],
+    ],
+  };
+  for (const [slug, tips] of Object.entries(TIPS)) {
+    for (const [i, [title, body]] of tips.entries()) {
+      await db.safetyTip.create({ data: { categoryId: categories.get(slug)!.id, title, body, sortOrder: i } });
+    }
+  }
+  await db.safetyTip.createMany({
+    data: [
+      { title: "Emergencies: call 112", body: "112 connects to police, fire and ambulance anywhere in India. This platform is not a substitute for reporting to police.", sortOrder: 0 },
+      { title: "Report facts, not names", body: "When sharing a concern, describe what you observed, where and when. Do not name or photograph private individuals.", sortOrder: 1 },
+    ],
+  });
+}
+
+function staffFromEnv() {
+  return ([["ADMIN", "Administrator", "Moderator-1001"], ["POLICE", "Police liaison", "Liaison-2001"]] as const).map(([role, name, alias]) => {
+    const email = process.env[`${role}_EMAIL`]?.trim().toLowerCase();
+    const password = process.env[`${role}_PASSWORD`];
+    if (!email || !password || password.length < 12) throw new Error(`Set ${role}_EMAIL and ${role}_PASSWORD (12 characters or more).`);
+    return { role, name, alias, email, password };
+  });
+}
+
+async function seedBase(): Promise<{ categories: CategoryMap; areas: AreaMap }> {
+  /* Settings */
+  await db.setting.create({
+    data: { key: CONCERN_SETTINGS_KEY, value: JSON.stringify(DEFAULT_CONCERN_THRESHOLDS) },
+  });
+
+  /* Categories */
+  const categories = new Map() as CategoryMap;
+  for (const [i, c] of DEFAULT_CATEGORIES.entries()) {
+    const row = await db.category.create({ data: { ...c, sortOrder: i } });
+    categories.set(c.slug, { id: row.id, colour: row.colour, name: row.name });
+  }
+
+  /* Areas */
+  const areas = new Map() as AreaMap;
+  for (const a of AREAS) {
+    const row = await db.area.create({
+      data: { name: a.name, slug: a.slug, latitude: a.lat, longitude: a.lng, radiusMeters: a.radius, description: a.description },
+    });
+    areas.set(a.slug, { id: row.id, lat: a.lat, lng: a.lng, name: a.name });
+  }
+  return { categories, areas };
+}
+
+async function live() {
+  const staff = staffFromEnv();
+  if ((await db.user.count()) + (await db.category.count()) + (await db.report.count()) > 0) throw new Error("This database already has data. Live seeding only fills an empty database.");
+  const { categories } = await seedBase();
+  await seedTips(categories);
+  for (const { password, ...u } of staff) await db.user.create({ data: { ...u, passwordHash: await bcrypt.hash(password, BCRYPT_COST) } });
+  await db.auditLog.create({ data: { actorId: null, action: "DATABASE_SEEDED", targetType: "SYSTEM", details: JSON.stringify({ mode: "live" }) } });
+  console.log("Live seed complete:", { areas: await db.area.count(), categories: await db.category.count(), tips: await db.safetyTip.count(), staff: staff.length, posts: await db.report.count() });
+}
+
 async function main() {
+  if (process.argv.includes("--live")) return live();
+  if ((await db.user.count()) > 0 && process.env.SEED_RESET !== "yes") {
+    throw new Error("This database already has users. Demo seeding would delete everything in it. Set SEED_RESET=yes only for a test database.");
+  }
   console.log("Resetting tables…");
   // Order matters for foreign keys.
   await db.auditLog.deleteMany();
@@ -401,29 +505,9 @@ async function main() {
   await db.user.deleteMany();
   await db.setting.deleteMany();
 
-  await rm(DEMO_DIR, { recursive: true, force: true });
   await mkdir(DEMO_DIR, { recursive: true });
 
-  /* Settings */
-  await db.setting.create({
-    data: { key: CONCERN_SETTINGS_KEY, value: JSON.stringify(DEFAULT_CONCERN_THRESHOLDS) },
-  });
-
-  /* Categories */
-  const categories = new Map<string, { id: string; colour: string; name: string }>();
-  for (const [i, c] of DEFAULT_CATEGORIES.entries()) {
-    const row = await db.category.create({ data: { ...c, sortOrder: i } });
-    categories.set(c.slug, { id: row.id, colour: row.colour, name: row.name });
-  }
-
-  /* Areas */
-  const areas = new Map<string, { id: string; lat: number; lng: number; name: string }>();
-  for (const a of AREAS) {
-    const row = await db.area.create({
-      data: { name: a.name, slug: a.slug, latitude: a.lat, longitude: a.lng, radiusMeters: a.radius, description: a.description },
-    });
-    areas.set(a.slug, { id: row.id, lat: a.lat, lng: a.lng, name: a.name });
-  }
+  const { categories, areas } = await seedBase();
 
   /* Users */
   const users: Record<string, { id: string; alias: string }> = {};
@@ -657,52 +741,7 @@ async function main() {
     ],
   });
 
-  /* Safety tips: two per category + general tips */
-  const TIPS: Record<string, [string, string][]> = {
-    "drug-trafficking": [
-      ["Talk early, talk often", "Open conversations with teenagers about peer pressure and substances reduce risk. Counselling support is available through school and district programmes."],
-      ["Never carry unknown packages", "Do not agree to carry parcels or bags for strangers, even for payment. You may be held responsible for the contents."],
-    ],
-    "human-trafficking": [
-      ["Verify job offers", "Check that overseas recruiters are registered with the official emigration authorities. Never hand over your passport to an agent."],
-      ["Know the signs", "Someone who seems controlled by another person, lacks their own ID, or cannot move freely may need help. Call 112 instead of intervening yourself."],
-    ],
-    harassment: [
-      ["Share your live location", "When travelling late, share your live location with a trusted contact and choose well-lit, busy routes."],
-      ["Save helplines", "Save 112 and the women's helpline 1091 on speed dial. Many phones also support an SOS shortcut — set it up today."],
-    ],
-    cybercrime: [
-      ["OTPs are private", "No bank, courier or police officer will ever ask for your OTP, UPI PIN or password."],
-      ["Act fast after fraud", "Call 1930 or file at cybercrime.gov.in within the first hours — quick reporting improves the chance of freezing funds."],
-    ],
-    "theft-robbery": [
-      ["Phones away from the kerb", "Hold phones on the side away from traffic and avoid using them at road edges."],
-      ["Double-lock two-wheelers", "Use a disc lock in addition to the steering lock and park in lit, busy spots."],
-    ],
-    "public-nuisance": [
-      ["Avoid confrontation", "Move away from aggressive or intoxicated groups and report to the local police station instead of engaging."],
-      ["Agree prices up front", "For guides, autos and services, agree the price before starting to avoid disputes."],
-    ],
-    "traffic-safety": [
-      ["Be visible at night", "Wear light-coloured clothing when walking at night and use pedestrian crossings."],
-      ["Helmets save lives", "Always wear a properly fastened helmet, including pillion riders."],
-    ],
-    other: [
-      ["Trust your instincts", "If a place or situation feels unsafe, leave and move to a public, staffed location."],
-      ["Know your nearest help points", "Note police aid posts, hospitals and staffed counters near places you visit often."],
-    ],
-  };
-  for (const [slug, tips] of Object.entries(TIPS)) {
-    for (const [i, [title, body]] of tips.entries()) {
-      await db.safetyTip.create({ data: { categoryId: categories.get(slug)!.id, title, body, sortOrder: i } });
-    }
-  }
-  await db.safetyTip.createMany({
-    data: [
-      { title: "Emergencies: call 112", body: "112 connects to police, fire and ambulance anywhere in India. This platform is not a substitute for reporting to police.", sortOrder: 0 },
-      { title: "Report facts, not names", body: "When sharing a concern, describe what you observed, where and when. Do not name or photograph private individuals.", sortOrder: 1 },
-    ],
-  });
+  await seedTips(categories);
 
   await db.auditLog.create({
     data: { actorId: admin.id, action: "REPORT_REJECTED", targetType: "REPORT", targetId: rejected.id, details: JSON.stringify({ reason: "Targets a private household" }) },

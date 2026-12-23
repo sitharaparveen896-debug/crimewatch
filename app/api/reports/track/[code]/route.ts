@@ -10,7 +10,7 @@ import { analyzeReportSafely } from "@/lib/ai/analyze";
 
 /** Status by tracking code, no account needed (FR-12, UC-09). */
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/reports/track/[code]">) {
-  const limited = rateLimitAll([
+  const limited = await rateLimitAll([
     [`track:ip:${clientIp(req)}`, RATE_RULES.track],
     ["track:global", RATE_RULES.trackGlobal],
   ]);
@@ -35,7 +35,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/reports/tr
   const { code: raw } = await ctx.params;
   const code = normaliseTrackingCode(decodeURIComponent(raw));
   if (!code) return jsonError(400, "That does not look like a tracking code. It looks like CW-ABCD-1234.");
-  const limited = rateLimitAll([
+  const limited = await rateLimitAll([
     [`resubmit:ip:${clientIp(req)}`, RATE_RULES.resubmit],
     [`resubmit:code:${code}`, RATE_RULES.resubmit],
   ]);

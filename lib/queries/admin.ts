@@ -78,7 +78,7 @@ export async function getQueue(f: QueueFilters): Promise<{ items: QueueItem[]; t
   else if (f.view !== "all") where.status = f.view;
   if (f.category) where.category = { slug: f.category };
   if (f.area) where.area = { slug: f.area };
-  if (f.q) where.OR = [{ title: { contains: f.q } }, { description: { contains: f.q } }, { trackingCode: { contains: f.q.toUpperCase() } }];
+  if (f.q) where.OR = [{ title: { contains: f.q, mode: "insensitive" } }, { description: { contains: f.q, mode: "insensitive" } }, { trackingCode: { contains: f.q.toUpperCase() } }];
 
   const [rows, total, cats] = await Promise.all([
     db.report.findMany({

@@ -144,7 +144,7 @@ export async function getFeed(f: FeedFilters, userId: string | null) {
 
   if (f.q) {
     // SQLite LIKE is case-insensitive for ASCII.
-    and.push({ OR: [{ title: { contains: f.q } }, { publishedSummary: { contains: f.q } }, { description: { contains: f.q } }] });
+    and.push({ OR: [{ title: { contains: f.q, mode: "insensitive" } }, { publishedSummary: { contains: f.q, mode: "insensitive" } }, { description: { contains: f.q, mode: "insensitive" } }] });
   }
   if (f.category) and.push({ category: { slug: f.category } });
   if (f.area) and.push({ area: { slug: f.area } });

@@ -1,17 +1,15 @@
 import "server-only";
+import { createHmac } from "node:crypto";
+import { db } from "@/lib/db";
 import { jsonError } from "@/lib/http";
 
 /**
- * In-memory fixed-window rate limiter (NFR-08). Suitable for the single
- * local Node process this app runs as; state resets on restart.
+ * Fixed-window rate limiter (NFR-08) in the database, because a serverless
+ * host runs many short-lived copies of the app that share no memory. Keys can
+ * contain an IP address, so only a keyed hash is stored, and expired rows are
+ * deleted.
  */
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
-
-const globalStore = globalThis as unknown as { __cwkRate?: Map<string, Bucket> };
-const buckets = (globalStore.__cwkRate ??= new Map<string, Bucket>());
+const hashKey = (key: string) => createHmac("sha256", process.env.SESSION_SECRET ?? "dev-only").update(key).digest("hex");
 
 export interface RateRule {
   limit: number;
@@ -40,32 +38,27 @@ export const RATE_RULES = {
 } satisfies Record<string, RateRule>;
 
 /** Applies several limits; every bucket is counted, the first one over its limit answers. */
-export function rateLimitAll(checks: [key: string, rule: RateRule][]): Response | null {
-  let blocked: Response | null = null;
-  for (const [key, rule] of checks) {
-    const res = rateLimit(key, rule);
-    blocked ??= res;
-  }
-  return blocked;
+export async function rateLimitAll(checks: [key: string, rule: RateRule][]): Promise<Response | null> {
+  const results = await Promise.all(checks.map(([key, rule]) => rateLimit(key, rule)));
+  return results.find((r) => r !== null) ?? null;
 }
 
 /** Returns a 429 response when the key is over its limit, otherwise null. */
-export function rateLimit(key: string, rule: RateRule): Response | null {
-  const now = Date.now();
-  if (buckets.size > 10_000) {
-    for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
+export async function rateLimit(rawKey: string, rule: RateRule): Promise<Response | null> {
+  const key = hashKey(rawKey);
+  const now = new Date();
+  const freshReset = new Date(now.getTime() + rule.windowMs);
+  // One atomic INSERT ... ON CONFLICT, so parallel requests are all counted.
+  let bucket = await db.rateLimit.upsert({ where: { key }, create: { key, count: 1, resetAt: freshReset }, update: { count: { increment: 1 } } });
+  if (bucket.resetAt <= now) {
+    // Window over: whoever matches the old resetAt restarts it, others count on top.
+    const restarted = await db.rateLimit.updateMany({ where: { key, resetAt: bucket.resetAt }, data: { count: 1, resetAt: freshReset } });
+    bucket = restarted.count ? { key, count: 1, resetAt: freshReset } : await db.rateLimit.update({ where: { key }, data: { count: { increment: 1 } } });
   }
-  const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + rule.windowMs });
-    return null;
-  }
-  bucket.count += 1;
-  if (bucket.count > rule.limit) {
-    const retryAfter = Math.ceil((bucket.resetAt - now) / 1000);
-    const res = jsonError(429, `Too many attempts. Please try again in ${Math.ceil(retryAfter / 60)} minute(s).`);
-    res.headers.set("Retry-After", String(retryAfter));
-    return res;
-  }
-  return null;
+  if (Math.random() < 0.05) await db.rateLimit.deleteMany({ where: { resetAt: { lt: now } } });
+  if (bucket.count <= rule.limit) return null;
+  const retryAfter = Math.max(1, Math.ceil((bucket.resetAt.getTime() - now.getTime()) / 1000));
+  const res = jsonError(429, `Too many attempts. Please try again in ${Math.ceil(retryAfter / 60)} minute(s).`);
+  res.headers.set("Retry-After", String(retryAfter));
+  return res;
 }

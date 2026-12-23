@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy notice"
-      updated="22 December 2026"
+      updated="23 December 2026"
       intro={<p>We collect as little as we need to run a moderated awareness platform, and we never show your identity publicly.</p>}
     >
       <InfoSection id="collect" title="What we collect">
@@ -34,10 +34,14 @@ export default function PrivacyPage() {
             <strong>Comments, reactions and flags</strong> that you make while signed in.
           </li>
           <li>
-            <strong>Technical:</strong> a session cookie (HTTP-only, valid for {SESSION_TTL_DAYS} days). Your IP address is used briefly in memory to limit spam. It is not
-            written to the database.
+            <strong>Technical:</strong> a session cookie (HTTP-only, valid for {SESSION_TTL_DAYS} days). To limit spam, we keep a scrambled code made from your IP address
+            for a short time. The address itself is not written to our database.
           </li>
         </ul>
+        <p>
+          The website runs on Vercel, and the database and images are stored with Supabase in London, United Kingdom. Both process data on our behalf and may keep short-term
+          technical logs, which can include IP addresses.
+        </p>
         <p>We do not use advertising or analytics trackers. The map loads tiles from OpenStreetMap, which receives your IP address like any website you visit.</p>
       </InfoSection>
 
@@ -58,7 +62,7 @@ export default function PrivacyPage() {
       <InfoSection id="ai" title="AI processing">
         <p>
           To help moderators, new reports and comments are checked automatically. If the operator has set up the Anthropic Claude API, the check is done by Claude. Otherwise it is
-          done by local rules on our own server, and nothing leaves the server.
+          done by fixed rules inside this website, and no AI service receives the text.
         </p>
         <ul>
           <li>

@@ -1,9 +1,9 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { MAX_UPLOAD_BYTES } from "@/lib/constants";
+import { putImage, removeImage } from "@/lib/storage";
 
 /**
  * Report image handling (FR-11, NFR-09):
@@ -11,7 +11,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/constants";
  *   2. at most 5 MB
  *   3. decoded and re-encoded by sharp: EXIF/GPS/XMP/ICC metadata is dropped,
  *      orientation is applied first so the photo still displays upright
- *   4. written as .webp under public/uploads/reports with a random name;
+ *   4. stored as .webp with a random name (see lib/storage.ts);
  *      the original bytes and filename are never stored or served
  */
 
@@ -21,7 +21,6 @@ const EXTENSIONS: Record<string, Kind> = { jpg: "jpeg", jpeg: "jpeg", png: "png"
 const MIME: Record<string, Kind> = { "image/jpeg": "jpeg", "image/jpg": "jpeg", "image/pjpeg": "jpeg", "image/png": "png", "image/webp": "webp" };
 
 export const UPLOAD_PUBLIC_PREFIX = "/uploads/reports";
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads", "reports");
 const MAX_DIMENSION = 1600;
 
 export class UploadError extends Error {}
@@ -60,16 +59,13 @@ export async function saveReportImage(file: File): Promise<string> {
     throw new UploadError("This image could not be read. Try a different JPG, PNG or WebP file.");
   }
 
-  await mkdir(UPLOAD_DIR, { recursive: true });
   const name = `${randomBytes(16).toString("hex")}.webp`;
-  await writeFile(path.join(UPLOAD_DIR, name), output, { flag: "wx" });
+  await putImage(name, output);
   return `${UPLOAD_PUBLIC_PREFIX}/${name}`;
 }
 
 /** Best-effort cleanup when the report insert fails after the image was written. */
 export async function deleteReportImage(publicPath: string): Promise<void> {
   if (!publicPath.startsWith(`${UPLOAD_PUBLIC_PREFIX}/`)) return;
-  const name = path.basename(publicPath);
-  if (!/^[a-f0-9]{32}\.webp$/.test(name)) return;
-  await unlink(path.join(UPLOAD_DIR, name)).catch(() => {});
+  await removeImage(path.basename(publicPath));
 }

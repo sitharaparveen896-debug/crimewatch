@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const { email, password } = parsed.data;
 
   // Per IP and per target account (the account key cannot be dodged by forging headers).
-  const limited = rateLimitAll([
+  const limited = await rateLimitAll([
     [`login:${clientIp(req)}`, RATE_RULES.login],
     [`login-account:${email}`, RATE_RULES.loginAccount],
   ]);

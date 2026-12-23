@@ -12,7 +12,7 @@ import { startSession } from "@/lib/auth";
 export async function POST(req: NextRequest) {
   const csrf = checkSameOrigin(req);
   if (csrf) return csrf;
-  const limited = rateLimitAll([
+  const limited = await rateLimitAll([
     [`register:${clientIp(req)}`, RATE_RULES.register],
     ["register:global", RATE_RULES.registerGlobal],
   ]);

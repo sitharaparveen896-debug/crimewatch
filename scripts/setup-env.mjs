@@ -1,5 +1,5 @@
-// Creates .env (read by the Prisma CLI) and .env.local (read by Next.js)
-// from .env.example if they do not exist yet, generating a SESSION_SECRET.
+// Creates .env (read by the Prisma CLI) and .env.local (read by Next.js) if
+// they do not exist yet, generating a SESSION_SECRET. Fill in the database URLs.
 // Safe to run repeatedly: existing files are never overwritten.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 const example = readFileSync(".env.example", "utf8");
 
 if (!existsSync(".env")) {
-  writeFileSync(".env", '# Read by the Prisma CLI. Secrets live in .env.local.\nDATABASE_URL="file:./dev.db"\n');
+  writeFileSync(".env", '# Read by the Prisma CLI.\nDATABASE_URL=""\nDIRECT_URL=""\n');
   console.log("Created .env");
 } else {
   console.log(".env already exists — left unchanged");
