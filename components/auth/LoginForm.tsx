@@ -2,11 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api-client";
 import { loginSchema, safeNextPath } from "@/lib/validation";
 import { FormField } from "@/components/ui/FormField";
-import { useToast } from "@/components/ui/Toast";
 
 const DEMO_ACCOUNTS = [
   { label: "Citizen", email: "citizen@demo.local", password: "citizen123" },
@@ -15,9 +14,7 @@ const DEMO_ACCOUNTS = [
 ];
 
 export function LoginForm({ showDemo }: { showDemo: boolean }) {
-  const router = useRouter();
   const params = useSearchParams();
-  const toast = useToast();
   const next = safeNextPath(params.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,16 +35,20 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
     setErrors({});
     setPending(true);
     const res = await apiFetch<{ user: { alias: string; role: string } }>("/api/auth/login", { method: "POST", json: parsed.data });
-    setPending(false);
     if (!res.ok) {
+      setPending(false);
       setErrors(res.error.fieldErrors ?? {});
       setFormError(res.error.error);
       return;
     }
-    toast(`Welcome back, ${res.data.user.alias}.`);
-    const dest = next !== "/" ? next : res.data.user.role === "ADMIN" ? "/admin" : res.data.user.role === "POLICE" ? "/police" : "/";
-    router.push(dest);
-    router.refresh();
+    const { role } = res.data.user;
+    const home = role === "ADMIN" ? "/admin" : role === "POLICE" ? "/police" : "/";
+    // Do not send someone to a staff area their role cannot open.
+    const staffArea = next.match(/^\/(admin|police)(?=[/?#]|$)/)?.[0];
+    const dest = next === "/" || (staffArea && staffArea !== home) ? home : next;
+    // A full page load drops anything cached while logged out. The button stays
+    // busy until the next page appears.
+    window.location.replace(dest);
   }
 
   return (

@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
+import { io } from "next/cache";
 import { ArrowRight } from "lucide-react";
-import { getAdminStats, getAuditLog } from "@/lib/queries/admin";
+import { getAdminStats, getAuditLog, getQueue } from "@/lib/queries/admin";
 import { claudeConfigured } from "@/lib/ai/claude";
 import { relativeTime } from "@/lib/format";
+import { REPORT_STATUS_LABEL, type ReportStatus } from "@/lib/constants";
+import { RiskBadge } from "@/components/admin/RiskBadge";
+import { AutoRefresh } from "@/components/ui/AutoRefresh";
 
 export const metadata: Metadata = { title: "Admin dashboard" };
 
@@ -31,8 +36,52 @@ function Bars({ rows, empty }: { rows: { name: string; count: number; colour?: s
   );
 }
 
-export default async function AdminPage() {
-  const [s, recent] = await Promise.all([getAdminStats(), getAuditLog({ page: 1, action: "", targetType: "" })]);
+function Loading({ className }: { className: string }) {
+  return <div aria-hidden className={`animate-pulse rounded-2xl bg-tint ${className}`} />;
+}
+
+/** The reports themselves, so a new one is visible without opening the queue. */
+async function ReportsToReview() {
+  await io(); // relative ages
+  const { items, total } = await getQueue({ view: "open", category: "", area: "", q: "" });
+  return (
+    <section aria-labelledby="to-review" className="card space-y-3 p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="to-review" className="font-bold text-ink">
+          Reports to review <span className="text-sm font-normal text-faint">({total})</span>
+        </h2>
+        <Link href="/admin/queue" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">
+          See all
+        </Link>
+      </div>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted">No reports are waiting. New ones appear here as they arrive.</p>
+      ) : (
+        <ul className="divide-y divide-edge">
+          {items.slice(0, 5).map((r) => (
+            <li key={r.id}>
+              <Link href={`/admin/queue/${r.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-tint">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-ink">{r.title}</span>
+                  <span className="block text-xs text-muted">
+                    {r.category.name}, {r.area.name}. {r.anonymous ? "Anonymous" : "Linked account"}, {relativeTime(r.createdAt)}. {REPORT_STATUS_LABEL[r.status as ReportStatus]}
+                  </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {r.ai && <RiskBadge level={r.ai.riskLevel} />}
+                  <ArrowRight aria-hidden className="size-4 text-faint" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+async function Stats() {
+  const s = await getAdminStats();
   const tiles: { label: string; value: number; href: string; tone?: "alert" | "accent"; hint?: string }[] = [
     { label: "Awaiting review", value: s.pending, href: "/admin/queue?view=PENDING", tone: "accent", hint: `${s.highRisk} high-risk open` },
     { label: "In review", value: s.inReview, href: "/admin/queue?view=IN_REVIEW", hint: `${s.escalated} escalated` },
@@ -45,19 +94,7 @@ export default async function AdminPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink">Admin dashboard</h1>
-          <p className="text-sm text-muted">
-            AI triage: <strong className="text-ink">{claudeConfigured() ? "Claude (with local checks)" : "Local analysis (no API key set)"}</strong>. AI only advises; every decision is yours.
-          </p>
-        </div>
-        <Link href="/admin/queue" className="btn btn-primary">
-          Open moderation queue <ArrowRight aria-hidden className="size-4" />
-        </Link>
-      </div>
-
+    <>
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (
           <Link
@@ -86,7 +123,14 @@ export default async function AdminPage() {
           <Bars rows={s.byArea.slice(0, 10).map((a) => ({ ...a, href: `/admin/queue?view=all&area=${a.slug}` }))} empty="No reports in the last 30 days." />
         </section>
       </div>
+    </>
+  );
+}
 
+async function RecentActivity() {
+  await io(); // relative ages
+  const recent = await getAuditLog({ page: 1, action: "", targetType: "" });
+  return (
       <section aria-labelledby="recent" className="card space-y-3 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 id="recent" className="font-bold text-ink">
@@ -109,6 +153,34 @@ export default async function AdminPage() {
           ))}
         </ul>
       </section>
+  );
+}
+
+/** Each block streams in on its own, so the page opens without waiting for every count. */
+export default function AdminPage() {
+  return (
+    <div className="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-4">
+      <AutoRefresh />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-ink">Admin dashboard</h1>
+          <p className="text-sm text-muted">
+            AI triage: <strong className="text-ink">{claudeConfigured() ? "Claude (with local checks)" : "Local analysis (no API key set)"}</strong>. AI only advises; every decision is yours.
+          </p>
+        </div>
+        <Link href="/admin/queue" className="btn btn-primary">
+          Open moderation queue <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      </div>
+      <Suspense fallback={<Loading className="h-48" />}>
+        <ReportsToReview />
+      </Suspense>
+      <Suspense fallback={<Loading className="h-64" />}>
+        <Stats />
+      </Suspense>
+      <Suspense fallback={<Loading className="h-48" />}>
+        <RecentActivity />
+      </Suspense>
     </div>
   );
 }

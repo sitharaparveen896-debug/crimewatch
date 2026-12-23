@@ -44,6 +44,23 @@ export async function listReferrals(filter: PoliceFilter = "open") {
   return rows.map(serialise);
 }
 
+/**
+ * Context for the police list: how many reports moderators have yet to review
+ * (a number only, never their content) and recent posts that are already public.
+ */
+export async function getPoliceOverview() {
+  const [awaitingReview, published] = await Promise.all([
+    db.report.count({ where: { status: { in: ["PENDING", "IN_REVIEW", "CHANGES_REQUESTED"] }, deletedAt: null } }),
+    db.report.findMany({
+      where: { status: "PUBLISHED", deletedAt: null },
+      orderBy: { publishedAt: "desc" },
+      take: 10,
+      select: { id: true, title: true, publishedSummary: true, publishedAt: true, category: { select: { name: true, colour: true, icon: true } }, area: { select: { name: true } } },
+    }),
+  ]);
+  return { awaitingReview, published };
+}
+
 export async function getReferral(id: string) {
   if (!/^[a-z0-9]{10,40}$/i.test(id)) return null;
   const row = await db.referral.findFirst({

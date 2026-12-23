@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { io } from "next/cache";
-import { listReferrals, POLICE_FILTERS, type PoliceFilter } from "@/lib/queries/police";
+import { getPoliceOverview, listReferrals, POLICE_FILTERS, type PoliceFilter } from "@/lib/queries/police";
 import { POLICE_STATUS_LABEL, type PoliceStatus } from "@/lib/constants";
 import { formatDate, relativeTime } from "@/lib/format";
 import { CategoryChip } from "@/components/feed/CategoryChip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { AutoRefresh } from "@/components/ui/AutoRefresh";
 
 export const metadata: Metadata = { title: "Police referrals" };
 
@@ -17,10 +18,11 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
   const s = (Array.isArray(raw) ? raw[0] : raw) ?? "open";
   const filter = ((POLICE_FILTERS as readonly string[]).includes(s) ? s : "open") as PoliceFilter;
   await io();
-  const referrals = await listReferrals(filter);
+  const [referrals, overview] = await Promise.all([listReferrals(filter), getPoliceOverview()]);
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 px-3 py-6 sm:px-4">
+      <AutoRefresh />
       <div>
         <h1 className="text-2xl font-bold text-ink">Referred reports</h1>
         <p className="flex items-start gap-2 text-sm text-muted">
@@ -29,6 +31,11 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
           evidence.
         </p>
       </div>
+      {overview.awaitingReview > 0 && (
+        <p className="rounded-xl bg-tint px-3 py-2 text-sm text-ink ring-1 ring-edge">
+          <strong>{overview.awaitingReview}</strong> new report{overview.awaitingReview === 1 ? " is" : "s are"} waiting for a moderator. A report appears here once a moderator refers it.
+        </p>
+      )}
       <nav aria-label="Filter referrals" className="-mx-3 overflow-x-auto px-3">
         <ul className="flex gap-2">
           {POLICE_FILTERS.map((f) => (
@@ -66,6 +73,27 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
             </li>
           ))}
         </ul>
+      )}
+      {overview.published.length > 0 && (
+        <section aria-labelledby="public-h" className="card space-y-3 p-4 sm:p-5">
+          <h2 id="public-h" className="font-bold text-ink">
+            Recently published reports
+          </h2>
+          <ul className="divide-y divide-edge">
+            {overview.published.map((p) => (
+              <li key={p.id}>
+                <Link href={`/posts/${p.id}`} className="block space-y-1.5 py-3 hover:bg-tint">
+                  <span className="block text-sm font-semibold text-ink">{p.title}</span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                    <CategoryChip name={p.category.name} colour={p.category.colour} icon={p.category.icon} />
+                    <span>{p.area.name}</span>
+                    {p.publishedAt && <span>Published {relativeTime(p.publishedAt.toISOString())}</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

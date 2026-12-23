@@ -9,6 +9,7 @@ import { relativeTime } from "@/lib/format";
 import { CategoryChip } from "@/components/feed/CategoryChip";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { AutoRefresh } from "@/components/ui/AutoRefresh";
 import { FLAG_LABEL, RiskBadge, SourceBadge } from "@/components/admin/RiskBadge";
 
 export const metadata: Metadata = { title: "Moderation queue" };
@@ -43,6 +44,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
 
   return (
     <div className="mx-auto max-w-7xl space-y-4 px-3 py-6 sm:px-4">
+      <AutoRefresh />
       <div>
         <h1 className="text-2xl font-bold text-ink">Moderation queue</h1>
         <p className="text-sm text-muted">Escalated and high-risk reports come first, then oldest first. Nothing is public until you publish it.</p>
