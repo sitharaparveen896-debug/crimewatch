@@ -1,0 +1,225 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight, BellRing, ShieldCheck, Sparkles } from "lucide-react";
+import { io } from "next/cache";
+import { getCurrentUser } from "@/lib/auth";
+import { getConcernThresholds } from "@/lib/concern";
+import { getAreaDetail, MAP_WINDOWS, parseMapFilters } from "@/lib/queries/areas";
+import { getFeed, parseFeedFilters } from "@/lib/queries/feed";
+import { CONCERN_META } from "@/lib/constants";
+import { formatDate } from "@/lib/format";
+import { AreaMiniMap } from "@/components/map/AreaMiniMap";
+import { ConcernBadge, ConcernLegend } from "@/components/map/ConcernBadge";
+import { CategoryIcon } from "@/components/feed/CategoryIcon";
+import { AlertCard } from "@/components/feed/AlertBanner";
+import { PostCard } from "@/components/feed/PostCard";
+import { EmptyState } from "@/components/ui/EmptyState";
+
+export const metadata: Metadata = { title: "Area safety overview" };
+
+async function AreaOverview({ params, searchParams }: { params: PageProps<"/areas/[slug]">["params"]; searchParams: PageProps<"/areas/[slug]">["searchParams"] }) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  await io(); // relative times on post cards
+  const { windowDays: defaultWindow } = await getConcernThresholds();
+  const detail = await getAreaDetail(slug, parseMapFilters({ window: sp.window }, defaultWindow));
+  if (!detail) notFound();
+  const { area, filters } = detail;
+  const user = await getCurrentUser();
+  const feed = await getFeed(parseFeedFilters({ area: area.slug }), user?.id ?? null);
+  const max = Math.max(1, ...area.categoryCounts.map((c) => c.count));
+  const instructions = detail.categoryTips.filter((t) => t.tip);
+
+  return (
+    <div className="space-y-5">
+      <header className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="card min-w-0 space-y-3 p-4 sm:p-6">
+          <p className="text-sm font-semibold text-brand">Area safety overview</p>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{area.name}</h1>
+          <p className="text-muted">{area.description}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <ConcernBadge level={area.level} size="md" />
+            <span className="text-sm text-muted">
+              {area.count} reviewed report{area.count === 1 ? "" : "s"} in the last {filters.windowDays} days · score {area.score}
+            </span>
+          </div>
+          <nav aria-label="Time period" className="flex flex-wrap gap-2 pt-1">
+            {MAP_WINDOWS.map((w) => (
+              <Link
+                key={w}
+                href={`/areas/${area.slug}?window=${w}`}
+                aria-current={w === filters.windowDays ? "page" : undefined}
+                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ring-1 ${
+                  w === filters.windowDays ? "bg-brand text-white ring-brand" : "bg-tint text-muted ring-edge hover:text-ink"
+                }`}
+              >
+                {w} days
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="card h-64 overflow-hidden lg:h-auto lg:min-h-64">
+          <AreaMiniMap lat={area.lat} lng={area.lng} radius={area.radius} label={area.name} colour={CONCERN_META[area.level].colour} />
+        </div>
+      </header>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-5">
+          <section aria-labelledby="mix-heading" className="card space-y-3 p-4 sm:p-6">
+            <h2 id="mix-heading" className="text-lg font-bold text-ink">
+              What people reported
+            </h2>
+            {area.categoryCounts.length === 0 ? (
+              <p className="text-sm text-muted">No reviewed reports from {area.name} in the last {filters.windowDays} days.</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {area.categoryCounts.map((c) => (
+                  <li key={c.slug} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_2rem] items-center gap-3 text-sm">
+                    <span className="flex min-w-0 items-center gap-2 text-ink">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full text-white" style={{ backgroundColor: c.colour }}>
+                        <CategoryIcon icon={c.icon} className="size-3.5" />
+                      </span>
+                      <span className="truncate">{c.name}</span>
+                    </span>
+                    <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-tint">
+                      <span className="block h-full rounded-full" style={{ width: `${(c.count / max) * 100}%`, backgroundColor: c.colour }} />
+                    </span>
+                    <span className="text-right font-semibold text-ink tabular-nums">{c.count}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {detail.insight && (
+            <section aria-labelledby="insight-heading" className="card space-y-3 p-4 sm:p-6">
+              <h2 id="insight-heading" className="flex items-center gap-2 text-lg font-bold text-ink">
+                <Sparkles aria-hidden className="size-5 text-brand" /> Patterns noticed
+              </h2>
+              <p className="text-xs text-faint">AI-assisted summary of reviewed reports, approved by a moderator on {formatDate(detail.insight.approvedAt)}. Not official findings.</p>
+              {detail.insight.patterns.length > 0 && (
+                <ul className="list-disc space-y-1 pl-5 text-sm text-muted marker:text-brand">
+                  {detail.insight.patterns.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              )}
+              {detail.insight.recommendations.length > 0 && (
+                <>
+                  <h3 className="text-sm font-semibold text-ink">Suggested precautions</h3>
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-muted marker:text-brand">
+                    {detail.insight.recommendations.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          )}
+
+          <section aria-labelledby="posts-heading" className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <h2 id="posts-heading" className="text-lg font-bold text-ink">
+                Recent posts from {area.name}
+              </h2>
+              {feed.total > 0 && (
+                <Link href={`/?area=${area.slug}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                  All {feed.total} posts <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              )}
+            </div>
+            {feed.posts.length === 0 ? (
+              <EmptyState title="No published posts yet">Reviewed community posts from {area.name} will appear here.</EmptyState>
+            ) : (
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {feed.posts.slice(0, 4).map((p) => (
+                  <li key={p.id} className="flex min-w-0">
+                    <div className="w-full">
+                      <PostCard post={p} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside aria-label="Alerts and safety instructions" className="min-w-0 space-y-4">
+          <section aria-labelledby="alerts-heading" className="space-y-2">
+            <h2 id="alerts-heading" className="flex items-center gap-2 font-bold text-ink">
+              <BellRing aria-hidden className="size-4 text-brand" /> Active alerts
+            </h2>
+            {detail.alerts.length === 0 ? (
+              <p className="card p-4 text-sm text-muted">No active alerts for {area.name} right now.</p>
+            ) : (
+              detail.alerts.map((a) => <AlertCard key={a.id} alert={a} />)
+            )}
+          </section>
+
+          <section aria-labelledby="tips-heading" className="card space-y-3 p-4">
+            <h2 id="tips-heading" className="flex items-center gap-2 font-bold text-ink">
+              <ShieldCheck aria-hidden className="size-4 text-brand" /> Safety instructions
+            </h2>
+            <ul className="space-y-2">
+              {instructions.map((t) => (
+                <li key={t.slug} className="tile p-3 text-sm">
+                  <p className="font-semibold text-ink">{t.category}</p>
+                  <p className="mt-0.5 text-muted">{t.tip}</p>
+                </li>
+              ))}
+              {detail.tips.map((t) => (
+                <li key={t.id} className="tile p-3 text-sm">
+                  <p className="font-semibold text-ink">{t.title}</p>
+                  <p className="mt-0.5 text-muted">{t.body}</p>
+                </li>
+              ))}
+              {instructions.length === 0 &&
+                detail.generalTips.slice(0, 3).map((t) => (
+                  <li key={t.id} className="tile p-3 text-sm">
+                    <p className="font-semibold text-ink">{t.title}</p>
+                    <p className="mt-0.5 text-muted">{t.body}</p>
+                  </li>
+                ))}
+            </ul>
+            <Link href="/report" className="btn btn-secondary w-full">
+              Report a concern in {area.name}
+            </Link>
+          </section>
+
+          <details className="card p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-ink">How the concern level is calculated</summary>
+            <div className="mt-3">
+              <ConcernLegend thresholds={detail.thresholds} windowDays={filters.windowDays} />
+            </div>
+          </details>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function AreaSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading area" className="space-y-5">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="h-56 animate-pulse rounded-2xl bg-tint" />
+        <div className="h-56 animate-pulse rounded-2xl bg-tint" />
+      </div>
+      <div className="h-48 animate-pulse rounded-2xl bg-tint" />
+    </div>
+  );
+}
+
+export default function AreaPage({ params, searchParams }: PageProps<"/areas/[slug]">) {
+  return (
+    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+      <Link href="/map" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
+        <ArrowLeft aria-hidden className="size-4" /> Safety map
+      </Link>
+      <Suspense fallback={<AreaSkeleton />}>
+        <AreaOverview params={params} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}

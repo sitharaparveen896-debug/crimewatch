@@ -1,0 +1,296 @@
+// CrimeWatch Kochi — local SQLite schema (Prisma 6).
+//
+// Enum-like fields are stored as String and validated in TypeScript
+// (see lib/constants.ts) so the schema stays portable to PostgreSQL later
+// (SRS 12.1). JSON payloads are stored as String for the same reason.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  /// USER | ADMIN | POLICE
+  role         String   @default("USER")
+  /// Public anonymous alias, e.g. "Citizen-4821". Never the real name.
+  alias        String   @unique
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions  Session[]
+  reports   Report[]
+  comments  Comment[]
+  reactions Reaction[]
+  flags     Flag[]
+  alerts    Alert[]
+  referrals Referral[] @relation("ReferredBy")
+  auditLogs AuditLog[]
+}
+
+/// Server-side session; the cookie holds a random token, only its SHA-256 hash is stored.
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Area {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  latitude     Float
+  longitude    Float
+  radiusMeters Int      @default(1200)
+  description  String   @default("")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  reports  Report[]
+  alerts   Alert[]
+  insights AreaInsight[]
+}
+
+model Category {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  slug           String   @unique
+  /// Short icon key rendered by components/CategoryIcon
+  icon           String
+  /// Hex colour used for the category chip
+  colour         String
+  /// Weight used when computing area concern levels
+  severityWeight Float    @default(1)
+  safetyTip      String
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  reports Report[]
+  tips    SafetyTip[]
+}
+
+model Report {
+  id               String    @id @default(cuid())
+  title            String
+  description      String
+  /// Admin-approved neutral summary shown publicly
+  publishedSummary String?
+  imagePath        String?
+  /// PENDING | IN_REVIEW | CHANGES_REQUESTED | PUBLISHED | REFERRED | REJECTED
+  status           String    @default("PENDING")
+  categoryId       String
+  category         Category  @relation(fields: [categoryId], references: [id])
+  areaId           String
+  area             Area      @relation(fields: [areaId], references: [id])
+  /// Null for fully anonymous (logged-out) submissions
+  authorId         String?
+  author           User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  /// Public alias snapshot shown on the post
+  alias            String
+  trackingCode     String    @unique
+  observedAt       DateTime?
+  /// Admin-only optional contact. Never rendered publicly, never sent to AI.
+  optionalContact  String?
+  /// Area-level approximate coordinates only (snapped server-side), never a precise address
+  approxLat        Float?
+  approxLng        Float?
+  rejectionReason  String?
+  /// Admin -> citizen note when changes are requested (visible to submitter)
+  moderatorNote    String?
+  /// Denormalised latest AI triage for queue sorting
+  aiRiskLevel      String?
+  isDemo           Boolean   @default(false)
+  /// Set when a moderator escalates the report for a second opinion (status IN_REVIEW)
+  escalatedAt      DateTime?
+  /// Set when a moderator merges this report into an earlier one (FR-37)
+  duplicateOfId    String?
+  /// Set when a moderator dismisses the AI duplicate suggestions (FR-37)
+  duplicatesDismissedAt DateTime?
+  publishedAt      DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  comments  Comment[]
+  reactions Reaction[]
+  analyses  AiAnalysis[]
+  referrals Referral[]
+
+  @@index([status, publishedAt])
+  @@index([areaId, status])
+  @@index([categoryId, status])
+  @@index([authorId])
+}
+
+model AiAnalysis {
+  id                    String   @id @default(cuid())
+  reportId              String
+  report                Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  /// CLAUDE | LOCAL
+  source                String
+  model                 String?
+  suggestedCategorySlug String?
+  confidence            Float?
+  summary               String
+  /// low | medium | high
+  riskLevel             String
+  /// JSON: ModerationFlag[]
+  riskFlags             String   @default("[]")
+  /// JSON: DuplicateMatch[]
+  duplicates            String   @default("[]")
+  /// Set when Claude was configured but failed and local analysis was used instead
+  fallbackReason        String?
+  createdAt             DateTime @default(now())
+
+  @@index([reportId, createdAt])
+}
+
+model Comment {
+  id          String    @id @default(cuid())
+  reportId    String
+  report      Report    @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  alias       String
+  body        String
+  /// VISIBLE | HIDDEN | PENDING
+  status      String    @default("VISIBLE")
+  /// JSON: ModerationFlag[]
+  aiFlags     String    @default("[]")
+  aiRiskLevel String?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([reportId])
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// CONCERNED | HELPFUL | STAY_SAFE
+  type      String
+  createdAt DateTime @default(now())
+
+  @@unique([reportId, userId])
+}
+
+model Flag {
+  id         String    @id @default(cuid())
+  /// REPORT | COMMENT
+  targetType String
+  targetId   String
+  reporterId String?
+  reporter   User?     @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  reason     String
+  /// OPEN | RESOLVED | DISMISSED
+  status     String    @default("OPEN")
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([status])
+}
+
+model Alert {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  /// INFO | WARNING | CRITICAL
+  severity    String   @default("INFO")
+  /// Null = city-wide
+  areaId      String?
+  area        Area?    @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  startsAt    DateTime @default(now())
+  expiresAt   DateTime
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([expiresAt])
+}
+
+model SafetyTip {
+  id         String    @id @default(cuid())
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title      String
+  body       String
+  sortOrder  Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+/// AI-generated area insight; shown publicly only after an admin approves it (FR-39).
+model AreaInsight {
+  id          String    @id @default(cuid())
+  areaId      String
+  area        Area      @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  /// CLAUDE | LOCAL
+  source      String
+  model       String?
+  /// JSON: { patterns: string[], recommendations: string[] }
+  content     String
+  approved    Boolean   @default(false)
+  approvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([areaId, createdAt])
+}
+
+model Referral {
+  id           String   @id @default(cuid())
+  reportId     String
+  report       Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  referredById String
+  referredBy   User     @relation("ReferredBy", fields: [referredById], references: [id])
+  note         String
+  /// RECEIVED | UNDER_REVIEW | CLOSED
+  policeStatus String   @default("RECEIVED")
+  policeNote   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([reportId])
+}
+
+/// Append-only. No update/delete code paths exist for this table.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String
+  targetId   String?
+  /// JSON
+  details    String   @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Key/value settings, e.g. concern-level thresholds (admin-configurable).
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

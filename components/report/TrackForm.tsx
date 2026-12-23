@@ -1,0 +1,228 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Search, Send, ShieldAlert } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
+import { normaliseTrackingCode } from "@/lib/validation-report";
+import { formatDate } from "@/lib/format";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useToast } from "@/components/ui/Toast";
+import { localModerate } from "@/lib/ai/local";
+
+interface Tracked {
+  trackingCode: string;
+  status: string;
+  statusLabel: string;
+  statusMessage: string;
+  title: string;
+  category: string;
+  area: string;
+  submittedAt: string;
+  updatedAt: string;
+  rejectionReason: string | null;
+  moderatorNote: string | null;
+  postId: string | null;
+  editable: { title: string; description: string } | null;
+}
+
+const BAD_CODE = "That does not look like a tracking code. It looks like CW-ABCD-1234.";
+
+type Outcome = { report: Tracked; code: string } | { error: string };
+
+async function fetchTracked(raw: string): Promise<Outcome> {
+  const normalised = normaliseTrackingCode(raw);
+  if (!normalised) return { error: BAD_CODE };
+  const res = await apiFetch<{ report: Tracked }>(`/api/reports/track/${encodeURIComponent(normalised)}`, { cache: "no-store" });
+  return res.ok ? { report: res.data.report, code: normalised } : { error: res.error.error };
+}
+
+export function TrackForm() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const initial = params.get("code") ?? "";
+  const [code, setCode] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [report, setReport] = useState<Tracked | null>(null);
+  const [pending, setPending] = useState(Boolean(initial));
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  const apply = useCallback((outcome: Outcome) => {
+    setPending(false);
+    if ("error" in outcome) {
+      setError(outcome.error);
+      return;
+    }
+    setCode(outcome.code);
+    setReport(outcome.report);
+    requestAnimationFrame(() => resultRef.current?.focus());
+  }, []);
+
+  // A ?code=… link (e.g. from the submit screen) looks the report up straight away.
+  useEffect(() => {
+    if (initial) void fetchTracked(initial).then(apply);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- first load only
+  }, []);
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setReport(null);
+    const normalised = normaliseTrackingCode(code);
+    if (!normalised) {
+      setError(BAD_CODE);
+      return;
+    }
+    router.replace(`${pathname}?code=${encodeURIComponent(normalised)}`, { scroll: false });
+    setPending(true);
+    void fetchTracked(normalised).then(apply);
+  }
+
+  return (
+    <div className="space-y-5">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <label htmlFor="code" className="label">
+            Tracking code
+          </label>
+          <input
+            id="code"
+            className="input font-mono uppercase tracking-wider"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="CW-ABCD-1234"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "code-error" : undefined}
+          />
+        </div>
+        <button type="submit" className="btn btn-primary" disabled={pending}>
+          <Search aria-hidden className="size-4" />
+          {pending ? "Checking…" : "Check status"}
+        </button>
+      </form>
+      {error && (
+        <p id="code-error" role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger-ink ring-1 ring-danger/40">
+          {error}
+        </p>
+      )}
+
+      {report && (
+        <div ref={resultRef} tabIndex={-1} className="rounded-2xl bg-tint p-4 ring-1 ring-edge focus:outline-none sm:p-5" aria-live="polite">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h2 className="min-w-0 text-lg font-bold text-ink">{report.title}</h2>
+            <StatusBadge status={report.status} />
+          </div>
+          <p className="mt-1 text-sm text-muted">
+            {report.category} · {report.area} · submitted {formatDate(report.submittedAt)}
+          </p>
+          <p className="mt-3 text-ink">{report.statusMessage}</p>
+          {report.moderatorNote && (
+            <p className="mt-3 rounded-lg bg-violet-500/10 px-3 py-2 text-sm text-violet-800 ring-1 ring-violet-500/30">
+              <strong>Moderator note:</strong> {report.moderatorNote}
+            </p>
+          )}
+          {report.editable && (
+            <ResubmitForm
+              code={report.trackingCode}
+              initial={report.editable}
+              onDone={(updated) => {
+                setReport(updated);
+                requestAnimationFrame(() => resultRef.current?.focus());
+              }}
+            />
+          )}
+          {report.rejectionReason && (
+            <p className="mt-3 rounded-lg bg-surface px-3 py-2 text-sm text-ink ring-1 ring-edge">
+              <strong>Reason:</strong> {report.rejectionReason}
+            </p>
+          )}
+          {report.postId && (
+            <Link href={`/posts/${report.postId}`} className="btn btn-secondary mt-4">
+              View the published post
+            </Link>
+          )}
+          <p className="mt-4 text-xs text-muted">
+            Code <span className="font-mono">{report.trackingCode}</span> · last updated {formatDate(report.updatedAt, true)}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Edit and resubmit after a moderator asked for changes (SRS 5.2). */
+function ResubmitForm({ code, initial, onDone }: { code: string; initial: { title: string; description: string }; onDone: (r: Tracked) => void }) {
+  const toast = useToast();
+  const [title, setTitle] = useState(initial.title);
+  const [description, setDescription] = useState(initial.description);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const warnings = localModerate(`${title}\n${description}`).flags;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErrors({});
+    const res = await apiFetch<{ report: Tracked; message: string }>(`/api/reports/track/${encodeURIComponent(code)}`, { method: "PATCH", json: { title, description } });
+    setBusy(false);
+    if (!res.ok) {
+      setErrors({ ...(res.error.fieldErrors ?? {}), _: res.error.error });
+      return;
+    }
+    toast(res.data.message);
+    onDone(res.data.report);
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-4 space-y-3 border-t border-edge pt-4">
+      <h3 className="font-semibold text-ink">Edit and resubmit</h3>
+      <div>
+        <label htmlFor="rs-title" className="label">
+          Title
+        </label>
+        <input id="rs-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} aria-invalid={errors.title ? true : undefined} aria-describedby={errors.title ? "rs-title-error" : undefined} />
+        {errors.title && (
+          <p id="rs-title-error" className="field-error">
+            {errors.title}
+          </p>
+        )}
+      </div>
+      <div>
+        <label htmlFor="rs-desc" className="label">
+          What did you notice?
+        </label>
+        <textarea id="rs-desc" className="input min-h-36" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={3000} aria-invalid={errors.description ? true : undefined} aria-describedby={errors.description ? "rs-desc-error" : undefined} />
+        {errors.description && (
+          <p id="rs-desc-error" className="field-error">
+            {errors.description}
+          </p>
+        )}
+      </div>
+      {warnings.length > 0 && (
+        <div role="status" className="rounded-xl bg-amber-500/10 p-3 text-sm text-muted ring-1 ring-amber-500/40">
+          <p className="flex items-center gap-2 font-semibold text-amber-800">
+            <ShieldAlert aria-hidden className="size-4" /> Please remove identifying details
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {warnings.map((w) => (
+              <li key={w.detail}>{w.detail}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {errors._ && (
+        <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger-ink ring-1 ring-danger/40">
+          {errors._}
+        </p>
+      )}
+      <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={busy}>
+        <Send aria-hidden className="size-4" /> {busy ? "Sending…" : "Resubmit for review"}
+      </button>
+    </form>
+  );
+}

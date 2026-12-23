@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+/*
+ * CrimeWatch Kochi theme: airy blue-white page, white rounded cards, deep teal.
+ *
+ *   canvas   page background        surface  cards and bars
+ *   tint     icon tiles, controls   edge     hairlines and borders
+ *   ink      main text              muted / faint  secondary text (>= 4.5:1 on tint)
+ *   brand    accent, primary actions, links
+ *   danger   emergencies and destructive actions (danger-ink for text)
+ *   amber    warnings and "waiting" states (Tailwind amber)
+ *
+ * Concern colours (green/yellow/orange/red) stay reserved for concern levels
+ * and are always paired with a text label (SRS 7.1, NFR-14).
+ */
+@theme {
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-sans);
+
+  /* Compact type scale for phones. */
+  --text-xs: 0.6875rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.1875rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.3125rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.4rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.3125rem;
+  --text-2xl--line-height: 1.7rem;
+  --text-3xl: 1.5rem;
+  --text-3xl--line-height: 1.9rem;
+
+  --color-canvas: #eff4fa;
+  --color-canvas-deep: #e6eef6;
+  --color-surface: #ffffff;
+  --color-tint: #edf4f8;
+  --color-tint-hover: #dfebf1;
+  --color-edge: #dde7ee;
+  --color-edge-strong: #c3d2dc;
+
+  --color-ink: #11232c;
+  --color-muted: #4a5d69;
+  --color-faint: #596b77;
+
+  --color-brand: #0f665c;
+  --color-brand-strong: #0a4a45;
+
+  --color-danger: #c33d36;
+  --color-danger-ink: #a32a24;
+
+  --shadow-card: 0 1px 2px rgb(17 35 44 / 0.04), 0 8px 24px -8px rgb(28 74 96 / 0.14);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+body {
+  background: linear-gradient(180deg, #f6f9fd 0, var(--color-canvas) 32rem);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.012em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-brand) 22%, transparent);
+}
+
+/* Visible keyboard focus everywhere (NFR-14) */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Reusable primitives. Every interactive control is at least 44px tall (NFR-02). */
+@layer components {
+  .info-prose p,
+  .info-prose li {
+    @apply leading-relaxed text-muted;
+  }
+  .info-prose ul {
+    @apply list-disc space-y-1.5 pl-5 marker:text-brand;
+  }
+  .info-prose strong {
+    @apply text-ink;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-strong;
+  }
+  .btn-secondary {
+    @apply bg-tint text-brand-strong ring-1 ring-edge hover:bg-tint-hover;
+  }
+  .btn-ghost {
+    @apply text-ink hover:bg-tint;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-danger-ink;
+  }
+  .input {
+    @apply block min-h-11 w-full rounded-2xl border border-edge-strong bg-surface px-3.5 py-2 text-base text-ink placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-ink;
+  }
+  .field-error {
+    @apply mt-1 text-sm text-danger-ink;
+  }
+  .card {
+    @apply rounded-3xl bg-surface shadow-card;
+  }
+  /* Soft blue-to-mint square used for stats, shortcuts and facts. */
+  .tile {
+    @apply rounded-2xl ring-1 ring-white;
+    background: linear-gradient(160deg, #eef4fb, #e0f1ee);
+  }
+  .arrow-btn {
+    @apply grid size-9 shrink-0 place-items-center rounded-full bg-white text-brand-strong shadow-sm;
+  }
+  .hero-card {
+    background: linear-gradient(120deg, #0a4a45, #0f665c 55%, #17786b);
+  }
+  .page-hero {
+    background: radial-gradient(120% 140% at 100% 0, #23687a 0, transparent 55%), linear-gradient(160deg, #173f4e, #1a4d5b);
+  }
+  .link {
+    @apply font-semibold text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-2xl bg-tint-hover;
+  }
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+.leaflet-container {
+  background: var(--color-tint);
+  font-family: var(--font-sans);
+}
+.leaflet-control-attribution a {
+  color: var(--color-brand) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

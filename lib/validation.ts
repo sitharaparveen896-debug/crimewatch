@@ -1,0 +1,44 @@
+import { z } from "zod";
+
+/** Shared zod schemas. Imported by both Route Handlers and client forms. */
+
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, "Email is too long.")
+  .pipe(z.email("Enter a valid email address."));
+
+export const passwordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters.")
+  .max(128, "Password is too long.");
+
+export const nameSchema = z
+  .string()
+  .trim()
+  .min(2, "Name must be at least 2 characters.")
+  .max(60, "Name must be at most 60 characters.");
+
+export const registerSchema = z.object({
+  name: nameSchema,
+  email: emailSchema,
+  password: passwordSchema,
+});
+export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Enter your password.").max(128),
+});
+export type LoginInput = z.infer<typeof loginSchema>;
+
+export const profileSchema = z.object({
+  name: nameSchema,
+});
+
+/** Only allow same-site relative redirect targets after login. */
+export function safeNextPath(next: string | null | undefined): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/";
+  return next;
+}

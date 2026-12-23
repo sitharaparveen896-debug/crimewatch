@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import { SESSION_TTL_DAYS } from "@/lib/constants";
+import { InfoPage, InfoSection, contactLine } from "@/components/ui/InfoPage";
+
+export const metadata: Metadata = {
+  title: "Privacy notice",
+  description: "What CrimeWatch Kochi collects, who can see it, how AI processing works, how long data is kept and how to ask for deletion.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <InfoPage
+      title="Privacy notice"
+      updated="22 December 2026"
+      intro={<p>We collect as little as we need to run a moderated awareness platform, and we never show your identity publicly.</p>}
+    >
+      <InfoSection id="collect" title="What we collect">
+        <ul>
+          <li>
+            <strong>Account (optional):</strong> your name, email address and a password, stored only as a bcrypt hash. You get a public alias such as
+            &ldquo;Citizen-4821&rdquo;. Your name and email are never shown publicly.
+          </li>
+          <li>
+            <strong>Reports:</strong> title, description, category, the area you choose (not a GPS location), the time you observed it (optional) and a tracking code.
+          </li>
+          <li>
+            <strong>Images (optional):</strong> re-encoded on our server. All metadata, including camera location (EXIF/GPS), is removed before the image is saved.
+          </li>
+          <li>
+            <strong>Contact details (optional):</strong> if you give a way to reach you on a report, only moderators can see it. It is never published, sent to police or sent to
+            the AI service.
+          </li>
+          <li>
+            <strong>Comments, reactions and flags</strong> that you make while signed in.
+          </li>
+          <li>
+            <strong>Technical:</strong> a session cookie (HTTP-only, valid for {SESSION_TTL_DAYS} days). Your IP address is used briefly in memory to limit spam. It is not
+            written to the database.
+          </li>
+        </ul>
+        <p>We do not use advertising or analytics trackers. The map loads tiles from OpenStreetMap, which receives your IP address like any website you visit.</p>
+      </InfoSection>
+
+      <InfoSection id="who" title="Who can see what">
+        <ul>
+          <li>
+            <strong>Public:</strong> published posts (moderator-edited), your alias, comments and reaction counts.
+          </li>
+          <li>
+            <strong>Moderators (admins):</strong> the original report, optional contact details, account details and the audit log, so they can review and protect the platform.
+          </li>
+          <li>
+            <strong>Police viewers:</strong> only reports a moderator has referred, in their edited form. Never your name, alias, email, contact details or tracking code.
+          </li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection id="ai" title="AI processing">
+        <p>
+          To help moderators, new reports and comments are checked automatically. If the operator has set up the Anthropic Claude API, the check is done by Claude. Otherwise it is
+          done by local rules on our own server, and nothing leaves the server.
+        </p>
+        <ul>
+          <li>
+            <strong>Sent to Claude:</strong> only the text needed for analysis. That means the report title and description with its category and area name, the text of a
+            comment, and, for area insights, the already-reviewed public summaries.
+          </li>
+          <li>
+            <strong>Never sent:</strong> account names, emails, passwords, contact details, IP addresses, tracking codes or images.
+          </li>
+          <li>
+            The AI only gives advice: a suggested category, a neutral summary and flags such as &ldquo;contains a phone number&rdquo;. It never publishes, rejects or contacts
+            anyone. A person makes every decision, and the AI output is labelled as Claude or local analysis.
+          </li>
+          <li>Anthropic processes API requests under its commercial terms and privacy policy.</li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection id="retention" title="How long we keep data">
+        <ul>
+          <li>Accounts are kept until you ask us to delete them. Expired sessions are removed automatically.</li>
+          <li>
+            Reports and comments are kept while the platform runs. Removed posts and comments are hidden from everyone at once, but kept internally (soft-deleted) so moderation
+            decisions remain traceable.
+          </li>
+          <li>The moderation audit log records who took which action and when. It cannot be edited and is kept for accountability.</li>
+          <li>Images are deleted from the server when a moderator removes them from a report.</li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection id="rights" title="Deleting your data">
+        <p>
+          To have your account and personal data deleted, {contactLine()}. A moderator will:
+        </p>
+        <ul>
+          <li>erase your name and email and disable the account;</li>
+          <li>sign you out everywhere;</li>
+          <li>remove contact details from your reports and unlink them from you.</li>
+        </ul>
+        <p>Published posts stay up in their already-anonymised form. Ask if you also want a specific post removed.</p>
+      </InfoSection>
+    </InfoPage>
+  );
+}

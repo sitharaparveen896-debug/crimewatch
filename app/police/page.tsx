@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
+import { io } from "next/cache";
+import { listReferrals, POLICE_FILTERS, type PoliceFilter } from "@/lib/queries/police";
+import { POLICE_STATUS_LABEL, type PoliceStatus } from "@/lib/constants";
+import { formatDate, relativeTime } from "@/lib/format";
+import { CategoryChip } from "@/components/feed/CategoryChip";
+import { EmptyState } from "@/components/ui/EmptyState";
+
+export const metadata: Metadata = { title: "Police referrals" };
+
+const FILTER_LABEL: Record<PoliceFilter, string> = { open: "Open", RECEIVED: "Received", UNDER_REVIEW: "Under review", CLOSED: "Closed", all: "All" };
+
+export default async function PolicePage({ searchParams }: PageProps<"/police">) {
+  const raw = (await searchParams).status;
+  const s = (Array.isArray(raw) ? raw[0] : raw) ?? "open";
+  const filter = ((POLICE_FILTERS as readonly string[]).includes(s) ? s : "open") as PoliceFilter;
+  await io();
+  const referrals = await listReferrals(filter);
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-4 px-3 py-6 sm:px-4">
+      <div>
+        <h1 className="text-2xl font-bold text-ink">Referred reports</h1>
+        <p className="flex items-start gap-2 text-sm text-muted">
+          <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
+          Moderator-reviewed community reports shared with authorised police personnel. Read-only. Reporter identities are never shown. Content is unverified community information, not
+          evidence.
+        </p>
+      </div>
+      <nav aria-label="Filter referrals" className="-mx-3 overflow-x-auto px-3">
+        <ul className="flex gap-2">
+          {POLICE_FILTERS.map((f) => (
+            <li key={f} className="shrink-0">
+              <Link
+                href={`/police?status=${f}`}
+                aria-current={f === filter ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 ${f === filter ? "bg-brand text-white ring-brand" : "bg-surface text-muted ring-edge hover:text-ink"}`}
+              >
+                {FILTER_LABEL[f]}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {referrals.length === 0 ? (
+        <EmptyState title="No referrals here">Reports appear here when a moderator refers them.</EmptyState>
+      ) : (
+        <ul className="space-y-3">
+          {referrals.map((r) => (
+            <li key={r.id}>
+              <Link href={`/police/${r.id}`} className="card block space-y-2 p-4 transition-colors hover:bg-tint">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h2 className="min-w-0 font-semibold text-ink">{r.report.title}</h2>
+                  <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-ink ring-1 ring-edge-strong">{POLICE_STATUS_LABEL[r.policeStatus as PoliceStatus] ?? r.policeStatus}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                  <CategoryChip name={r.report.category.name} colour={r.report.category.colour} icon={r.report.category.icon} />
+                  <span>{r.report.area.name}</span>
+                  <span>Observed {r.report.observedAt ? formatDate(r.report.observedAt, true) : "time not given"}</span>
+                  <span>Referred {relativeTime(r.referredAt)}</span>
+                </div>
+                <p className="line-clamp-2 text-sm text-muted">{r.report.publishedSummary ?? r.report.description}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
