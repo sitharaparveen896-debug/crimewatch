@@ -21,7 +21,8 @@ export default function PrivacyPage() {
             &ldquo;Citizen-4821&rdquo;. Your name and email are never shown publicly.
           </li>
           <li>
-            <strong>Reports:</strong> title, description, category, the area you choose (not a GPS location), the time you observed it (optional) and a tracking code.
+            <strong>Reports:</strong> title, description, category, the area you choose, the time you observed it (optional) and a tracking code. If you add a map
+            pin, it is rounded to about 100 metres before it is saved. We never read your device&apos;s location.
           </li>
           <li>
             <strong>Images (optional):</strong> re-encoded on our server. All metadata, including camera location (EXIF/GPS), is removed before the image is saved.
@@ -48,13 +49,15 @@ export default function PrivacyPage() {
       <InfoSection id="who" title="Who can see what">
         <ul>
           <li>
-            <strong>Public:</strong> published posts (moderator-edited), your alias, comments and reaction counts.
+            <strong>Public:</strong> published posts (moderator-edited), your alias, comments and reaction counts. If you added a map pin, the approximate spot shows on the safety map once
+            your report is published. A moderator can remove it first.
           </li>
           <li>
             <strong>Moderators (admins):</strong> the original report, optional contact details, account details and the audit log, so they can review and protect the platform.
           </li>
           <li>
-            <strong>Police viewers:</strong> only reports a moderator has referred, in their edited form. Never your name, alias, email, contact details or tracking code.
+            <strong>Police viewers:</strong> only reports a moderator has referred, in their edited form, with the approximate pin if there is one. They also see how many reports are waiting, but not
+            what they say. Never your name, alias, email, contact details or tracking code.
           </li>
         </ul>
       </InfoSection>

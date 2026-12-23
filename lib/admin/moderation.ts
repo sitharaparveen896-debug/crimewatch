@@ -98,6 +98,7 @@ export async function moderateReport(reportId: string, actorId: string, input: R
             escalatedAt: null,
             moderatorNote: null,
             ...(removeImage ? { imagePath: null } : {}),
+            ...(input.removePin ? { pinLat: null, pinLng: null } : {}),
           },
         }),
         auditOp({
@@ -109,6 +110,7 @@ export async function moderateReport(reportId: string, actorId: string, input: R
             categoryChanged: category.id !== report.categoryId,
             areaChanged: area.id !== report.areaId,
             imageRemoved: removeImage,
+            ...(input.removePin ? { pinRemoved: true } : {}),
           },
         }),
       ]);

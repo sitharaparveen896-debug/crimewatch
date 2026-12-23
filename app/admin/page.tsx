@@ -4,7 +4,6 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { ArrowRight } from "lucide-react";
 import { getAdminStats, getAuditLog, getQueue } from "@/lib/queries/admin";
-import { claudeConfigured } from "@/lib/ai/claude";
 import { relativeTime } from "@/lib/format";
 import { REPORT_STATUS_LABEL, type ReportStatus } from "@/lib/constants";
 import { RiskBadge } from "@/components/admin/RiskBadge";
@@ -68,7 +67,7 @@ async function ReportsToReview() {
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
-                  {r.ai && <RiskBadge level={r.ai.riskLevel} />}
+                  {r.ai && r.ai.riskLevel !== "low" && <RiskBadge level={r.ai.riskLevel} />}
                   <ArrowRight aria-hidden className="size-4 text-faint" />
                 </span>
               </Link>
@@ -84,13 +83,9 @@ async function Stats() {
   const s = await getAdminStats();
   const tiles: { label: string; value: number; href: string; tone?: "alert" | "accent"; hint?: string }[] = [
     { label: "Awaiting review", value: s.pending, href: "/admin/queue?view=PENDING", tone: "accent", hint: `${s.highRisk} high-risk open` },
-    { label: "In review", value: s.inReview, href: "/admin/queue?view=IN_REVIEW", hint: `${s.escalated} escalated` },
-    { label: "Changes requested", value: s.changes, href: "/admin/queue?view=CHANGES_REQUESTED" },
     { label: "Open flags", value: s.openFlags, href: "/admin/flags", tone: s.openFlags ? "alert" : undefined, hint: `${s.flaggedComments} on comments · ${s.pendingComments} comments held` },
     { label: "Published this week", value: s.publishedWeek, href: "/admin/queue?view=PUBLISHED" },
-    { label: "Rejected this week", value: s.rejectedWeek, href: "/admin/queue?view=REJECTED" },
-    { label: "Submitted this week", value: s.submittedWeek, href: "/admin/queue?view=all" },
-    { label: "Open police referrals", value: s.openReferrals, href: "/admin/queue?view=REFERRED" },
+    { label: "With police", value: s.openReferrals, href: "/admin/queue?view=REFERRED" },
   ];
 
   return (
@@ -109,6 +104,9 @@ async function Stats() {
         ))}
       </dl>
 
+      <details className="group">
+        <summary className="card cursor-pointer px-4 py-3 text-sm font-semibold text-brand">Charts and recent activity</summary>
+        <div className="mt-4 space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
         <section aria-labelledby="by-cat" className="card space-y-3 p-4 sm:p-5">
           <h2 id="by-cat" className="font-bold text-ink">
@@ -123,6 +121,11 @@ async function Stats() {
           <Bars rows={s.byArea.slice(0, 10).map((a) => ({ ...a, href: `/admin/queue?view=all&area=${a.slug}` }))} empty="No reports in the last 30 days." />
         </section>
       </div>
+          <Suspense fallback={<Loading className="h-48" />}>
+            <RecentActivity />
+          </Suspense>
+        </div>
+      </details>
     </>
   );
 }
@@ -137,7 +140,7 @@ async function RecentActivity() {
             Recent activity
           </h2>
           <Link href="/admin/audit" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">
-            Full audit log
+            Full activity log
           </Link>
         </div>
         <ul className="divide-y divide-edge">
@@ -163,23 +166,15 @@ export default function AdminPage() {
       <AutoRefresh />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Admin dashboard</h1>
-          <p className="text-sm text-muted">
-            AI triage: <strong className="text-ink">{claudeConfigured() ? "Claude (with local checks)" : "Local analysis (no API key set)"}</strong>. AI only advises; every decision is yours.
-          </p>
+          <h1 className="text-2xl font-bold text-ink">Admin home</h1>
+          <p className="text-sm text-muted">Open a report, check it, then publish or reject it.</p>
         </div>
-        <Link href="/admin/queue" className="btn btn-primary">
-          Open moderation queue <ArrowRight aria-hidden className="size-4" />
-        </Link>
       </div>
       <Suspense fallback={<Loading className="h-48" />}>
         <ReportsToReview />
       </Suspense>
       <Suspense fallback={<Loading className="h-64" />}>
         <Stats />
-      </Suspense>
-      <Suspense fallback={<Loading className="h-48" />}>
-        <RecentActivity />
       </Suspense>
     </div>
   );

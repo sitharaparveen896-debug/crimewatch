@@ -22,6 +22,7 @@ export const reportActionSchema = z.discriminatedUnion("action", [
     category: slug,
     area: slug,
     removeImage: z.boolean().optional().default(false),
+    removePin: z.boolean().optional().default(false),
   }),
   z.object({ action: z.literal("reject"), reason: trimmed(5, 500, "Reason") }),
   z.object({ action: z.literal("request_changes"), note: trimmed(5, 500, "Note to the reporter") }),

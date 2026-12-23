@@ -17,8 +17,10 @@ const reportSelect = {
   observedAt: true,
   publishedAt: true,
   createdAt: true,
+  pinLat: true,
+  pinLng: true,
   category: { select: { name: true, slug: true, colour: true, icon: true } },
-  area: { select: { name: true, slug: true } },
+  area: { select: { name: true, slug: true, latitude: true, longitude: true, radiusMeters: true } },
 } as const;
 
 export const POLICE_FILTERS = ["open", "RECEIVED", "UNDER_REVIEW", "CLOSED", "all"] as const;

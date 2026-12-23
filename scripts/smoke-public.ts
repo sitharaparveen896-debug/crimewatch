@@ -86,7 +86,7 @@ async function main() {
     const terms = plain((await call("/terms")).text);
     check("terms forbid naming people and explain moderation", /Do not name or identify anyone/.test(terms) && /Moderation/.test(terms) && /not an emergency service/i.test(terms));
     const about = plain((await call("/about")).text);
-    check("about explains review, map and disclaimer", /human moderator decides/.test(about) && /or a source of official crime statistics/.test(about) && /never store or show where a report was made/.test(about));
+    check("about explains review, map and disclaimer", /human moderator decides/.test(about) && /or a source of official crime statistics/.test(about) && /never record where a reporter is/.test(about));
     check("report form links terms and AI processing", (await call("/report")).text.includes('href="/privacy#ai"'));
     check("register links privacy and terms", /href="\/privacy"/.test((await call("/register")).text) && /href="\/terms"/.test((await call("/register")).text));
     const home = (await call("/")).text;

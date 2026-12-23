@@ -2,13 +2,15 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, Copy, ImagePlus, ShieldAlert, X } from "lucide-react";
+import { AlertTriangle, Check, Copy, ImagePlus, MapPin, ShieldAlert, X } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { localModerate } from "@/lib/ai/local";
 import { ACCEPTED_IMAGE_EXT, ACCEPTED_IMAGE_TYPES, reportSchema } from "@/lib/validation-report";
 import { shrinkImage } from "@/lib/shrink-image";
 import { FormField } from "@/components/ui/FormField";
 import { useToast } from "@/components/ui/Toast";
+import { PinPicker } from "@/components/map/PinPicker";
+import { formatPin, nearestArea, parsePin, PIN_HANDOFF_KEY, roundPin, type Pin } from "@/lib/pin";
 
 interface Option {
   slug: string;
@@ -17,7 +19,7 @@ interface Option {
 
 interface Props {
   categories: Option[];
-  areas: Option[];
+  areas: (Option & Pin)[];
   user: { alias: string } | null;
 }
 
@@ -27,10 +29,17 @@ interface SubmitResult {
   message: string;
 }
 
-const EMPTY = { title: "", description: "", category: "", area: "", observedAt: "", contact: "", anonymous: false };
+const EMPTY = { description: "", category: "", area: "", observedAt: "", contact: "", anonymous: false };
 const DESCRIPTION_MAX = 3000;
 /** After shrinking. Vercel refuses requests over about 4.5 MB. */
 const MAX_SEND_BYTES = 4 * 1024 * 1024;
+
+/** Working title for the moderator, from the first sentence. They edit it before publishing. */
+function titleFrom(description: string): string {
+  const text = description.trim().replace(/\s+/g, " ");
+  const sentence = /^.{8,}?(?=[.!?](?:\s|$))/.exec(text)?.[0] ?? text;
+  return sentence.length <= 80 ? sentence : `${sentence.slice(0, 78).replace(/\s+\S*$/, "")}…`;
+}
 
 function omit(o: Record<string, string>, key: string): Record<string, string> {
   const copy = { ...o };
@@ -46,6 +55,8 @@ export function ReportForm({ categories, areas, user }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [pin, setPin] = useState<Pin | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const errorSummary = useRef<HTMLParagraphElement>(null);
@@ -65,12 +76,42 @@ export function ReportForm({ categories, areas, user }: Props) {
     [],
   );
 
+  function placePin(raw: Pin) {
+    const p = roundPin(raw);
+    const area = nearestArea(areas, p);
+    if (!area) {
+      setErrors((s) => ({ ...s, pin: "That spot is outside Kochi. Tap somewhere closer." }));
+      return;
+    }
+    setPin(p);
+    setValues((s) => ({ ...s, area: area.slug }));
+    setErrors((s) => omit(omit(s, "pin"), "area"));
+  }
+
+  // A pin dropped on the safety map arrives through session storage.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const p = parsePin(sessionStorage.getItem(PIN_HANDOFF_KEY) ?? "");
+        sessionStorage.removeItem(PIN_HANDOFF_KEY);
+        const area = p && nearestArea(areas, p);
+        if (!p || !area) return;
+        setPin(p);
+        setMapOpen(true);
+        setValues((s) => ({ ...s, area: area.slug }));
+      } catch {
+        /* storage blocked: the pin can be placed here instead */
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [areas]);
+
   // Soft, local-only warning while typing (the same rules the server applies).
   const privacyIssues = useMemo(() => {
-    const text = `${values.title}\n${values.description}`;
+    const text = values.description;
     if (text.trim().length < 12) return [];
     return localModerate(text).flags.filter((f) => f.type !== "spam");
-  }, [values.title, values.description]);
+  }, [values.description]);
 
   const set = (k: keyof typeof EMPTY) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const v = e.target instanceof HTMLInputElement && e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -105,10 +146,11 @@ export function ReportForm({ categories, areas, user }: Props) {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setFormError(null);
-    const parsed = reportSchema.safeParse(values);
+    const title = titleFrom(values.description);
+    const parsed = reportSchema.safeParse({ ...values, title });
     if (!parsed.success) {
       const fe: Record<string, string> = {};
-      for (const i of parsed.error.issues) fe[String(i.path[0])] ??= i.message;
+      for (const i of parsed.error.issues) if (i.path[0] !== "title") fe[String(i.path[0])] ??= i.message;
       setErrors((s) => ({ ...fe, ...(s.image ? { image: s.image } : {}) }));
       setFormError("Please fix the highlighted fields.");
       requestAnimationFrame(() => errorSummary.current?.focus());
@@ -117,10 +159,11 @@ export function ReportForm({ categories, areas, user }: Props) {
     if (errors.image) return;
 
     const body = new FormData();
-    body.set("title", values.title);
+    body.set("title", title);
     body.set("description", values.description);
     body.set("category", values.category);
     body.set("area", values.area);
+    if (pin) body.set("pin", formatPin(pin));
     if (values.observedAt) body.set("observedAt", values.observedAt);
     if (values.contact) body.set("contact", values.contact);
     if (user && values.anonymous) body.set("anonymous", "true");
@@ -143,6 +186,8 @@ export function ReportForm({ categories, areas, user }: Props) {
   function reset() {
     setValues(EMPTY);
     clearImage();
+    setPin(null);
+    setMapOpen(false);
     setErrors({});
     setFormError(null);
     setResult(null);
@@ -160,28 +205,58 @@ export function ReportForm({ categories, areas, user }: Props) {
         </p>
       )}
 
-      <FormField
-        id="title"
-        label="Short title"
-        value={values.title}
-        onChange={set("title")}
-        error={errors.title}
-        maxLength={120}
-        placeholder="e.g. Phone snatching risk at a crowded bus stop"
-        hint="Describe the concern, not a person."
-        required
-      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Select id="category" label="Type of concern" value={values.category} onChange={set("category")} error={errors.category} options={categories} placeholder="Choose a type" />
+        <Select
+          id="area"
+          label="Area"
+          value={values.area}
+          onChange={set("area")}
+          error={errors.area}
+          options={areas}
+          placeholder="Choose an area"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <button type="button" onClick={() => setMapOpen((o) => !o)} aria-expanded={mapOpen} aria-controls="pin-map" className="btn btn-secondary w-full">
+          <MapPin aria-hidden className="size-4" /> {mapOpen ? "Hide map" : pin ? "Change the pin" : "Add a pin on the map (optional)"}
+        </button>
+        {mapOpen && (
+          <div id="pin-map" className="h-64 overflow-hidden rounded-2xl ring-1 ring-edge">
+            <PinPicker pin={pin} centre={areas.find((x) => x.slug === values.area) ?? areas.find((x) => x.slug === "mg-road") ?? areas[0] ?? { lat: 9.97, lng: 76.28 }} onPick={placePin} />
+          </div>
+        )}
+        {(mapOpen || pin) && (
+          <div className="flex items-start justify-between gap-3 text-xs text-muted">
+            <p>
+              {pin ? "Pin added. Tap the map to move it. " : "Tap the map to place a pin. "}
+              It is rounded to about 100 m and shows on the public map if your report is published. Do not pin a home.
+            </p>
+            {pin && (
+              <button type="button" onClick={() => setPin(null)} className="min-h-11 shrink-0 px-2 font-semibold text-danger-ink">
+                Remove
+              </button>
+            )}
+          </div>
+        )}
+        {errors.pin && (
+          <p role="alert" className="field-error">
+            {errors.pin}
+          </p>
+        )}
+      </div>
 
       <TextArea
         id="description"
-        label="What did you notice?"
+        label="What happened?"
         value={values.description}
         onChange={set("description")}
         error={errors.description}
         maxLength={DESCRIPTION_MAX}
         hint={
           <>
-            Where (generally), when and what others should watch out for. Do not include names, phone numbers, house numbers or vehicle numbers.{" "}
+            Please leave out names, phone numbers, house numbers and vehicle numbers.{" "}
             <span aria-live="polite">
               {values.description.length}/{DESCRIPTION_MAX}
             </span>
@@ -203,41 +278,33 @@ export function ReportForm({ categories, areas, user }: Props) {
         </div>
       )}
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Select id="category" label="Category" value={values.category} onChange={set("category")} error={errors.category} options={categories} placeholder="Choose a category" />
-        <Select
-          id="area"
-          label="Area"
-          value={values.area}
-          onChange={set("area")}
-          error={errors.area}
-          options={areas}
-          placeholder="Choose an area"
-          hint="Only the area is stored, never an exact location."
-        />
-      </div>
+      <ImagePicker inputRef={fileInput} file={image} preview={preview} error={errors.image} onPick={onPickImage} onClear={clearImage} />
 
+      <details className="rounded-2xl bg-tint p-4 ring-1 ring-edge" open={Boolean(errors.observedAt || errors.contact) || undefined}>
+        <summary className="cursor-pointer text-sm font-semibold text-brand">Add more details (optional)</summary>
+        <div className="mt-4 space-y-5">
       <FormField
         id="observedAt"
-        label="When did you notice it? (optional)"
+        label="When did it happen?"
         type="datetime-local"
         value={values.observedAt}
         onChange={set("observedAt")}
         error={errors.observedAt}
       />
 
-      <ImagePicker inputRef={fileInput} file={image} preview={preview} error={errors.image} onPick={onPickImage} onClear={clearImage} />
-
       <FormField
         id="contact"
-        label="Contact for the moderator (optional)"
+        label="Your contact details"
         value={values.contact}
         onChange={set("contact")}
         error={errors.contact}
         maxLength={120}
         autoComplete="off"
-        hint="Only admins can see this, in case they need to ask you something. It is never shown publicly or sent to AI. Leave it empty to stay fully anonymous."
+        hint="Only moderators can see this. Leave it empty to stay fully anonymous."
       />
+
+        </div>
+      </details>
 
       {user ? (
         <div className="rounded-xl bg-tint p-3 ring-1 ring-edge">
@@ -272,7 +339,7 @@ export function ReportForm({ categories, areas, user }: Props) {
           ).
         </p>
         <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={pending}>
-          {pending ? "Submitting…" : "Submit for review"}
+          {pending ? "Sending…" : "Send report"}
         </button>
       </div>
     </form>
@@ -282,17 +349,12 @@ export function ReportForm({ categories, areas, user }: Props) {
 function SafetyNotice() {
   return (
     <div id="report-safety" className="rounded-2xl bg-danger/[0.07] p-4 text-sm text-muted ring-1 ring-danger/45">
-      <p className="flex items-center gap-2 font-bold text-danger-ink">
-        <AlertTriangle aria-hidden className="size-5 shrink-0" /> Before you start
+      <p className="flex items-start gap-2">
+        <AlertTriangle aria-hidden className="size-5 shrink-0 text-danger-ink" />
+        <span>
+          <strong className="text-danger-ink">In an emergency, call 112 now.</strong> This form is not monitored live. Do not name individuals.
+        </span>
       </p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-danger-ink">
-        <li>
-          <strong className="text-ink">In an emergency, call 112 now.</strong> This form is not monitored live.
-        </li>
-        <li>Do not name individuals or describe anyone in a way that identifies them.</li>
-        <li>Do not upload photos that show faces, number plates, house fronts or documents.</li>
-        <li>Share what you noticed as a concern. Moderators publish awareness posts, not accusations.</li>
-      </ul>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/PageHero";
 import { getConcernThresholds } from "@/lib/concern";
-import { getAreasOverview, MAP_WINDOWS, parseMapFilters, type AreasOverview } from "@/lib/queries/areas";
+import { getAreasOverview, getMapPins, MAP_WINDOWS, parseMapFilters, type AreasOverview } from "@/lib/queries/areas";
 import { ConcernLegend } from "@/components/map/ConcernBadge";
 import { MapExplorer, type ExplorerArea } from "@/components/map/MapExplorer";
 
@@ -50,7 +50,8 @@ function toExplorer(o: AreasOverview): ExplorerArea[] {
 async function MapSection({ searchParams }: { searchParams: PageProps<"/map">["searchParams"] }) {
   const sp = await searchParams;
   const { windowDays: defaultWindow } = await getConcernThresholds();
-  const o = await getAreasOverview(parseMapFilters(sp, defaultWindow));
+  const filters = parseMapFilters(sp, defaultWindow);
+  const [o, pins] = await Promise.all([getAreasOverview(filters), getMapPins(filters)]);
   const category = o.categories.find((c) => c.slug === o.filters.category) ?? null;
   const view = sp.view === "list" ? "list" : "map";
 
@@ -87,13 +88,14 @@ async function MapSection({ searchParams }: { searchParams: PageProps<"/map">["s
       <MapExplorer
         key={`${o.filters.windowDays}-${o.filters.category}`}
         areas={toExplorer(o)}
+        pins={pins}
         cityWideAlerts={o.alerts.filter((a) => !a.area).map((a) => ({ id: a.id, title: a.title, severity: a.severity }))}
         windowDays={o.filters.windowDays}
         categoryName={category?.name ?? null}
         initialView={view}
       />
 
-      <details className="card p-4" open>
+      <details className="card p-4">
         <summary className="cursor-pointer font-semibold text-ink">How concern levels work</summary>
         <div className="mt-3">
           <ConcernLegend thresholds={o.thresholds} windowDays={o.filters.windowDays} />
@@ -119,8 +121,7 @@ export default function MapPage({ searchParams }: PageProps<"/map">) {
   return (
     <div className="mx-auto max-w-7xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
       <PageHero title="Safety map">
-        Areas are shaded by <strong className="text-white">community concern</strong> from moderator-reviewed reports. This is not official crime data, and exact incident or
-        reporter locations are never shown. In an emergency call <a href="tel:112" className="font-bold text-white underline">112</a>.
+        Tap an area to see concerns, or drop a pin to report one. This is not official crime data, and pins are approximate. In an emergency call <a href="tel:112" className="font-bold text-white underline">112</a>.
       </PageHero>
       <Suspense fallback={<MapSkeleton />}>
         <MapSection searchParams={searchParams} />

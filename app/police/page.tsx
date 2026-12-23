@@ -36,14 +36,14 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
           <strong>{overview.awaitingReview}</strong> new report{overview.awaitingReview === 1 ? " is" : "s are"} waiting for a moderator. A report appears here once a moderator refers it.
         </p>
       )}
-      <nav aria-label="Filter referrals" className="-mx-3 overflow-x-auto px-3">
-        <ul className="flex gap-2">
-          {POLICE_FILTERS.map((f) => (
-            <li key={f} className="shrink-0">
+      <nav aria-label="Filter referrals">
+        <ul className="grid grid-cols-3 gap-2 sm:flex">
+          {(["open", "CLOSED", "all"] as const).map((f) => (
+            <li key={f} className="flex">
               <Link
                 href={`/police?status=${f}`}
                 aria-current={f === filter ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 ${f === filter ? "bg-brand text-white ring-brand" : "bg-surface text-muted ring-edge hover:text-ink"}`}
+                className={`flex min-h-11 w-full items-center justify-center rounded-2xl px-4 text-sm font-semibold ring-1 ${f === filter ? "bg-brand text-white ring-brand" : "bg-surface text-muted ring-edge hover:text-ink"}`}
               >
                 {FILTER_LABEL[f]}
               </Link>

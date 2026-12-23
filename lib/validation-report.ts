@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parsePin } from "@/lib/pin";
 
 /** Report submission (FR-07/FR-08). Shared by the /report form and POST /api/reports. */
 
@@ -13,6 +14,13 @@ export const reportSchema = z.object({
     .max(3000, "Keep the description under 3000 characters."),
   category: slug,
   area: slug,
+  /** Optional map pin, "lat,lng"; rounded to about 100 m. */
+  pin: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || parsePin(v) !== null, "Place the pin on the map again.")
+    .transform((v) => (v ? parsePin(v) : null)),
   /** <input type="datetime-local"> value, optional. Interpreted as local time. */
   observedAt: z
     .string()

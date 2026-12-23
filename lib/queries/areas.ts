@@ -1,14 +1,15 @@
 import "server-only";
+import { io } from "next/cache";
 import { db } from "@/lib/db";
 import { getAreaConcerns } from "@/lib/concern";
 import { getActiveAlerts, type ActiveAlert } from "@/lib/queries/alerts";
-import type { ConcernLevel, ConcernThresholds } from "@/lib/constants";
+import { PUBLIC_STATUSES, type ConcernLevel, type ConcernThresholds } from "@/lib/constants";
 
 /**
  * Area-level safety data for the map, the list view, the area pages and
  * /api/areas. Everything is aggregated from reviewed (PUBLISHED/REFERRED)
- * reports only, and nothing here carries a location finer than the area
- * centre (FR-25, FR-27, Section 9 rule 3).
+ * reports only. The only location finer than an area centre is the optional pin
+ * a reporter chose, rounded to about 100 m and passed by a moderator.
  */
 
 export const MAP_WINDOWS = [7, 30, 90] as const;
@@ -127,6 +128,34 @@ export async function getAreasOverview(filters: MapFilters): Promise<AreasOvervi
     tips,
     generalTips,
   };
+}
+
+export interface MapPin {
+  id: string;
+  title: string;
+  category: string;
+  colour: string;
+  lat: number;
+  lng: number;
+}
+
+/** Pins of published reports for the safety map, with the same filters as the shading. */
+export async function getMapPins(filters: MapFilters): Promise<MapPin[]> {
+  await io(); // the period reads the current time
+  const rows = await db.report.findMany({
+    where: {
+      status: { in: PUBLIC_STATUSES },
+      deletedAt: null,
+      pinLat: { not: null },
+      pinLng: { not: null },
+      publishedAt: { gte: new Date(Date.now() - filters.windowDays * 86_400_000) },
+      ...(filters.category ? { category: { slug: filters.category } } : {}),
+    },
+    orderBy: { publishedAt: "desc" },
+    take: 200,
+    select: { id: true, title: true, pinLat: true, pinLng: true, category: { select: { name: true, colour: true } } },
+  });
+  return rows.flatMap((r) => (r.pinLat === null || r.pinLng === null ? [] : [{ id: r.id, title: r.title, category: r.category.name, colour: r.category.colour, lat: r.pinLat, lng: r.pinLng }]));
 }
 
 /** One area with its alerts, tips and approved AI insight (FR-26, FR-39). Accepts an id or a slug. */

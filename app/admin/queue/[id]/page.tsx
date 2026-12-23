@@ -19,7 +19,7 @@ export default async function ReviewPage({ params }: PageProps<"/admin/queue/[id
   return (
     <div className="mx-auto max-w-7xl space-y-4 px-3 py-6 sm:px-4">
       <Link href="/admin/queue" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
-        <ArrowLeft aria-hidden className="size-4" /> Moderation queue
+        <ArrowLeft aria-hidden className="size-4" /> All reports
       </Link>
       <h1 className="sr-only">Review report</h1>
       <ReviewWorkspace key={`${item.report.id}-${item.report.status}-${item.analysis?.id ?? ""}`} item={item} categories={categories} areas={areas} />

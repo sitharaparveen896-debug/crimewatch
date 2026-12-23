@@ -2,9 +2,12 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useState } from "react";
-import { Circle, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
+import Link from "next/link";
+import { Circle, MapContainer, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { LatLngBoundsExpression } from "leaflet";
 import { CONCERN_META, type ConcernLevel } from "@/lib/constants";
+import { PinMarker } from "@/components/map/PinMarker";
+import type { Pin } from "@/lib/pin";
 
 export interface MapArea {
   slug: string;
@@ -20,6 +23,17 @@ export interface SafetyMapInnerProps {
   areas: MapArea[];
   selected: string | null;
   onSelect: (slug: string) => void;
+  /** Published reports with an approximate pin. */
+  pins: { id: string; title: string; category: string; colour: string; lat: number; lng: number }[];
+  /** When true, a tap places the visitor's own pin instead of opening an area. */
+  placing: boolean;
+  draft: Pin | null;
+  onPlace: (pin: Pin) => void;
+}
+
+function TapToPlace({ onPlace }: Pick<SafetyMapInnerProps, "onPlace">) {
+  useMapEvents({ click: (e) => onPlace({ lat: e.latlng.lat, lng: e.latlng.lng }) });
+  return null;
 }
 
 const FILL: Record<ConcernLevel, number> = { LOW: 0.18, MODERATE: 0.28, HIGH: 0.36, CRITICAL: 0.45 };
@@ -35,10 +49,10 @@ function FlyToSelected({ area }: { area: MapArea | undefined }) {
 
 /**
  * Area-level safety map: one shaded circle per neighbourhood, coloured by
- * concern level. There are no incident pins and no reporter locations
- * (Section 9 rule 3); circles sit on the area centre the admin configured.
+ * concern level, on the area centre the admin configured. Pins are approximate
+ * spots (about 100 m) that reporters chose and a moderator published.
  */
-export default function SafetyMapInner({ areas, selected, onSelect }: SafetyMapInnerProps) {
+export default function SafetyMapInner({ areas, selected, onSelect, pins, placing, draft, onPlace }: SafetyMapInnerProps) {
   const [tilesFailed, setTilesFailed] = useState(false);
   const bounds = useMemo<LatLngBoundsExpression>(() => {
     const lats = areas.map((a) => a.lat);
@@ -77,7 +91,7 @@ export default function SafetyMapInner({ areas, selected, onSelect }: SafetyMapI
                 fillColor: colour,
                 fillOpacity: FILL[a.level],
               }}
-              eventHandlers={{ click: () => onSelect(a.slug) }}
+              eventHandlers={{ click: () => !placing && onSelect(a.slug) }}
             >
               <Tooltip direction="top" sticky>
                 <strong>{a.name}</strong>: {CONCERN_META[a.level].label} concern · {a.count} reviewed report{a.count === 1 ? "" : "s"}
@@ -85,6 +99,19 @@ export default function SafetyMapInner({ areas, selected, onSelect }: SafetyMapI
             </Circle>
           );
         })}
+        {pins.map((p) => (
+          <PinMarker key={p.id} lat={p.lat} lng={p.lng} colour={p.colour} label={`${p.category}: ${p.title}`}>
+            <Popup>
+              <strong>{p.title}</strong>
+              <br />
+              {p.category}, approximate spot
+              <br />
+              <Link href={`/posts/${p.id}`}>Read the report</Link>
+            </Popup>
+          </PinMarker>
+        ))}
+        {placing && <TapToPlace onPlace={onPlace} />}
+        {draft && <PinMarker lat={draft.lat} lng={draft.lng} label="Your pin" />}
         <FlyToSelected area={selectedArea} />
       </MapContainer>
       {tilesFailed && (

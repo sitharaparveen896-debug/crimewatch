@@ -4,25 +4,20 @@ import { AlertTriangle, Copy, Flag, ImageIcon, UserRound } from "lucide-react";
 import { io } from "next/cache";
 import { db } from "@/lib/db";
 import { getQueue, parseQueueFilters, type QueueView } from "@/lib/queries/admin";
-import { REPORT_STATUS_LABEL, type ReportStatus } from "@/lib/constants";
+import { REPORT_STATUS_LABEL, REPORT_STATUSES, type ReportStatus } from "@/lib/constants";
 import { relativeTime } from "@/lib/format";
 import { CategoryChip } from "@/components/feed/CategoryChip";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AutoRefresh } from "@/components/ui/AutoRefresh";
-import { FLAG_LABEL, RiskBadge, SourceBadge } from "@/components/admin/RiskBadge";
+import { FLAG_LABEL, RiskBadge } from "@/components/admin/RiskBadge";
 
 export const metadata: Metadata = { title: "Moderation queue" };
 
 const VIEWS: { view: QueueView; label: string }[] = [
-  { view: "open", label: "Needs a decision" },
-  { view: "flagged", label: "Flagged posts" },
-  { view: "PENDING", label: REPORT_STATUS_LABEL.PENDING },
-  { view: "IN_REVIEW", label: REPORT_STATUS_LABEL.IN_REVIEW },
-  { view: "CHANGES_REQUESTED", label: REPORT_STATUS_LABEL.CHANGES_REQUESTED },
+  { view: "open", label: "To review" },
   { view: "PUBLISHED", label: "Published" },
-  { view: "REFERRED", label: "Referred" },
-  { view: "REJECTED", label: REPORT_STATUS_LABEL.REJECTED },
+  { view: "REFERRED", label: "With police" },
   { view: "all", label: "All" },
 ];
 
@@ -46,18 +41,18 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
     <div className="mx-auto max-w-7xl space-y-4 px-3 py-6 sm:px-4">
       <AutoRefresh />
       <div>
-        <h1 className="text-2xl font-bold text-ink">Moderation queue</h1>
-        <p className="text-sm text-muted">Escalated and high-risk reports come first, then oldest first. Nothing is public until you publish it.</p>
+        <h1 className="text-2xl font-bold text-ink">Reports</h1>
+        <p className="text-sm text-muted">Nothing is public until you publish it.</p>
       </div>
 
-      <nav aria-label="Queue views" className="-mx-3 overflow-x-auto px-3 [scrollbar-width:none]">
-        <ul className="flex gap-2">
+      <nav aria-label="Report lists">
+        <ul className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-2">
           {VIEWS.map((v) => (
-            <li key={v.view} className="shrink-0">
+            <li key={v.view} className="flex">
               <Link
                 href={qs(v.view)}
                 aria-current={f.view === v.view ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap ring-1 ${f.view === v.view ? "bg-brand text-white ring-brand" : "bg-surface text-muted ring-edge hover:text-ink"}`}
+                className={`flex min-h-11 w-full items-center justify-center rounded-2xl px-1.5 text-center text-xs leading-tight font-semibold ring-1 sm:px-4 sm:text-sm ${f.view === v.view ? "bg-brand text-white ring-brand" : "bg-surface text-muted ring-edge hover:text-ink"}`}
               >
                 {v.label}
               </Link>
@@ -66,11 +61,25 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
         </ul>
       </nav>
 
-      <form method="get" className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
-        <input type="hidden" name="view" value={f.view} />
+      <details className="card p-4" open={Boolean(f.q || f.category || f.area) || undefined}>
+        <summary className="cursor-pointer text-sm font-semibold text-brand">Search and filter</summary>
+      <form method="get" className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
         <label className="space-y-1">
           <span className="text-sm font-semibold text-ink">Search</span>
           <input name="q" defaultValue={f.q} className="input" placeholder="Title, text or tracking code" />
+        </label>
+        <label className="space-y-1">
+          <span className="text-sm font-semibold text-ink">Status</span>
+          <select name="view" defaultValue={f.view} className="input">
+            <option value="open">To review</option>
+            <option value="flagged">Flagged by readers</option>
+            {REPORT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {REPORT_STATUS_LABEL[s]}
+              </option>
+            ))}
+            <option value="all">All</option>
+          </select>
         </label>
         <label className="space-y-1">
           <span className="text-sm font-semibold text-ink">Category</span>
@@ -95,9 +104,10 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
           </select>
         </label>
         <button type="submit" className="btn btn-primary">
-          Filter
+          Show
         </button>
       </form>
+      </details>
 
       <p className="text-sm text-muted" aria-live="polite">
         {total} report{total === 1 ? "" : "s"}
@@ -119,7 +129,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
                         <AlertTriangle aria-hidden className="size-3" /> Escalated
                       </span>
                     )}
-                    {r.ai && <RiskBadge level={r.ai.riskLevel} />}
+                    {r.ai && r.ai.riskLevel !== "low" && <RiskBadge level={r.ai.riskLevel} />}
                     <StatusBadge status={r.status as ReportStatus} />
                   </div>
                 </div>
@@ -139,7 +149,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
                 {r.ai ? (
                   <div className="space-y-1.5">
                     <p className="line-clamp-2 text-sm text-muted">
-                      <SourceBadge source={r.ai.source} /> <span className="ml-1">{r.ai.summary}</span>
+                      {r.ai.summary}
                     </p>
                     <div className="flex flex-wrap gap-1.5 text-xs">
                       {r.ai.flagTypes.map((t) => (
@@ -147,7 +157,6 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
                           {FLAG_LABEL[t] ?? t}
                         </span>
                       ))}
-                      {r.ai.suggestedCategory && <span className="rounded-full bg-tint px-2 py-0.5 text-muted ring-1 ring-edge">AI suggests: {r.ai.suggestedCategory}</span>}
                       {r.ai.duplicates > 0 && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2 py-0.5 font-semibold text-sky-800 ring-1 ring-sky-500/30">
                           <Copy aria-hidden className="size-3" /> {r.ai.duplicates} possible duplicate{r.ai.duplicates === 1 ? "" : "s"}
@@ -160,9 +169,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
                       )}
                     </div>
                   </div>
-                ) : (
-                  <p className="text-sm text-faint">AI triage is still running or unavailable.</p>
-                )}
+                ) : null}
               </Link>
             </li>
           ))}

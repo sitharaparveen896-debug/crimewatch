@@ -28,8 +28,8 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-6 sm:px-4">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Audit log</h1>
-        <p className="text-sm text-muted">Append-only record of every moderation and admin action (Section 9 rule 7). Entries cannot be edited or deleted.</p>
+        <h1 className="text-2xl font-bold text-ink">Activity log</h1>
+        <p className="text-sm text-muted">Everything admins and police have done. Entries cannot be edited or deleted.</p>
       </div>
       <form method="get" className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <label className="space-y-1">
@@ -60,55 +60,27 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
       </form>
 
       <p className="text-sm text-muted">{log.total} entries</p>
-      <div className="card overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-left text-sm">
-          <caption className="sr-only">Audit entries, newest first</caption>
-          <thead className="border-b border-edge text-xs text-faint">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-semibold">
-                When
-              </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
-                Action
-              </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
-                By
-              </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
-                Details
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-edge">
-            {log.rows.map((r) => {
-              const link = targetHref(r.targetType, r.targetId);
-              return (
-                <tr key={r.id} className="align-top">
-                  <td className="px-4 py-3 whitespace-nowrap text-muted">
-                    <time dateTime={r.createdAt}>{formatDate(r.createdAt, true)}</time>
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-ink">
-                    {r.action.replaceAll("_", " ").toLowerCase()}
-                    <span className="block text-xs font-normal text-faint">
-                      {link ? (
-                        <Link href={link} className="text-brand hover:underline">
-                          {r.targetType.toLowerCase()} {r.targetId?.slice(-6)}
-                        </Link>
-                      ) : (
-                        <>
-                          {r.targetType.toLowerCase()} {r.targetId?.slice(-6)}
-                        </>
-                      )}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-muted">{r.actor}</td>
-                  <td className="px-4 py-3 break-words text-muted">{detailText(r.details) || "—"}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ul aria-label="Activity, newest first" className="card divide-y divide-edge px-4">
+        {log.rows.map((r) => {
+          const link = targetHref(r.targetType, r.targetId);
+          const target = `${r.targetType.toLowerCase()} ${r.targetId?.slice(-6) ?? ""}`;
+          const details = detailText(r.details);
+          return (
+            <li key={r.id} className="space-y-0.5 py-3 text-sm">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="font-semibold text-ink">{r.action.replaceAll("_", " ").toLowerCase()}</span>
+                <time dateTime={r.createdAt} className="text-xs text-faint">
+                  {formatDate(r.createdAt, true)}
+                </time>
+              </div>
+              <p className="text-muted">
+                by {r.actor}, {link ? <Link href={link} className="text-brand hover:underline">{target}</Link> : target}
+              </p>
+              {details && <p className="text-xs break-words text-faint">{details}</p>}
+            </li>
+          );
+        })}
+      </ul>
       <nav aria-label="Audit pages" className="flex items-center justify-between gap-2">
         {page > 1 ? (
           <Link href={href(page - 1)} className="btn btn-secondary">

@@ -116,6 +116,9 @@ model Report {
   /// Area-level approximate coordinates only (snapped server-side), never a precise address
   approxLat        Float?
   approxLng        Float?
+  /// Optional pin chosen by the reporter, rounded to about 100 m (lib/pin.ts)
+  pinLat           Float?
+  pinLng           Float?
   rejectionReason  String?
   /// Admin -> citizen note when changes are requested (visible to submitter)
   moderatorNote    String?

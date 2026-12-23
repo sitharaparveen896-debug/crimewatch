@@ -48,8 +48,8 @@ export default function AboutPage() {
 
       <InfoSection id="map" title="About the safety map">
         <p>
-          Each area is shaded <strong>Low, Moderate, High or Critical</strong> from the number of moderator-reviewed reports in a recent period, weighted by type of concern. The
-          map shows areas, not incident locations: we never store or show where a report was made or where its reporter is. Unreviewed reports never change an area&apos;s level.
+          Each area is shaded <strong>Low, Moderate, High or Critical</strong> from the number of moderator-reviewed reports in a recent period, weighted by type of concern. Pins
+          are approximate spots that reporters chose to add, rounded to about 100 metres and shown only after a moderator publishes the report. We never record where a reporter is. Unreviewed reports never change an area&apos;s level.
         </p>
         <p>
           <Link href="/map" className="font-semibold text-brand underline">

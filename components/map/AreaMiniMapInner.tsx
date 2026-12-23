@@ -3,6 +3,8 @@
 import "leaflet/dist/leaflet.css";
 import { useState } from "react";
 import { Circle, MapContainer, TileLayer } from "react-leaflet";
+import { PinMarker } from "@/components/map/PinMarker";
+import type { Pin } from "@/lib/pin";
 
 export interface AreaMiniMapProps {
   lat: number;
@@ -10,19 +12,21 @@ export interface AreaMiniMapProps {
   radius: number;
   label: string;
   colour?: string;
+  /** Approximate spot chosen by the reporter (staff screens only). */
+  pin?: Pin;
 }
 
 /**
- * Area-level context map: a shaded circle for the neighbourhood, never a pin
- * for an incident or a reporter (Section 9, rule 3). Shows a notice if the
+ * Area-level context map: a shaded circle for the neighbourhood, plus the
+ * reporter's approximate pin on staff screens. Shows a notice if the
  * OpenStreetMap tiles cannot be loaded (NFR-15).
  */
-export default function AreaMiniMapInner({ lat, lng, radius, label, colour = "#0d8571" }: AreaMiniMapProps) {
+export default function AreaMiniMapInner({ lat, lng, radius, label, colour = "#0d8571", pin }: AreaMiniMapProps) {
   const [tilesFailed, setTilesFailed] = useState(false);
   return (
     <div className="relative h-full w-full">
       <MapContainer
-        center={[lat, lng]}
+        center={pin ? [pin.lat, pin.lng] : [lat, lng]}
         zoom={14}
         scrollWheelZoom={false}
         className="h-full w-full"
@@ -35,6 +39,7 @@ export default function AreaMiniMapInner({ lat, lng, radius, label, colour = "#0
           eventHandlers={{ tileerror: () => setTilesFailed(true) }}
         />
         <Circle center={[lat, lng]} radius={radius} pathOptions={{ color: colour, fillColor: colour, fillOpacity: 0.2, weight: 2 }} />
+        {pin && <PinMarker lat={pin.lat} lng={pin.lng} label="Approximate spot chosen by the reporter" />}
       </MapContainer>
       {tilesFailed && (
         <p className="absolute inset-x-2 bottom-2 z-[500] rounded-lg bg-surface/95 px-3 py-2 text-xs text-muted shadow">

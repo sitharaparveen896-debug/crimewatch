@@ -8,6 +8,7 @@ import { getReferral } from "@/lib/queries/police";
 import { formatDate } from "@/lib/format";
 import { CategoryChip } from "@/components/feed/CategoryChip";
 import { PoliceNoteForm } from "@/components/police/PoliceNoteForm";
+import { AreaMiniMap } from "@/components/map/AreaMiniMap";
 
 export const metadata: Metadata = { title: "Referred report" };
 
@@ -58,6 +59,11 @@ export default async function PoliceReferralPage({ params }: PageProps<"/police/
               </div>
             )}
             <p className="whitespace-pre-line text-muted">{rep.description}</p>
+            {rep.pinLat !== null && rep.pinLng !== null && (
+              <div className="h-56 overflow-hidden rounded-xl ring-1 ring-edge">
+                <AreaMiniMap lat={rep.area.latitude} lng={rep.area.longitude} radius={rep.area.radiusMeters} label={rep.area.name} pin={{ lat: rep.pinLat, lng: rep.pinLng }} />
+              </div>
+            )}
             <p className="rounded-xl bg-surface px-3 py-2 text-xs text-faint ring-1 ring-edge">
               Reviewed community report, edited by a moderator to remove identifying details. Unverified; not evidence. The reporter&apos;s identity is withheld by design.
             </p>

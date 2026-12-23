@@ -2,13 +2,15 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, BellRing, List, Map as MapIcon, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, BellRing, List, Map as MapIcon, MapPin, ShieldCheck, X } from "lucide-react";
 import { CONCERN_LEVELS } from "@/lib/constants";
 import type { ConcernLevel } from "@/lib/constants";
 import { CategoryChip } from "@/components/feed/CategoryChip";
 import { ConcernBadge } from "@/components/map/ConcernBadge";
 import type { SafetyMapInnerProps } from "@/components/map/SafetyMapInner";
+import { formatPin, nearestArea, PIN_HANDOFF_KEY, roundPin, type Pin } from "@/lib/pin";
 
 const SafetyMapInner = dynamic<SafetyMapInnerProps>(() => import("@/components/map/SafetyMapInner"), {
   ssr: false,
@@ -33,6 +35,7 @@ export interface ExplorerArea {
 
 interface Props {
   areas: ExplorerArea[];
+  pins: SafetyMapInnerProps["pins"];
   cityWideAlerts: { id: string; title: string; severity: string }[];
   windowDays: number;
   categoryName: string | null;
@@ -41,9 +44,26 @@ interface Props {
 
 const LEVEL_RANK: Record<ConcernLevel, number> = { CRITICAL: 3, HIGH: 2, MODERATE: 1, LOW: 0 };
 
-export function MapExplorer({ areas, cityWideAlerts, windowDays, categoryName, initialView }: Props) {
+export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryName, initialView }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<"map" | "list">(initialView);
+  const router = useRouter();
+  const [placing, setPlacing] = useState(false);
+  const [draft, setDraft] = useState<Pin | null>(null);
+  const draftArea = draft && nearestArea(areas, draft);
+  const stopPlacing = () => {
+    setPlacing(false);
+    setDraft(null);
+  };
+  function reportHere() {
+    if (!draft) return;
+    try {
+      sessionStorage.setItem(PIN_HANDOFF_KEY, formatPin(draft));
+    } catch {
+      /* storage blocked: the pin can be placed again in the form */
+    }
+    router.push("/report");
+  }
   const sorted = [...areas].sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level] || b.score - a.score || a.name.localeCompare(b.name));
   const area = areas.find((a) => a.slug === selected);
   const scope = `${categoryName ? `${categoryName.toLowerCase()} reports` : "reviewed reports"} in the last ${windowDays} days`;
@@ -56,6 +76,7 @@ export function MapExplorer({ areas, cityWideAlerts, windowDays, categoryName, i
 
   return (
     <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
       <div role="tablist" aria-label="Choose view" className="inline-flex rounded-full bg-surface p-1 shadow-card">
         {(
           [
@@ -78,11 +99,35 @@ export function MapExplorer({ areas, cityWideAlerts, windowDays, categoryName, i
           </button>
         ))}
       </div>
+      {view === "map" && !placing && (
+        <button type="button" onClick={() => setPlacing(true)} className="btn btn-primary">
+          <MapPin aria-hidden className="size-4" /> Drop a pin
+        </button>
+      )}
+      </div>
+
+      {view === "map" && placing && (
+        <div role="status" className="card flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
+          <p className="min-w-0 flex-1 basis-48 text-ink">
+            {!draft ? "Tap the map where you noticed the concern." : draftArea ? `Pin placed near ${draftArea.name}. Tap again to move it.` : "That spot is outside Kochi. Tap somewhere closer."}
+          </p>
+          <div className="flex gap-2">
+            <button type="button" onClick={stopPlacing} className="btn btn-secondary">
+              Cancel
+            </button>
+            {draftArea && (
+              <button type="button" onClick={reportHere} className="btn btn-primary">
+                Report here
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {view === "map" ? (
         <div id="view-map" role="tabpanel" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="card h-[min(62vh,560px)] min-h-80 overflow-hidden">
-            <SafetyMapInner areas={areas} selected={selected} onSelect={select} />
+            <SafetyMapInner areas={areas} selected={selected} onSelect={select} pins={pins} placing={placing} draft={draft} onPlace={(p) => setDraft(roundPin(p))} />
           </div>
           <div id="area-panel" aria-live="polite" className="min-w-0 scroll-mt-20">
             {area ? (
@@ -90,7 +135,7 @@ export function MapExplorer({ areas, cityWideAlerts, windowDays, categoryName, i
             ) : (
               <div className="card space-y-3 p-4">
                 <h2 className="font-bold text-ink">Tap an area to see details</h2>
-                <p className="text-sm text-muted">Each circle is a neighbourhood, not an incident location. Its colour shows the community concern level from {scope}.</p>
+                <p className="text-sm text-muted">Circle colours show the concern level from {scope}. Pins are approximate spots from published reports.</p>
                 <h3 className="pt-1 text-sm font-semibold text-ink">Highest concern right now</h3>
                 <ul className="space-y-1">
                   {sorted.slice(0, 4).map((a) => (

@@ -38,7 +38,7 @@ export function HeaderSearch() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="mobile-search"
-        className="grid size-11 place-items-center rounded-full text-ink hover:bg-tint md:hidden"
+        className="hidden size-11 place-items-center rounded-full text-ink hover:bg-tint min-[400px]:grid md:hidden"
         aria-label={open ? "Close search" : "Open search"}
       >
         {open ? <X aria-hidden className="size-5" /> : <Search aria-hidden className="size-5" />}

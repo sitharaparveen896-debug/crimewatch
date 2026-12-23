@@ -10,6 +10,7 @@ import { saveReportImage, deleteReportImage, UploadError } from "@/lib/uploads";
 import { generateTrackingCode } from "@/lib/ids";
 import { analyzeReportSafely } from "@/lib/ai/analyze";
 import { ANONYMOUS_ALIAS, MAX_UPLOAD_BYTES } from "@/lib/constants";
+import { distanceKm, MAX_PIN_KM } from "@/lib/pin";
 
 /** Published feed with search and filters: ?q=&category=&area=&concern=&range=&sort=&page= */
 export async function GET(req: NextRequest) {
@@ -57,6 +58,7 @@ export async function POST(req: NextRequest) {
     description: text("description") ?? "",
     category: text("category") ?? "",
     area: text("area") ?? "",
+    pin: text("pin"),
     observedAt: text("observedAt"),
     contact: text("contact"),
     anonymous: text("anonymous"),
@@ -72,6 +74,9 @@ export async function POST(req: NextRequest) {
     : [null, null];
   if (parsed.success && !category) fieldErrors.category = "Choose a category from the list.";
   if (parsed.success && !area) fieldErrors.area = "Choose an area from the list.";
+
+  const pin = parsed.success ? parsed.data.pin : null;
+  if (pin && area && distanceKm({ lat: area.latitude, lng: area.longitude }, pin) > MAX_PIN_KM) fieldErrors.pin = "The pin is too far from the area you chose.";
 
   const image = form.get("image");
   const hasImage = image instanceof File && image.size > 0;
@@ -107,9 +112,11 @@ export async function POST(req: NextRequest) {
             trackingCode: generateTrackingCode(),
             observedAt: parsed.data.observedAt ? new Date(parsed.data.observedAt) : null,
             optionalContact: parsed.data.contact ?? null,
-            // Area centre only: a precise location is never stored (NFR-12).
+            // Area centre, plus the optional pin rounded to about 100 m (NFR-12).
             approxLat: area.latitude,
             approxLng: area.longitude,
+            pinLat: pin?.lat ?? null,
+            pinLng: pin?.lng ?? null,
           },
           select: { id: true, trackingCode: true },
         });

@@ -65,6 +65,12 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.5;
+  /* Long links or unbroken words in reports must never widen the page. */
+  overflow-wrap: break-word;
+}
+
+#main {
+  overflow-x: clip;
 }
 
 h1,

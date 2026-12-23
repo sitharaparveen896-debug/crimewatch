@@ -4,6 +4,7 @@ import { PlusCircle } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { DesktopNav } from "@/components/layout/DesktopNav";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { UserArea, UserAreaSkeleton } from "@/components/layout/UserArea";
 
 export function SiteHeader() {
@@ -17,6 +18,9 @@ export function SiteHeader() {
           <Link href="/report" className="btn btn-primary hidden px-3 sm:inline-flex">
             <PlusCircle aria-hidden className="size-4" /> Report a concern
           </Link>
+          <Suspense fallback={<span aria-hidden className="size-11" />}>
+            <NotificationBell />
+          </Suspense>
           <Suspense fallback={<UserAreaSkeleton />}>
             <UserArea />
           </Suspense>

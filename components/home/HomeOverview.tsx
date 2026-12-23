@@ -28,10 +28,6 @@ export function HomeOverview({ alias, overview }: { alias: string | null; overvi
           <p className="text-xs text-muted">{greeting()}</p>
           <p className="truncate text-xl font-semibold text-ink">{alias ?? "Neighbour"}</p>
         </div>
-        <Link href="/alerts" aria-label={`Alerts: ${alerts.length} active`} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink shadow-card">
-          <BellRing aria-hidden className="size-[18px]" />
-          {alerts.length > 0 && <span aria-hidden className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-danger ring-2 ring-white" />}
-        </Link>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { getFilterOptions } from "@/lib/queries/feed";
 import { PageHero } from "@/components/layout/PageHero";
 import { ReportForm } from "@/components/report/ReportForm";
@@ -11,8 +12,12 @@ export const metadata: Metadata = {
 };
 
 async function ReportFormLoader() {
-  const [user, { categories, areas }] = await Promise.all([getCurrentUser(), getFilterOptions()]);
-  return <ReportForm categories={categories} areas={areas} user={user ? { alias: user.alias } : null} />;
+  const [user, { categories }, areas] = await Promise.all([
+    getCurrentUser(),
+    getFilterOptions(),
+    db.area.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { slug: true, name: true, latitude: true, longitude: true } }),
+  ]);
+  return <ReportForm categories={categories} areas={areas.map((a) => ({ slug: a.slug, name: a.name, lat: a.latitude, lng: a.longitude }))} user={user ? { alias: user.alias } : null} />;
 }
 
 function FormSkeleton() {
@@ -34,7 +39,7 @@ export default function ReportPage() {
   return (
     <div className="mx-auto max-w-2xl px-3 py-4 sm:px-4 sm:py-6">
       <PageHero title="Report a concern">
-        No name, email or phone number needed. A moderator reviews every report, removes identifying details and decides whether to publish an awareness post.
+        No name or account needed. A moderator checks every report before anything is published.
       </PageHero>
       <div className="card p-4 sm:p-6">
         <Suspense fallback={<FormSkeleton />}>
