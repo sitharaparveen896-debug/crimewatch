@@ -26,13 +26,13 @@ export default async function AdminUsersPage() {
   });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
       <div>
         <h1 className="page-title text-ink">Users</h1>
         <p className="text-sm text-muted">Police and admin accounts are created here; nobody can self-register for them. Names and emails are visible to admins only.</p>
       </div>
 
-      <section aria-labelledby="new-user" className="card space-y-3 p-4 sm:p-5">
+      <section aria-labelledby="new-user" className="card space-y-3 p-3 sm:p-5">
         <h2 id="new-user" className="card-title text-ink">
           Create an account
         </h2>
@@ -47,7 +47,7 @@ export default async function AdminUsersPage() {
           {users.map((u) => {
             const self = u.id === me?.id;
             return (
-              <li key={u.id} className="card space-y-2 p-4">
+              <li key={u.id} className="card space-y-2 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold text-ink">

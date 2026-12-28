@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * CrimeWatch Kochi theme: neutral page, white cards and flat colour. The map is the bright element.
+ * CrimeWatch Kochi theme: pale blue page, white cards and solid colour. The map is the bright element.
  *
  *   canvas   page background        surface  cards and bars
  *   tint     icon tiles, controls   edge     hairlines and borders
@@ -22,37 +22,37 @@
   --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", var(--font-sans);
   --font-banner: "Bebas Neue", "Plus Jakarta Sans Variable", sans-serif;
 
-  /* Type scale agreed for phones: 12.5 notes, 14 supporting, 16 body, 18 small card title, 20 section, 22 logo, 28 page, 32 detail and sign-in. */
-  --text-xs: 0.78125rem;
-  --text-xs--line-height: 1.125rem;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.3rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.5rem;
-  --text-xl: 1.25rem;
-  --text-xl--line-height: 1.65rem;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 2.1rem;
-  --text-3xl: 2rem;
-  --text-3xl--line-height: 2.35rem;
+  /* Type scale, sized for easy reading on phones: 14 notes, 16 supporting, 17 body, 20 small card title, 22 section, 30 page, 36 detail and sign-in. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.6rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 2.2rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.55rem;
 
-  --color-canvas: #f4f6f6;
-  --color-canvas-deep: #e6ebeb;
+  --color-canvas: #e8f1fc;
+  --color-canvas-deep: #d6e5f8;
   --color-surface: #ffffff;
-  --color-tint: #edf1f1;
-  --color-tint-hover: #e0e7e7;
-  --color-edge: #dbe2e4;
-  --color-edge-strong: #aebdc3;
+  --color-tint: #eaf1fb;
+  --color-tint-hover: #d5e4f8;
+  --color-edge: #cddcef;
+  --color-edge-strong: #94afcf;
 
   --radius-xl: 0.625rem;
   --radius-2xl: 0.75rem;
   --radius-3xl: 1rem;
 
   --color-ink: #0d2230;
-  --color-muted: #425766;
-  --color-faint: #536774;
+  --color-muted: #33495b;
+  --color-faint: #465b6c;
 
   --color-brand: #007a6c;
   --color-brand-strong: #00594f;
@@ -67,32 +67,32 @@
 .tone-teal {
   --tone: #007a6c;
   --tone-deep: #00594f;
-  --tone-soft: #d5efea;
+  --tone-soft: #bfeee4;
 }
 .tone-blue {
   --tone: #1b63c4;
   --tone-deep: #124a96;
-  --tone-soft: #dbe8fa;
+  --tone-soft: #c9defc;
 }
 .tone-pink {
   --tone: #cf1f6f;
   --tone-deep: #9c1253;
-  --tone-soft: #fbdce9;
+  --tone-soft: #ffcfe2;
 }
 .tone-orange {
   --tone: #c2410c;
   --tone-deep: #93300d;
-  --tone-soft: #fde3d3;
+  --tone-soft: #ffd8bd;
 }
 .tone-violet {
   --tone: #86307f;
   --tone-deep: #64205f;
-  --tone-soft: #f3def0;
+  --tone-soft: #f2cfee;
 }
 .tone-cyan {
   --tone: #0e7490;
   --tone-deep: #0a5269;
-  --tone-soft: #d3eef5;
+  --tone-soft: #bfeaf6;
 }
 html {
   -webkit-text-size-adjust: 100%;
@@ -149,7 +149,7 @@ h3 {
     @apply text-ink;
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[0.9375rem] font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-base font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
     @apply bg-brand text-white hover:bg-brand-strong;
@@ -179,7 +179,7 @@ h3 {
     @apply font-display text-3xl font-extrabold;
   }
   .section-title {
-    @apply font-display text-xl font-semibold sm:text-[1.375rem];
+    @apply font-display text-xl font-semibold sm:text-2xl;
   }
   .name-title {
     @apply font-display text-xl font-semibold;
@@ -191,7 +191,7 @@ h3 {
     @apply mb-1.5 block text-sm font-semibold text-ink;
   }
   .field-error {
-    @apply mt-2 flex w-fit max-w-full items-start gap-2 rounded-xl bg-danger/10 py-1.5 pr-3 pl-2 text-[0.8125rem] leading-5 font-semibold text-danger-ink;
+    @apply mt-2 flex w-fit max-w-full items-start gap-2 rounded-xl bg-danger/10 py-1.5 pr-3 pl-2 text-[0.9375rem] leading-5 font-semibold text-danger-ink;
     animation: error-in 0.38s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .field-error::before {
@@ -252,7 +252,7 @@ div.maplibregl-map {
   border-radius: 1rem;
   padding: 0.75rem 1rem;
   color: var(--color-ink);
-  font-size: 0.875rem;
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 .maplibregl-popup-content a {
@@ -261,7 +261,7 @@ div.maplibregl-map {
   text-decoration: underline;
 }
 .maplibregl-map .maplibregl-ctrl-attrib {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 .maplibregl-ctrl-group button {
@@ -307,7 +307,7 @@ div.maplibregl-map {
   background: var(--color-ink);
   padding: 0.25rem 0.7rem;
   color: #fff;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
@@ -322,8 +322,8 @@ div.maplibregl-map {
   place-items: center;
   border: 3px solid #fff;
   border-radius: 999px;
-  color: var(--color-ink);
-  font-size: 0.875rem;
+  color: #06141d;
+  font-size: 1rem;
   font-weight: 800;
   box-shadow: 0 3px 8px rgb(13 34 48 / 0.35);
   cursor: pointer;

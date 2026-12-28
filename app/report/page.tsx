@@ -37,11 +37,11 @@ function FormSkeleton() {
 
 export default function ReportPage() {
   return (
-    <div className="mx-auto max-w-2xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-3xl px-2 py-4 sm:px-3 sm:py-6">
       <PageHero title="Report a concern" tone="pink">
         No name or account needed. A moderator checks every report before anything is published.
       </PageHero>
-      <div className="card p-4 sm:p-6">
+      <div className="card p-3 sm:p-5">
         <Suspense fallback={<FormSkeleton />}>
           <ReportFormLoader />
         </Suspense>

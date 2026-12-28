@@ -32,7 +32,7 @@ export function AdminNav() {
 
   return (
     <nav aria-label="Admin sections" className="border-b border-edge bg-surface">
-      <div className="mx-auto max-w-7xl px-2 py-2 sm:px-4">
+      <div className="mx-auto max-w-[96rem] px-2 py-2 sm:px-3">
         <ul className="grid grid-cols-4 gap-1 lg:flex">
           {MAIN.map((l) => (
             <li key={l.href}>

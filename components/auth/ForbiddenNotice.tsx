@@ -3,7 +3,7 @@ import { ShieldAlert } from "lucide-react";
 
 export function ForbiddenNotice() {
   return (
-    <div className="mx-auto max-w-lg px-4 py-16 text-center">
+    <div className="mx-auto max-w-lg px-2 py-16 text-center">
       <span aria-hidden className="mx-auto grid size-20 place-items-center rounded-3xl bg-danger text-white">
         <ShieldAlert className="size-10" />
       </span>

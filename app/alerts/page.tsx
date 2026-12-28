@@ -28,7 +28,7 @@ async function AlertsSection({ searchParams }: { searchParams: PageProps<"/alert
 
   return (
     <div className="space-y-4">
-      <form method="get" action="/alerts" className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1fr_auto] sm:items-end">
+      <form method="get" action="/alerts" className="card grid grid-cols-1 gap-3 p-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <div className="min-w-0">
           <label htmlFor="alerts-area" className="label">
             Area
@@ -88,7 +88,7 @@ async function AlertsSection({ searchParams }: { searchParams: PageProps<"/alert
 async function TipsPreview() {
   const { categories } = await getTipsLibrary();
   return (
-    <section aria-labelledby="tips-h" className="card space-y-3 p-4">
+    <section aria-labelledby="tips-h" className="card space-y-3 p-3">
       <h2 id="tips-h" className="card-title flex items-center gap-2 text-ink">
         <BookOpen aria-hidden className="size-4 text-brand" /> Safety tips by topic
       </h2>
@@ -110,7 +110,7 @@ async function TipsPreview() {
 
 function Emergency() {
   return (
-    <section aria-labelledby="em-h" className="card space-y-2 p-4">
+    <section aria-labelledby="em-h" className="card space-y-2 p-3">
       <h2 id="em-h" className="card-title flex items-center gap-2 text-ink">
         <Phone aria-hidden className="size-4 text-danger-ink" /> In an emergency
       </h2>
@@ -143,7 +143,7 @@ function Skeleton() {
 
 export default function AlertsPage({ searchParams }: PageProps<"/alerts">) {
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-[84rem] space-y-4 px-2 py-4 sm:px-3 sm:py-6">
       <PageHero title="Alerts and safety tips" tone="orange">
         Advisories published by the moderation team for the whole city or a single neighbourhood. They are awareness notices, not police orders.
       </PageHero>

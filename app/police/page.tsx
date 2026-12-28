@@ -21,7 +21,7 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
   const [referrals, overview] = await Promise.all([listReferrals(filter), getPoliceOverview()]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-7xl space-y-4 px-2 py-6 sm:px-3">
       <AutoRefresh />
       <div>
         <h1 className="page-title text-ink">Referred reports</h1>
@@ -57,7 +57,7 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
         <ul className="space-y-3">
           {referrals.map((r) => (
             <li key={r.id}>
-              <Link href={`/police/${r.id}`} className="card block space-y-2 p-4 transition-colors hover:bg-tint">
+              <Link href={`/police/${r.id}`} className="card block space-y-2 p-3 transition-colors hover:bg-tint">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h2 className="card-title min-w-0 text-ink">{r.report.title}</h2>
                   <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-ink ring-1 ring-edge-strong">{POLICE_STATUS_LABEL[r.policeStatus as PoliceStatus] ?? r.policeStatus}</span>
@@ -75,7 +75,7 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
         </ul>
       )}
       {overview.published.length > 0 && (
-        <section aria-labelledby="public-h" className="card space-y-3 p-4 sm:p-5">
+        <section aria-labelledby="public-h" className="card space-y-3 p-3 sm:p-5">
           <h2 id="public-h" className="card-title text-ink">
             Recently published reports
           </h2>

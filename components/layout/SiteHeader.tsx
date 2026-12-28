@@ -10,7 +10,7 @@ import { UserArea, UserAreaSkeleton } from "@/components/layout/UserArea";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-[1000] border-b border-edge bg-surface">
-      <div className="relative mx-auto flex h-14 lg:h-16 max-w-7xl items-center gap-1 px-2 sm:gap-3 sm:px-4">
+      <div className="relative mx-auto flex h-14 lg:h-16 max-w-[96rem] items-center gap-1 px-2 sm:gap-3 sm:px-3">
         <Logo />
         <DesktopNav />
         <div className="ml-auto flex items-center gap-1 md:flex-1 md:justify-end md:gap-2">

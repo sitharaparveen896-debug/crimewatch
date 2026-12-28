@@ -76,8 +76,8 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
             aria-selected={view === v}
             aria-controls={`view-${v}`}
             onClick={() => setView(v)}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-4 text-sm font-semibold transition-colors ${
-              view === v ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 min-[360px]:px-4 text-sm font-semibold transition-colors ${
+              view === v ? "tone-fill tone-blue" : "text-ink hover:text-ink"
             }`}
           >
             <Icon aria-hidden className="size-4" /> {label}
@@ -110,7 +110,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
 
       {view === "map" ? (
         <div id="view-map" role="tabpanel" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="relative -mx-3 h-[calc(100svh-23rem)] min-h-80 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]">
+          <div className="relative -mx-2 h-[calc(100svh-24rem)] min-h-80 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]">
             <SafetyMapInner areas={areas} selected={selected} onSelect={setSelected} pins={pins} placing={pin.placing} draft={pin.draft} onPlace={pin.place} />
             {area && !pin.placing && (
               <AreaPeek area={area} onClose={() => setSelected(null)} className="lg:hidden">
@@ -124,7 +124,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
             {area ? (
               <AreaPanel area={area} scope={scope} windowDays={windowDays} onClose={() => setSelected(null)} />
             ) : (
-              <div className="card space-y-3 p-4">
+              <div className="card space-y-3 p-3">
                 <h2 className="card-title text-ink">Tap an area to see details</h2>
                 <p className="text-sm text-muted">Circle colours show the concern level from {scope}, and the number is the report count. Pins are approximate spots from published reports.</p>
                 <h3 className="font-display text-base font-semibold pt-1 text-ink">Highest concern right now</h3>
@@ -153,13 +153,13 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
             Same data as the map, sorted by concern level. Counts are {scope}.
           </p>
           {cityWideAlerts.length > 0 && (
-            <div className="card p-4">
+            <div className="card p-3">
               <CityWide alerts={cityWideAlerts} />
             </div>
           )}
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {sorted.map((a) => (
-              <li key={a.slug} className="card flex min-w-0 flex-col gap-2 p-4">
+              <li key={a.slug} className="card flex min-w-0 flex-col gap-2 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h2 className="card-title text-ink">{a.name}</h2>
                   <ConcernBadge level={a.level} />
@@ -207,7 +207,7 @@ function CityWide({ alerts }: { alerts: Props["cityWideAlerts"] }) {
 
 function AreaPanel({ area, scope, windowDays, onClose }: { area: ExplorerArea; scope: string; windowDays: number; onClose: () => void }) {
   return (
-    <section aria-labelledby="area-panel-title" className="card space-y-4 p-4">
+    <section aria-labelledby="area-panel-title" className="card space-y-4 p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1.5">
           <h2 id="area-panel-title" className="section-title text-ink">

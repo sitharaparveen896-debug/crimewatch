@@ -68,7 +68,7 @@ export function FeedFilters({ categories, areas, current, activeCount }: { categ
         </button>
       </div>
 
-      <div id="feed-filters" className={`${open ? "card mt-3 grid grid-cols-1 gap-3 p-4 min-[360px]:grid-cols-2" : "hidden"} lg:mt-3 lg:block lg:space-y-3 lg:rounded-none lg:p-0 lg:shadow-none`}>
+      <div id="feed-filters" className={`${open ? "card mt-3 grid grid-cols-1 gap-3 p-3 min-[360px]:grid-cols-2" : "hidden"} lg:mt-3 lg:block lg:space-y-3 lg:rounded-none lg:p-0 lg:shadow-none`}>
         <Field className="min-[360px]:col-span-2" id="f-category" name="category" label="Category" value={current.category} onChange={submit} options={[{ value: "", label: "All categories" }, ...categories.map((c) => ({ value: c.slug, label: c.name, colour: c.colour }))]} />
         <Field id="f-area" name="area" label="Area" value={current.area} onChange={submit} options={[{ value: "", label: "All areas" }, ...areas.map((a) => ({ value: a.slug, label: a.name }))]} />
         <Field

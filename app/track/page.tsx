@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 
 export default function TrackPage() {
   return (
-    <div className="mx-auto max-w-2xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-3xl px-2 py-4 sm:px-3 sm:py-6">
       <PageHero title="Track a report" tone="violet">
         Enter the code you received after submitting. You will see the review status. Internal moderator and police notes are never shown here.
       </PageHero>
-      <div className="card p-4 sm:p-6">
+      <div className="card p-3 sm:p-5">
         <Suspense fallback={<div aria-hidden className="h-20 animate-pulse rounded-xl bg-tint" />}>
           <TrackForm />
         </Suspense>

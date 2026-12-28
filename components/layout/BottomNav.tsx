@@ -49,8 +49,8 @@ function BottomNavView({ pathname }: { pathname: string | null }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`${tone} relative flex min-h-[3.25rem] w-full max-w-16 flex-col items-center justify-center gap-1 rounded-2xl text-[0.7rem] font-semibold transition-colors ${
-                  primary ? "tone-ink" : active ? "text-white" : "text-muted"
+                className={`${tone} relative flex min-h-[3.25rem] w-full max-w-16 flex-col items-center justify-center gap-1 rounded-2xl text-[0.8125rem] font-semibold transition-colors ${
+                  primary || !active ? "tone-ink" : "text-white"
                 }`}
               >
                 {active && !primary && <m.span layoutId="tab" aria-hidden className="tone-fill absolute inset-0 rounded-2xl" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }} />}
@@ -59,7 +59,7 @@ function BottomNavView({ pathname }: { pathname: string | null }) {
                     <Icon aria-hidden className="size-5" strokeWidth={2.5} />
                   </span>
                 ) : (
-                  <Icon aria-hidden className="relative size-5" strokeWidth={2} />
+                  <Icon aria-hidden className="relative size-[22px]" strokeWidth={2} />
                 )}
                 <span className={primary ? "-mt-0.5" : "relative"}>{label}</span>
               </Link>

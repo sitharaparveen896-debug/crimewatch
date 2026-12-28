@@ -8,7 +8,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   useEffect(() => console.error(error), [error]);
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-10">
+    <div className="mx-auto max-w-lg px-2 py-10">
       <div className="card overflow-hidden text-center">
         <div className="hero-card tone-pink grid place-items-center py-10">
           <TriangleAlert aria-hidden className="size-16 text-white" strokeWidth={1.6} />

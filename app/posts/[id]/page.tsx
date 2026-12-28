@@ -32,11 +32,11 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
       <div className="min-w-0 space-y-5">
         <article aria-labelledby="post-title">
           {post.imagePath && (
-            <div className="relative -mx-3 aspect-[4/3] overflow-hidden bg-tint sm:mx-0 sm:aspect-[16/9] sm:rounded-t-3xl">
+            <div className="relative -mx-2 aspect-[4/3] overflow-hidden bg-tint sm:mx-0 sm:aspect-[16/9] sm:rounded-t-3xl">
               <Image src={post.imagePath} alt="Image attached to this awareness post" fill priority sizes="(min-width: 1024px) 760px, 100vw" className="object-cover" />
             </div>
           )}
-          <div className={`card relative space-y-4 p-4 sm:p-6 ${post.imagePath ? "-mx-3 -mt-6 sm:mx-0" : ""}`}>
+          <div className={`card relative space-y-4 p-3 sm:p-5 ${post.imagePath ? "-mx-2 -mt-6 sm:mx-0" : ""}`}>
             <div className="flex flex-wrap items-center gap-2">
               <CategoryChip name={post.category.name} colour={post.category.colour} icon={post.category.icon} />
               {post.isDemo && <DemoBadge />}
@@ -121,7 +121,7 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
             </Link>
           </div>
         </section>
-        <section className="card p-4" aria-labelledby="tip-heading">
+        <section className="card p-3" aria-labelledby="tip-heading">
           <h2 id="tip-heading" className="card-title flex items-center gap-2 text-brand">
             <Lightbulb aria-hidden className="size-5" /> Safety tip: {post.category.name}
           </h2>
@@ -163,7 +163,7 @@ function PostSkeleton() {
 
 export default function PostPage({ params }: PageProps<"/posts/[id]">) {
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-[84rem] px-2 py-4 sm:px-3 sm:py-6">
       <Link href="/" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft aria-hidden className="size-4" /> Back to feed
       </Link>

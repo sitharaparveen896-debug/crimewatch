@@ -44,7 +44,7 @@ async function ReportsToReview() {
   await io(); // relative ages
   const { items, total } = await getQueue({ view: "open", category: "", area: "", q: "" });
   return (
-    <section aria-labelledby="to-review" className="card space-y-3 p-4 sm:p-5">
+    <section aria-labelledby="to-review" className="card space-y-3 p-3 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 id="to-review" className="card-title text-ink">
           Reports to review <span className="text-sm font-normal text-faint">({total})</span>
@@ -95,7 +95,7 @@ async function Stats() {
           <Link
             key={t.label}
             href={t.href}
-            className={`card block p-4 transition-colors hover:bg-tint ${t.tone === "alert" ? "ring-danger/50" : t.tone === "accent" ? "ring-brand/40" : ""}`}
+            className={`card block p-3 transition-colors hover:bg-tint ${t.tone === "alert" ? "ring-danger/50" : t.tone === "accent" ? "ring-brand/40" : ""}`}
           >
             <dt className="text-sm text-muted">{t.label}</dt>
             <dd className={`text-3xl font-bold tabular-nums ${t.tone === "alert" ? "text-danger-ink" : t.tone === "accent" ? "text-brand" : "text-ink"}`}>{t.value}</dd>
@@ -105,16 +105,16 @@ async function Stats() {
       </dl>
 
       <details className="group">
-        <summary className="card cursor-pointer px-4 py-3 text-sm font-semibold text-brand">Charts and recent activity</summary>
+        <summary className="card cursor-pointer px-3 py-3 text-sm font-semibold text-brand">Charts and recent activity</summary>
         <div className="mt-4 space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-labelledby="by-cat" className="card space-y-3 p-4 sm:p-5">
+        <section aria-labelledby="by-cat" className="card space-y-3 p-3 sm:p-5">
           <h2 id="by-cat" className="card-title text-ink">
             Reports by category <span className="text-sm font-normal text-faint">(submitted, last 30 days)</span>
           </h2>
           <Bars rows={s.byCategory} empty="No reports in the last 30 days." />
         </section>
-        <section aria-labelledby="by-area" className="card space-y-3 p-4 sm:p-5">
+        <section aria-labelledby="by-area" className="card space-y-3 p-3 sm:p-5">
           <h2 id="by-area" className="card-title text-ink">
             Reports by area <span className="text-sm font-normal text-faint">(submitted, last 30 days)</span>
           </h2>
@@ -134,7 +134,7 @@ async function RecentActivity() {
   await io(); // relative ages
   const recent = await getAuditLog({ page: 1, action: "", targetType: "" });
   return (
-      <section aria-labelledby="recent" className="card space-y-3 p-4 sm:p-5">
+      <section aria-labelledby="recent" className="card space-y-3 p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 id="recent" className="card-title text-ink">
             Recent activity
@@ -162,7 +162,7 @@ async function RecentActivity() {
 /** Each block streams in on its own, so the page opens without waiting for every count. */
 export default function AdminPage() {
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-[96rem] space-y-6 px-2 py-6 sm:px-3">
       <AutoRefresh />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

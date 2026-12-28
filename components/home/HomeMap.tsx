@@ -22,9 +22,9 @@ export function HomeMap({ areas, pins, children }: { areas: MapArea[]; pins: Saf
   const area = areas.find((a) => a.slug === selected);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="-mx-3 min-w-0 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl">
-        <div ref={box} className="relative h-[52svh] min-h-80 scroll-mt-20 lg:h-[30rem]">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="-mx-2 min-w-0 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl">
+        <div ref={box} className="relative h-[calc(100svh-26.5rem)] min-h-72 scroll-mt-20 lg:h-[34rem]">
           <SafetyMapInner areas={areas} pins={pins} selected={selected} onSelect={setSelected} placing={pin.placing} draft={pin.draft} onPlace={pin.place} pageScrolls />
           {area && !pin.placing && (
             <AreaPeek area={area} onClose={() => setSelected(null)}>
@@ -70,7 +70,7 @@ export function HomeMap({ areas, pins, children }: { areas: MapArea[]; pins: Saf
               All {areas.length} areas
             </Link>
           </div>
-          <ul className="divide-y divide-edge border-y border-edge">
+          <ul className="space-y-2">
             {areas.slice(0, 4).map((a) => (
               <li key={a.slug}>
                 <button
@@ -80,15 +80,15 @@ export function HomeMap({ areas, pins, children }: { areas: MapArea[]; pins: Saf
                     box.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
                   }}
                   aria-pressed={a.slug === selected}
-                  className="flex min-h-12 w-full items-center gap-3 text-left hover:bg-tint aria-pressed:bg-tint"
+                  className="flex min-h-14 w-full items-center gap-3 rounded-2xl p-2 pr-3 text-left aria-pressed:ring-2 aria-pressed:ring-ink"
+                  style={{ backgroundColor: `color-mix(in srgb, ${CONCERN_META[a.level].colour} 26%, white)` }}
                 >
-                  <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ backgroundColor: CONCERN_META[a.level].colour }} />
-                  <span className="min-w-0 flex-1 truncate font-display text-base font-bold text-ink">{a.name}</span>
-                  <span className="text-sm text-muted">{CONCERN_META[a.level].label}</span>
-                  <span className="w-6 text-right font-display text-base font-bold text-ink tabular-nums">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold text-[#06141d] tabular-nums" style={{ backgroundColor: CONCERN_META[a.level].colour }}>
                     {a.count}
                     <span className="sr-only"> reports</span>
                   </span>
+                  <span className="min-w-0 flex-1 truncate font-display text-lg font-bold text-ink">{a.name}</span>
+                  <span className="text-sm font-semibold text-ink">{CONCERN_META[a.level].label}</span>
                 </button>
               </li>
             ))}

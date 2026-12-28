@@ -5,7 +5,7 @@ import { EMERGENCY_NUMBERS } from "@/lib/constants";
 export function EmergencyStrip() {
   return (
     <div className="bg-danger-ink text-white">
-      <div className="mx-auto flex max-w-7xl items-center gap-x-3 px-3 py-1 text-xs whitespace-nowrap sm:gap-x-5 sm:px-4 sm:text-xs">
+      <div className="mx-auto flex max-w-[96rem] items-center gap-x-2.5 px-2 py-1 text-xs min-[360px]:gap-x-4 whitespace-nowrap sm:gap-x-5 sm:px-3">
         <span className="flex items-center gap-1.5 font-semibold text-white">
           <Phone aria-hidden className="size-3.5" />
           <span className="sr-only sm:not-sr-only">Emergency?</span>

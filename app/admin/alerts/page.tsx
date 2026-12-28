@@ -30,9 +30,9 @@ export default async function AdminAlertsPage() {
   const status = (a: (typeof alerts)[number]) => (a.expiresAt <= now ? "Expired" : a.startsAt > now ? "Scheduled" : "Active");
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
       <h1 className="page-title text-ink">Alerts</h1>
-      <section aria-labelledby="new-alert" className="card space-y-3 p-4 sm:p-5">
+      <section aria-labelledby="new-alert" className="card space-y-3 p-3 sm:p-5">
         <h2 id="new-alert" className="card-title text-ink">
           Publish an alert
         </h2>
@@ -55,7 +55,7 @@ export default async function AdminAlertsPage() {
           {alerts.map((a) => {
             const s = status(a);
             return (
-              <li key={a.id} className="card space-y-2 p-4">
+              <li key={a.id} className="card space-y-2 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="card-title min-w-0 text-ink">{a.title}</h3>
                   <span

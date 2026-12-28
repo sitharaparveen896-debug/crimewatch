@@ -1,15 +1,15 @@
 import { CONCERN_LEVELS, CONCERN_META, type ConcernLevel, type ConcernThresholds } from "@/lib/constants";
 
-/** Concern level: coloured dot + text label, so colour is never the only signal (NFR-11). */
+/** Concern level: solid colour + text label, so colour is never the only signal (NFR-11). */
 export function ConcernBadge({ level, size = "sm" }: { level: ConcernLevel; size?: "sm" | "md" }) {
   const m = CONCERN_META[level];
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold whitespace-nowrap ${m.bg} ${m.text} ${
-        size === "md" ? "px-3 py-1 text-sm" : "px-2 py-0.5 text-xs"
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold whitespace-nowrap text-[#06141d] ${
+        size === "md" ? "px-3 py-1 text-sm" : "px-2.5 py-0.5 text-xs"
       }`}
+      style={{ backgroundColor: m.colour }}
     >
-      <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: m.colour }} />
       {m.label} concern
     </span>
   );

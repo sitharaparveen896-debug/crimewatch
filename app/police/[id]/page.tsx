@@ -20,7 +20,7 @@ export default async function PoliceReferralPage({ params }: PageProps<"/police/
   const rep = r.report;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-[84rem] space-y-4 px-2 py-6 sm:px-3">
       <Link href="/police" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft aria-hidden className="size-4" /> Referred reports
       </Link>
@@ -71,7 +71,7 @@ export default async function PoliceReferralPage({ params }: PageProps<"/police/
         </article>
 
         <aside aria-label="Referral" className="min-w-0 space-y-4">
-          <section aria-labelledby="mod-note" className="card space-y-2 p-4">
+          <section aria-labelledby="mod-note" className="card space-y-2 p-3">
             <h2 id="mod-note" className="card-title text-ink">
               Moderator&apos;s referral note
             </h2>
@@ -80,14 +80,14 @@ export default async function PoliceReferralPage({ params }: PageProps<"/police/
               Referred {formatDate(r.referredAt, true)} · updated {formatDate(r.updatedAt, true)}
             </p>
           </section>
-          <section aria-labelledby="pol-h" className="card space-y-3 p-4">
+          <section aria-labelledby="pol-h" className="card space-y-3 p-3">
             <h2 id="pol-h" className="card-title text-ink">
               Police status
             </h2>
             <PoliceNoteForm id={r.id} status={r.policeStatus} note={r.policeNote} />
           </section>
           {r.areaAlerts.length > 0 && (
-            <section aria-labelledby="pa-h" className="card space-y-2 p-4">
+            <section aria-labelledby="pa-h" className="card space-y-2 p-3">
               <h2 id="pa-h" className="card-title flex items-center gap-2 text-ink">
                 <BellRing aria-hidden className="size-4 text-brand" /> Active alerts in {rep.area.name}
               </h2>

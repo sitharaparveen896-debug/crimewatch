@@ -7,9 +7,9 @@ import type { ReactNode } from "react";
  */
 export function PageHero({ title, tone = "teal", children }: { title: string; tone?: "teal" | "blue" | "pink" | "orange" | "violet" | "cyan"; children: ReactNode }) {
   return (
-    <header className={`page-hero tone-${tone} -mx-3 -mt-4 -mb-10 px-5 pt-5 pb-14 text-white sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-7 sm:pt-7`}>
+    <header className={`page-hero tone-${tone} -mx-2 -mt-4 -mb-10 px-3 pt-4 pb-14 text-white sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-5 sm:pt-5`}>
       <h1 className="page-title">{title}</h1>
-      <div className="mt-1.5 max-w-2xl text-sm leading-relaxed text-white">{children}</div>
+      <div className="mt-1.5 max-w-2xl text-base leading-relaxed text-white">{children}</div>
     </header>
   );
 }

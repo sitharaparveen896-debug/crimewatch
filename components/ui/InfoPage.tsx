@@ -4,8 +4,8 @@ import Link from "next/link";
 /** Shared layout for the policy and project pages (/about, /privacy, /terms). */
 export function InfoPage({ title, intro, updated, children }: { title: string; intro: ReactNode; updated?: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-3xl px-3 py-6 sm:px-4 sm:py-10">
-      <header className="hero-card space-y-2 rounded-3xl p-5 pb-8 text-white shadow-card sm:p-7 sm:pb-10">
+    <div className="mx-auto max-w-3xl px-2 py-6 sm:px-3 sm:py-10">
+      <header className="hero-card space-y-2 rounded-3xl p-4 text-white shadow-card sm:p-6">
         <h1 className="page-title pr-10">{title}</h1>
         <div>{intro}</div>
         {updated && <p className="text-xs">Last updated {updated}</p>}

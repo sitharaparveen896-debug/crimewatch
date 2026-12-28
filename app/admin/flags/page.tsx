@@ -39,7 +39,7 @@ export default async function FlagsPage() {
   await io();
   const { flags, heldComments } = await getModerationInbox();
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
       <div>
         <h1 className="page-title text-ink">Flags and comments</h1>
         <p className="text-sm text-muted">Reader flags and comments held by screening (Section 9 rules 5 and 6).</p>
@@ -50,11 +50,11 @@ export default async function FlagsPage() {
           Comments held for review ({heldComments.length})
         </h2>
         {heldComments.length === 0 ? (
-          <p className="card p-4 text-sm text-muted">No comments are waiting.</p>
+          <p className="card p-3 text-sm text-muted">No comments are waiting.</p>
         ) : (
           <ul className="space-y-3">
             {heldComments.map((c) => (
-              <li key={c.id} className="card space-y-2 p-4">
+              <li key={c.id} className="card space-y-2 p-3">
                 <p className="text-xs text-faint">
                   {c.alias} on <Link href={`/posts/${c.report.id}`} className="text-brand hover:underline">{c.report.title}</Link> · {relativeTime(c.createdAt)}
                 </p>
@@ -84,7 +84,7 @@ export default async function FlagsPage() {
         ) : (
           <ul className="space-y-3">
             {flags.map((f) => (
-              <li key={f.id} className="card space-y-2 p-4">
+              <li key={f.id} className="card space-y-2 p-3">
                 <p className="text-xs text-faint">
                   {f.targetType === "REPORT" ? "Post" : "Comment"} flagged {relativeTime(f.createdAt)}
                 </p>

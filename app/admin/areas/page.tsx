@@ -50,10 +50,10 @@ export default async function AdminAreasPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
       <h1 className="page-title text-ink">Areas and insights</h1>
 
-      <section aria-labelledby="thr-h" className="card space-y-3 p-4 sm:p-5">
+      <section aria-labelledby="thr-h" className="card space-y-3 p-3 sm:p-5">
         <h2 id="thr-h" className="card-title text-ink">
           Concern-level thresholds
         </h2>
@@ -67,7 +67,7 @@ export default async function AdminAreasPage() {
         />
       </section>
 
-      <section aria-labelledby="add-area" className="card space-y-3 p-4 sm:p-5">
+      <section aria-labelledby="add-area" className="card space-y-3 p-3 sm:p-5">
         <h2 id="add-area" className="card-title text-ink">
           Add an area
         </h2>
@@ -90,7 +90,7 @@ export default async function AdminAreasPage() {
             const { latest, approved } = insightFor(a.id);
             const shown = latest ? parse(latest.content) : null;
             return (
-              <li key={a.id} className="card space-y-3 p-4">
+              <li key={a.id} className="card space-y-3 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="card-title text-ink">

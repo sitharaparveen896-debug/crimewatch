@@ -75,7 +75,7 @@ async function MapSection({ searchParams }: { searchParams: PageProps<"/map">["s
         initialView={view}
       />
 
-      <details className="card p-4">
+      <details className="card p-3">
         <summary className="cursor-pointer font-semibold text-ink">How concern levels work</summary>
         <div className="mt-3">
           <ConcernLegend thresholds={o.thresholds} windowDays={o.filters.windowDays} />
@@ -90,7 +90,7 @@ function MapSkeleton() {
     <div aria-busy="true" aria-label="Loading map" className="space-y-4">
       <div className="h-24 rounded-2xl bg-tint-hover" />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="-mx-3 h-[calc(100svh-23rem)] min-h-80 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]" />
+        <div className="-mx-2 h-[calc(100svh-24rem)] min-h-80 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]" />
         <div className="h-64 animate-pulse rounded-2xl bg-tint" />
       </div>
     </div>
@@ -99,7 +99,7 @@ function MapSkeleton() {
 
 export default function MapPage({ searchParams }: PageProps<"/map">) {
   return (
-    <div className="mx-auto max-w-7xl space-y-3 px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-[96rem] space-y-3 px-2 py-4 sm:px-3 sm:py-6">
       <h1 className="page-title text-ink">Safety map</h1>
       <Suspense fallback={<MapSkeleton />}>
         <MapSection searchParams={searchParams} />

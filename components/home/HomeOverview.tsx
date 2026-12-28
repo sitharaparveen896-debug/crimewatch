@@ -17,18 +17,18 @@ export function HomeOverview({ overview, pins }: { overview: AreasOverview; pins
   const alert = alerts[0];
 
   return (
-    <div className="mb-8 space-y-3">
-      <div className="space-y-2 lg:flex lg:items-end lg:justify-between lg:gap-6 lg:space-y-0">
+    <div className="mb-8">
+      <div className="hero-card tone-blue -mx-2 -mt-4 space-y-3 px-3 py-4 text-white sm:mx-0 sm:mt-0 sm:mb-3 sm:rounded-2xl sm:px-5 lg:flex lg:items-end lg:justify-between lg:gap-6 lg:space-y-0">
         <div>
-          <h1 className="font-banner! text-[2.5rem] leading-none tracking-normal! text-ink">
+          <h1 className="font-banner! text-[3rem] leading-[0.95] tracking-normal! lg:text-[3.5rem]">
             {reports === 0 ? "No" : reports} concern{reports === 1 ? "" : "s"} reported in Kochi
           </h1>
-          <p className="mt-1 text-sm text-muted">Last {filters.windowDays} days, reviewed by moderators</p>
+          <p className="mt-1.5 text-base">Last {filters.windowDays} days, reviewed by moderators</p>
         </div>
-        <ul aria-label="Concern levels on the map" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink">
+        <ul aria-label="Concern levels on the map" className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold min-[360px]:gap-x-4">
           {CONCERN_LEVELS.map((l) => (
             <li key={l} className="flex items-center gap-1.5">
-              <span aria-hidden className="size-3 rounded-full" style={{ backgroundColor: CONCERN_META[l].colour }} />
+              <span aria-hidden className="size-3.5 rounded-full ring-2 ring-white" style={{ backgroundColor: CONCERN_META[l].colour }} />
               {CONCERN_META[l].label}
             </li>
           ))}
@@ -39,11 +39,11 @@ export function HomeOverview({ overview, pins }: { overview: AreasOverview; pins
         {alert && (
           <Link href="/alerts" className="tone-fill tone-orange flex items-center gap-3 rounded-2xl p-4">
             <span className="min-w-0 flex-1">
-              <span className="block text-xs">
+              <span className="block text-sm">
                 {SEVERITY_LABEL[alert.severity] ?? "Advisory"}, {alert.area?.name ?? "city-wide"}
               </span>
               <span className="mt-1 block font-display text-lg font-semibold">{alert.title}</span>
-              <span className="mt-1 block text-xs">
+              <span className="mt-1 block text-sm">
                 Until {formatDate(alert.expiresAt)}
                 {alerts.length > 1 && `, and ${alerts.length - 1} more alert${alerts.length === 2 ? "" : "s"}`}
               </span>
@@ -52,10 +52,10 @@ export function HomeOverview({ overview, pins }: { overview: AreasOverview; pins
           </Link>
         )}
         <nav aria-label="More" className="grid grid-cols-2 gap-2">
-          <Link href="/track" className="btn btn-secondary px-2">
+          <Link href="/track" className="btn tone-fill tone-violet px-2">
             Track a report
           </Link>
-          <Link href="/tips" className="btn btn-secondary px-2">
+          <Link href="/tips" className="btn tone-fill tone-cyan px-2">
             Safety tips
           </Link>
         </nav>

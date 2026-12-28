@@ -39,7 +39,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-[96rem] space-y-4 px-2 py-6 sm:px-3">
       <AutoRefresh />
       <div>
         <h1 className="page-title text-ink">Reports</h1>
@@ -62,7 +62,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
         </ul>
       </nav>
 
-      <details className="card p-4" open={Boolean(f.q || f.category || f.area) || undefined}>
+      <details className="card p-3" open={Boolean(f.q || f.category || f.area) || undefined}>
         <summary className="cursor-pointer text-sm font-semibold text-brand">Search and filter</summary>
       <form method="get" className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
         <label className="space-y-1">
@@ -104,7 +104,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
         <ul className="space-y-3">
           {items.map((r) => (
             <li key={r.id}>
-              <Link href={`/admin/queue/${r.id}`} className="card block space-y-2 p-4 transition-colors hover:bg-tint focus-visible:bg-tint">
+              <Link href={`/admin/queue/${r.id}`} className="card block space-y-2 p-3 transition-colors hover:bg-tint focus-visible:bg-tint">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h2 className="card-title min-w-0 text-ink">{r.title}</h2>
                   <div className="flex flex-wrap items-center gap-1.5">

@@ -67,7 +67,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
-          <section aria-labelledby="mix-heading" className="card space-y-3 p-4 sm:p-6">
+          <section aria-labelledby="mix-heading" className="card space-y-3 p-3 sm:p-5">
             <h2 id="mix-heading" className="section-title text-ink">
               What people reported
             </h2>
@@ -94,7 +94,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
           </section>
 
           {detail.insight && (
-            <section aria-labelledby="insight-heading" className="card space-y-3 p-4 sm:p-6">
+            <section aria-labelledby="insight-heading" className="card space-y-3 p-3 sm:p-5">
               <h2 id="insight-heading" className="section-title flex items-center gap-2 text-ink">
                 <Sparkles aria-hidden className="size-5 text-brand" /> Patterns noticed
               </h2>
@@ -152,13 +152,13 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
               <BellRing aria-hidden className="size-4 text-brand" /> Active alerts
             </h2>
             {detail.alerts.length === 0 ? (
-              <p className="card p-4 text-sm text-muted">No active alerts for {area.name} right now.</p>
+              <p className="card p-3 text-sm text-muted">No active alerts for {area.name} right now.</p>
             ) : (
               detail.alerts.map((a) => <AlertCard key={a.id} alert={a} />)
             )}
           </section>
 
-          <section aria-labelledby="tips-heading" className="card space-y-3 p-4">
+          <section aria-labelledby="tips-heading" className="card space-y-3 p-3">
             <h2 id="tips-heading" className="card-title flex items-center gap-2 text-ink">
               <ShieldCheck aria-hidden className="size-4 text-brand" /> Safety instructions
             </h2>
@@ -188,7 +188,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
             </Link>
           </section>
 
-          <details className="card p-4">
+          <details className="card p-3">
             <summary className="cursor-pointer text-sm font-semibold text-ink">How the concern level is calculated</summary>
             <div className="mt-3">
               <ConcernLegend thresholds={detail.thresholds} windowDays={filters.windowDays} />
@@ -214,7 +214,7 @@ function AreaSkeleton() {
 
 export default function AreaPage({ params, searchParams }: PageProps<"/areas/[slug]">) {
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-[84rem] px-2 py-4 sm:px-3 sm:py-6">
       <Link href="/map" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft aria-hidden className="size-4" /> Safety map
       </Link>

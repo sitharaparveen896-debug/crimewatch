@@ -31,7 +31,7 @@ export default async function AdminCategoriesPage() {
   const groups = [{ slug: "", name: "General tips" }, ...categories.map((c) => ({ slug: c.slug, name: c.name }))];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
       <h1 className="page-title text-ink">Categories and safety tips</h1>
 
       <section aria-labelledby="cats-h" className="space-y-3">
@@ -40,7 +40,7 @@ export default async function AdminCategoriesPage() {
         </h2>
         <ul className="space-y-3">
           {categories.map((c) => (
-            <li key={c.id} className="card space-y-2 p-4">
+            <li key={c.id} className="card space-y-2 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CategoryChip name={c.name} colour={c.colour} icon={c.icon} />
                 <p className="text-xs text-faint">
@@ -63,7 +63,7 @@ export default async function AdminCategoriesPage() {
             </li>
           ))}
         </ul>
-        <details className="card p-4">
+        <details className="card p-3">
           <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-brand">Add a category</summary>
           <div className="pt-2">
             <RecordForm
@@ -82,7 +82,7 @@ export default async function AdminCategoriesPage() {
         <h2 id="tips-h" className="section-title text-ink">
           Safety tips library (FR-30)
         </h2>
-        <details className="card p-4">
+        <details className="card p-3">
           <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-brand">Add a tip</summary>
           <div className="pt-2">
             <RecordForm fields={tipFields} initial={{ title: "", category: "", sortOrder: 0, body: "" }} endpoint="/api/admin/tips" method="POST" submitLabel="Add tip" resetOnSuccess />
@@ -92,7 +92,7 @@ export default async function AdminCategoriesPage() {
           const list = tips.filter((t) => (t.category?.slug ?? "") === g.slug);
           if (!list.length) return null;
           return (
-            <div key={g.slug || "general"} className="card space-y-2 p-4">
+            <div key={g.slug || "general"} className="card space-y-2 p-3">
               <h3 className="card-title text-ink">{g.name}</h3>
               <ul className="divide-y divide-edge">
                 {list.map((t) => (

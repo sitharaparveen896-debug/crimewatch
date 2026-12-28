@@ -50,7 +50,7 @@ function Highlighted({ text, fragments }: { text: string; fragments: string[] })
 
 function Section({ title, icon, children, id }: { title: string; icon?: ReactNode; children: ReactNode; id: string }) {
   return (
-    <section aria-labelledby={id} className="card space-y-3 p-4 sm:p-5">
+    <section aria-labelledby={id} className="card space-y-3 p-3 sm:p-5">
       <h2 id={id} className="card-title flex items-center gap-2 text-ink">
         {icon}
         {title}
@@ -303,7 +303,7 @@ export function ReviewWorkspace({ item, categories, areas }: Props) {
         </Section>
         )}
 
-        <details className="card p-4 sm:p-5">
+        <details className="card p-3 sm:p-5">
           <summary className="cursor-pointer font-semibold text-brand">More options and history</summary>
           <div className="mt-4 space-y-5">
           <div className="grid gap-2 sm:grid-cols-2">
@@ -420,7 +420,7 @@ function PublishForm({ item, categories, areas }: Props) {
   const aria = (k: string) => ({ "aria-invalid": errors.fields[k] ? true : undefined, "aria-describedby": errors.fields[k] ? `pub-${k}-err` : undefined });
 
   return (
-    <section aria-labelledby="pub-h" className="card space-y-4 p-4 sm:p-5">
+    <section aria-labelledby="pub-h" className="card space-y-4 p-3 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="pub-h" className="card-title flex items-center gap-2 text-ink">
           <CheckCircle2 aria-hidden className="size-5 text-brand" /> Edit and publish

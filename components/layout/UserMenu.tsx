@@ -65,11 +65,11 @@ export function UserMenu({ alias, role }: { alias: string; role: Role }) {
         <span aria-hidden className="grid size-8 place-items-center rounded-full bg-brand text-sm font-bold text-white">
           {alias.charAt(0)}
         </span>
-        <span className="hidden text-left text-sm leading-tight whitespace-nowrap sm:block">
+        <span className="hidden text-left text-sm leading-tight whitespace-nowrap sm:block lg:hidden 2xl:block">
           <span className="block font-semibold">{alias}</span>
           <span className="block text-xs text-faint">{ROLE_LABEL[role]}</span>
         </span>
-        <span className="sr-only sm:hidden">Account menu for {alias}</span>
+        <span className="sr-only sm:hidden lg:inline 2xl:hidden">Account menu for {alias}</span>
         <ChevronDown aria-hidden className="hidden size-4 sm:block" />
       </button>
 

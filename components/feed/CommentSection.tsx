@@ -55,7 +55,7 @@ export function CommentSection({
   }
 
   return (
-    <section id="comments" aria-labelledby="comments-heading" className="card scroll-mt-24 p-4 sm:p-6">
+    <section id="comments" aria-labelledby="comments-heading" className="card scroll-mt-24 p-3 sm:p-5">
       <h2 id="comments-heading" className="section-title text-ink">
         Comments ({comments.length})
       </h2>

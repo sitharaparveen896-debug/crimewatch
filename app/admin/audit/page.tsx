@@ -27,12 +27,12 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
   const targetHref = (t: string, id: string | null) => (id && t === "REPORT" ? `/admin/queue/${id}` : null);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-[84rem] space-y-4 px-2 py-6 sm:px-3">
       <div>
         <h1 className="page-title text-ink">Activity log</h1>
         <p className="text-sm text-muted">Everything admins and police have done. Entries cannot be edited or deleted.</p>
       </div>
-      <form method="get" className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <form method="get" className="card grid grid-cols-1 gap-3 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <div className="min-w-0">
           <label htmlFor="audit-action" className="label">
             Action
@@ -51,7 +51,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
       </form>
 
       <p className="text-sm text-muted">{log.total} entries</p>
-      <ul aria-label="Activity, newest first" className="card divide-y divide-edge px-4">
+      <ul aria-label="Activity, newest first" className="card divide-y divide-edge px-3">
         {log.rows.map((r) => {
           const link = targetHref(r.targetType, r.targetId);
           const target = `${r.targetType.toLowerCase()} ${r.targetId?.slice(-6) ?? ""}`;

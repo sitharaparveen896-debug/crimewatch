@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-10 bg-ink pb-28 lg:pb-0">
-      <div className="mx-auto max-w-7xl space-y-4 px-4 py-8 text-sm text-[#ccd8de]">
+    <footer className="mt-10 bg-brand-strong pb-28 lg:pb-0">
+      <div className="mx-auto max-w-[96rem] space-y-4 px-2 py-8 text-sm text-[#dff3ef]">
         <p className="font-display text-lg font-semibold text-white">
           For emergencies call <a href="tel:112" className="font-bold underline">112</a>. This platform is not a substitute
           for reporting to police.
@@ -30,7 +30,7 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <p className="text-xs text-[#a9bac3]">
+        <p className="text-xs text-[#bfe3dc]">
           © CrimeWatch Kochi · map by OpenFreeMap, data © OpenStreetMap contributors
         </p>
       </div>

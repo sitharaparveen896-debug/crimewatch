@@ -117,7 +117,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
             All alerts &amp; tips
           </Link>
         </div>
-        <div className="card space-y-3 p-4">
+        <div className="card space-y-3 p-3">
           <h2 className="card-title text-ink">Seen something concerning?</h2>
           <p className="text-sm text-muted">Share it anonymously. A moderator reviews every report before anything is published.</p>
           <Link href="/report" className="btn btn-primary w-full">
@@ -140,7 +140,7 @@ function FeedSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-5" aria-busy="true" aria-label="Loading feed">
       <div className="h-16 w-64 rounded-xl bg-tint-hover lg:col-span-2" />
-      <div className="-mx-3 h-[52svh] min-h-80 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:col-span-2 lg:h-[30rem]" />
+      <div className="-mx-2 h-[calc(100svh-26.5rem)] min-h-72 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:col-span-2 lg:h-[30rem]" />
       <div className="hidden h-96 animate-pulse rounded-2xl bg-tint lg:block" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
@@ -153,7 +153,7 @@ function FeedSkeleton() {
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-[96rem] px-2 py-4 sm:px-3 sm:py-6">
       <Suspense fallback={<FeedSkeleton />}>
         <FeedSection searchParams={searchParams} />
       </Suspense>

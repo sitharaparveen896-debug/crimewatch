@@ -21,8 +21,8 @@ async function ProfileContent({ user }: { user: SessionUser }) {
 
   return (
     <div className="space-y-6">
-      <section className="card overflow-hidden p-5 sm:p-6" aria-labelledby="identity-heading">
-        <div className="hero-card tone-violet -mx-5 -mt-5 flex flex-wrap items-start justify-between gap-4 p-5 text-white sm:-mx-6 sm:-mt-6 sm:p-6">
+      <section className="card overflow-hidden p-3 sm:p-5" aria-labelledby="identity-heading">
+        <div className="hero-card tone-violet -mx-3 -mt-3 flex flex-wrap items-start justify-between gap-4 p-3 text-white sm:-mx-5 sm:-mt-5 sm:p-5">
           <div>
             <h1 id="identity-heading" className="page-title">
               {user.alias}
@@ -73,7 +73,7 @@ async function ProfileContent({ user }: { user: SessionUser }) {
             {reports.map((r) => {
               const isPublic = PUBLIC_STATUSES.includes(r.status as ReportStatus);
               return (
-                <li key={r.id} className="card p-4">
+                <li key={r.id} className="card p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h3 className="card-title text-ink">
@@ -129,7 +129,7 @@ function ProfileSkeleton() {
 
 export default function ProfilePage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-3xl px-2 py-6 sm:py-8">
       <Suspense fallback={<ProfileSkeleton />}>
         <RoleGate loginNext="/profile">{(user) => <ProfileContent user={user} />}</RoleGate>
       </Suspense>

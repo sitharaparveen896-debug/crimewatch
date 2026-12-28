@@ -9,7 +9,7 @@ import { ShareButton } from "@/components/feed/ShareButton";
 
 export function DemoBadge() {
   return (
-    <span className="text-xs text-muted" title="Generic example content created for demonstration">
+    <span className="shrink-0 rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-ink ring-1 ring-edge" title="Generic example content created for demonstration">
       Demo content
     </span>
   );
@@ -17,14 +17,14 @@ export function DemoBadge() {
 
 export function PostCard({ post, priority = false }: { post: PostCardData; priority?: boolean }) {
   return (
-    <article className="card flex h-full flex-col overflow-hidden p-2" aria-labelledby={`post-${post.id}-title`}>
-      <header className="flex items-center gap-3 px-2 pt-2 pb-3">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl font-display text-base font-extrabold text-white" style={{ backgroundColor: post.category.colour }}>
+    <article className="card flex h-full flex-col overflow-hidden" aria-labelledby={`post-${post.id}-title`}>
+      <header className="flex items-center gap-3 px-3 py-2.5 text-white" style={{ backgroundColor: post.category.colour }}>
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl font-display text-base font-extrabold bg-white" style={{ color: post.category.colour }}>
           {post.alias.charAt(0)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-sm font-semibold text-ink">{post.alias}</p>
-          <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted">
+          <p className="truncate text-base font-semibold">{post.alias}</p>
+          <p className="flex flex-wrap items-center gap-x-1 text-sm">
             <MapPin aria-hidden className="size-3 shrink-0" />
             <Link href={`/areas/${post.area.slug}`} className="hover:underline">
               {post.area.name}
@@ -39,7 +39,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
       </header>
 
       {post.imagePath && (
-        <Link href={`/posts/${post.id}`} tabIndex={-1} aria-hidden className="relative block aspect-[3/2] overflow-hidden rounded-lg bg-tint">
+        <Link href={`/posts/${post.id}`} tabIndex={-1} aria-hidden className="relative block aspect-[3/2] overflow-hidden bg-tint">
           <Image
             src={post.imagePath}
             alt=""
@@ -54,7 +54,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
         </Link>
       )}
 
-      <div className="flex flex-1 flex-col gap-1.5 px-2 pt-3 pb-1">
+      <div className="flex flex-1 flex-col gap-2 px-3 pt-3 pb-1">
         <div>
           <CategoryChip name={post.category.name} colour={post.category.colour} icon={post.category.icon} />
         </div>
@@ -63,14 +63,14 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
             {post.title}
           </Link>
         </h3>
-        <p className="line-clamp-3 text-sm text-muted">{post.summary}</p>
-        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
+        <p className="line-clamp-3 text-base text-muted">{post.summary}</p>
+        <div className="mt-auto pt-2">
           <ReactionBar reportId={post.id} initialCounts={post.reactions} initialMine={post.myReaction} />
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-edge pt-1">
           <Link
             href={`/posts/${post.id}#comments`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-xs font-medium text-muted hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm font-semibold text-muted hover:text-ink"
           >
             <MessageSquare aria-hidden className="size-4" />
             {post.commentCount} comment{post.commentCount === 1 ? "" : "s"}
