@@ -4,11 +4,17 @@ import { LogoMark } from "@/components/layout/Logo";
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: ReactNode; children: ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-8 sm:py-12">
-      <div className="card p-5 sm:p-8">
-        <LogoMark className="size-10" />
-        <h1 className="mt-4 text-2xl font-bold text-ink">{title}</h1>
+      <div className="card overflow-hidden">
+        <div className="hero-card px-5 py-5 sm:px-8">
+          <span className="grid size-14 place-items-center rounded-2xl bg-white">
+            <LogoMark className="size-11" />
+          </span>
+        </div>
+        <div className="p-5 sm:p-8">
+        <h1 className="detail-title text-ink">{title}</h1>
         <p className="mt-1 mb-6 text-sm text-muted">{subtitle}</p>
         {children}
+        </div>
       </div>
     </div>
   );

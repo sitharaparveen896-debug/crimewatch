@@ -1,3 +1,4 @@
+import { Select } from "@/components/ui/Select";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, Copy, Flag, ImageIcon, UserRound } from "lucide-react";
@@ -41,7 +42,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
     <div className="mx-auto max-w-7xl space-y-4 px-3 py-6 sm:px-4">
       <AutoRefresh />
       <div>
-        <h1 className="text-2xl font-bold text-ink">Reports</h1>
+        <h1 className="page-title text-ink">Reports</h1>
         <p className="text-sm text-muted">Nothing is public until you publish it.</p>
       </div>
 
@@ -66,43 +67,26 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
       <form method="get" className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
         <label className="space-y-1">
           <span className="text-sm font-semibold text-ink">Search</span>
-          <input name="q" defaultValue={f.q} className="input" placeholder="Title, text or tracking code" />
+          <input name="q" defaultValue={f.q} className="input" placeholder="Title or code" />
         </label>
-        <label className="space-y-1">
-          <span className="text-sm font-semibold text-ink">Status</span>
-          <select name="view" defaultValue={f.view} className="input">
-            <option value="open">To review</option>
-            <option value="flagged">Flagged by readers</option>
-            {REPORT_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {REPORT_STATUS_LABEL[s]}
-              </option>
-            ))}
-            <option value="all">All</option>
-          </select>
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm font-semibold text-ink">Category</span>
-          <select name="category" defaultValue={f.category} className="input">
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm font-semibold text-ink">Area</span>
-          <select name="area" defaultValue={f.area} className="input">
-            <option value="">All areas</option>
-            {areas.map((a) => (
-              <option key={a.slug} value={a.slug}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="min-w-0">
+          <label htmlFor="queue-view" className="label">
+            Status
+          </label>
+          <Select id="queue-view" name="view" defaultValue={f.view} options={[{ value: "open", label: "To review" }, { value: "flagged", label: "Flagged by readers" }, ...REPORT_STATUSES.map((s) => ({ value: s, label: REPORT_STATUS_LABEL[s] })), { value: "all", label: "All" }]} />
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="queue-category" className="label">
+            Category
+          </label>
+          <Select id="queue-category" name="category" defaultValue={f.category} options={[{ value: "", label: "All categories" }, ...categories.map((c) => ({ value: c.slug, label: c.name }))]} />
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="queue-area" className="label">
+            Area
+          </label>
+          <Select id="queue-area" name="area" defaultValue={f.area} options={[{ value: "", label: "All areas" }, ...areas.map((a) => ({ value: a.slug, label: a.name }))]} />
+        </div>
         <button type="submit" className="btn btn-primary">
           Show
         </button>
@@ -122,7 +106,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
             <li key={r.id}>
               <Link href={`/admin/queue/${r.id}`} className="card block space-y-2 p-4 transition-colors hover:bg-tint focus-visible:bg-tint">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="min-w-0 font-semibold text-ink">{r.title}</h2>
+                  <h2 className="card-title min-w-0 text-ink">{r.title}</h2>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {r.escalated && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-danger/15 px-2.5 py-0.5 text-xs font-semibold text-danger-ink ring-1 ring-danger/50">

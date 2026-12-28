@@ -31,7 +31,7 @@ export function SiteFooter() {
           </ul>
         </nav>
         <p className="text-xs text-faint">
-          © CrimeWatch Kochi · map data © OpenStreetMap contributors
+          © CrimeWatch Kochi · map by OpenFreeMap, data © OpenStreetMap contributors
         </p>
       </div>
     </footer>

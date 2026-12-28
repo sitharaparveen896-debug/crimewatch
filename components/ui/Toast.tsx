@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { CheckCircle2, AlertTriangle, Info, X } from "lucide-react";
 
 type Variant = "success" | "error" | "info";
@@ -43,20 +45,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         role="status"
         className="pointer-events-none fixed inset-x-0 bottom-24 z-[1100] flex flex-col items-center gap-2 px-4 sm:items-end lg:bottom-6"
       >
+        <AnimatePresence>
         {items.map((t) => {
           const Icon = t.variant === "success" ? CheckCircle2 : t.variant === "error" ? AlertTriangle : Info;
           return (
-            <div
+            <m.div
               key={t.id}
-              className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-xl shadow-ink/15 ring-1 ${
+              layout
+              initial={{ opacity: 0, y: 28, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl px-4 py-3.5 text-sm font-medium text-white shadow-xl shadow-ink/25 ${
                 t.variant === "error"
-                  ? "bg-surface text-danger-ink ring-danger/50"
+                  ? "bg-danger-ink"
                   : t.variant === "info"
-                    ? "bg-surface text-ink ring-edge"
-                    : "bg-surface text-ink ring-brand/40 [&>svg]:text-brand"
+                    ? "tone-fill tone-blue"
+                    : "tone-fill tone-teal"
               }`}
             >
-              <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <Icon aria-hidden className="size-5 shrink-0" />
               <p className="flex-1">
                 {t.message}
                 {t.action && (
@@ -76,9 +84,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               >
                 <X aria-hidden className="size-4" />
               </button>
-            </div>
+            </m.div>
           );
         })}
+        </AnimatePresence>
       </div>
     </ToastContext>
   );

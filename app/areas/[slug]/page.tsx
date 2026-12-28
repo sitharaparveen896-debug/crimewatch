@@ -34,13 +34,14 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
   return (
     <div className="space-y-5">
       <header className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="card min-w-0 space-y-3 p-4 sm:p-6">
-          <p className="text-sm font-semibold text-brand">Area safety overview</p>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{area.name}</h1>
-          <p className="text-muted">{area.description}</p>
+        <div className="hero-card tone-blue min-w-0 space-y-3 rounded-3xl p-4 text-white shadow-card sm:p-6">
+          <h1 className="detail-title">{area.name}</h1>
+          <p>{area.description}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <ConcernBadge level={area.level} size="md" />
-            <span className="text-sm text-muted">
+            <span className="rounded-full bg-white">
+              <ConcernBadge level={area.level} size="md" />
+            </span>
+            <span className="text-sm">
               {area.count} reviewed report{area.count === 1 ? "" : "s"} in the last {filters.windowDays} days · score {area.score}
             </span>
           </div>
@@ -51,7 +52,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
                 href={`/areas/${area.slug}?window=${w}`}
                 aria-current={w === filters.windowDays ? "page" : undefined}
                 className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ring-1 ${
-                  w === filters.windowDays ? "bg-brand text-white ring-brand" : "bg-tint text-muted ring-edge hover:text-ink"
+                  w === filters.windowDays ? "bg-white text-(--tone-deep) ring-white" : "bg-black/15 text-white ring-white/50 hover:bg-black/25"
                 }`}
               >
                 {w} days
@@ -67,7 +68,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
           <section aria-labelledby="mix-heading" className="card space-y-3 p-4 sm:p-6">
-            <h2 id="mix-heading" className="text-lg font-bold text-ink">
+            <h2 id="mix-heading" className="section-title text-ink">
               What people reported
             </h2>
             {area.categoryCounts.length === 0 ? (
@@ -94,7 +95,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
 
           {detail.insight && (
             <section aria-labelledby="insight-heading" className="card space-y-3 p-4 sm:p-6">
-              <h2 id="insight-heading" className="flex items-center gap-2 text-lg font-bold text-ink">
+              <h2 id="insight-heading" className="section-title flex items-center gap-2 text-ink">
                 <Sparkles aria-hidden className="size-5 text-brand" /> Patterns noticed
               </h2>
               <p className="text-xs text-faint">AI-assisted summary of reviewed reports, approved by a moderator on {formatDate(detail.insight.approvedAt)}. Not official findings.</p>
@@ -107,7 +108,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
               )}
               {detail.insight.recommendations.length > 0 && (
                 <>
-                  <h3 className="text-sm font-semibold text-ink">Suggested precautions</h3>
+                  <h3 className="font-display text-base font-semibold text-ink">Suggested precautions</h3>
                   <ul className="list-disc space-y-1 pl-5 text-sm text-muted marker:text-brand">
                     {detail.insight.recommendations.map((p) => (
                       <li key={p}>{p}</li>
@@ -120,7 +121,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
 
           <section aria-labelledby="posts-heading" className="space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-2">
-              <h2 id="posts-heading" className="text-lg font-bold text-ink">
+              <h2 id="posts-heading" className="section-title text-ink">
                 Recent posts from {area.name}
               </h2>
               {feed.total > 0 && (
@@ -147,7 +148,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
 
         <aside aria-label="Alerts and safety instructions" className="min-w-0 space-y-4">
           <section aria-labelledby="alerts-heading" className="space-y-2">
-            <h2 id="alerts-heading" className="flex items-center gap-2 font-bold text-ink">
+            <h2 id="alerts-heading" className="card-title flex items-center gap-2 text-ink">
               <BellRing aria-hidden className="size-4 text-brand" /> Active alerts
             </h2>
             {detail.alerts.length === 0 ? (
@@ -158,7 +159,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
           </section>
 
           <section aria-labelledby="tips-heading" className="card space-y-3 p-4">
-            <h2 id="tips-heading" className="flex items-center gap-2 font-bold text-ink">
+            <h2 id="tips-heading" className="card-title flex items-center gap-2 text-ink">
               <ShieldCheck aria-hidden className="size-4 text-brand" /> Safety instructions
             </h2>
             <ul className="space-y-2">

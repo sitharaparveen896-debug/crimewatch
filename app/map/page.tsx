@@ -1,3 +1,4 @@
+import { Select } from "@/components/ui/Select";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/PageHero";
@@ -57,30 +58,21 @@ async function MapSection({ searchParams }: { searchParams: PageProps<"/map">["s
 
   return (
     <div className="space-y-4">
-      <form method="get" action="/map" className="card grid grid-cols-2 gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <label className="grid min-w-0 gap-1">
-          <span className="text-sm font-semibold text-ink">Time period</span>
-          <select name="window" defaultValue={String(o.filters.windowDays)} className="input">
-            {MAP_WINDOWS.map((w) => (
-              <option key={w} value={w}>
-                Last {w} days
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid min-w-0 gap-1">
-          <span className="text-sm font-semibold text-ink">Category</span>
-          <select name="category" defaultValue={o.filters.category} className="input">
-            <option value="">All categories</option>
-            {o.categories.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+      <form method="get" action="/map" className="card grid grid-cols-1 gap-3 p-4 min-[360px]:grid-cols-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <div className="min-w-0">
+          <label htmlFor="map-window" className="label">
+            Time period
+          </label>
+          <Select id="map-window" name="window" defaultValue={String(o.filters.windowDays)} options={MAP_WINDOWS.map((w) => ({ value: String(w), label: `Last ${w} days` }))} />
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="map-category" className="label">
+            Category
+          </label>
+          <Select id="map-category" name="category" defaultValue={o.filters.category} options={[{ value: "", label: "All categories" }, ...o.categories.map((c) => ({ value: c.slug, label: c.name, colour: c.colour }))]} />
+        </div>
         {view === "list" && <input type="hidden" name="view" value="list" />}
-        <button type="submit" className="btn btn-primary col-span-2 sm:col-span-1">
+        <button type="submit" className="btn btn-primary min-[360px]:col-span-2 sm:col-span-1">
           Update map
         </button>
       </form>
@@ -120,7 +112,7 @@ function MapSkeleton() {
 export default function MapPage({ searchParams }: PageProps<"/map">) {
   return (
     <div className="mx-auto max-w-7xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
-      <PageHero title="Safety map">
+      <PageHero title="Safety map" tone="blue">
         Tap an area to see concerns, or drop a pin to report one. This is not official crime data, and pins are approximate. In an emergency call <a href="tel:112" className="font-bold text-white underline">112</a>.
       </PageHero>
       <Suspense fallback={<MapSkeleton />}>

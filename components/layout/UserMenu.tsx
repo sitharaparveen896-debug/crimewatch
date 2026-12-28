@@ -65,7 +65,7 @@ export function UserMenu({ alias, role }: { alias: string; role: Role }) {
         <span aria-hidden className="grid size-8 place-items-center rounded-full bg-brand text-sm font-bold text-white">
           {alias.charAt(0)}
         </span>
-        <span className="hidden text-left text-sm leading-tight sm:block">
+        <span className="hidden text-left text-sm leading-tight whitespace-nowrap sm:block">
           <span className="block font-semibold">{alias}</span>
           <span className="block text-xs text-faint">{ROLE_LABEL[role]}</span>
         </span>

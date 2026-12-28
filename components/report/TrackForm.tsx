@@ -1,5 +1,7 @@
 "use client";
 
+import { TrackingCode } from "@/components/ui/TrackingCode";
+import { FormAlert } from "@/components/ui/FormAlert";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -89,7 +91,7 @@ export function TrackForm() {
           </label>
           <input
             id="code"
-            className="input font-mono uppercase tracking-wider"
+            className="input tone-violet min-h-14 border-2 border-(--tone)/40 font-display text-xl font-extrabold tracking-wide text-(--tone-deep) uppercase placeholder:font-semibold focus:border-(--tone) focus:ring-(--tone)/25"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="CW-ABCD-1234"
@@ -100,21 +102,25 @@ export function TrackForm() {
             aria-describedby={error ? "code-error" : undefined}
           />
         </div>
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+        <button type="submit" className="btn tone-fill tone-violet min-h-14" disabled={pending}>
           <Search aria-hidden className="size-4" />
           {pending ? "Checking…" : "Check status"}
         </button>
       </form>
       {error && (
-        <p id="code-error" role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger-ink ring-1 ring-danger/40">
+        <FormAlert id="code-error">
           {error}
-        </p>
+        </FormAlert>
       )}
 
       {report && (
-        <div ref={resultRef} tabIndex={-1} className="rounded-2xl bg-tint p-4 ring-1 ring-edge focus:outline-none sm:p-5" aria-live="polite">
+        <div ref={resultRef} tabIndex={-1} className="tile tone-violet p-4 focus:outline-none sm:p-5" aria-live="polite">
+          <div className="mb-4">
+            <p className="mb-1.5 text-sm font-semibold tone-ink">Tracking ID</p>
+            <TrackingCode key={report.trackingCode} code={report.trackingCode} size="lg" />
+          </div>
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <h2 className="min-w-0 text-lg font-bold text-ink">{report.title}</h2>
+            <h2 className="section-title min-w-0 text-ink">{report.title}</h2>
             <StatusBadge status={report.status} />
           </div>
           <p className="mt-1 text-sm text-muted">
@@ -147,7 +153,7 @@ export function TrackForm() {
             </Link>
           )}
           <p className="mt-4 text-xs text-muted">
-            Code <span className="font-mono">{report.trackingCode}</span> · last updated {formatDate(report.updatedAt, true)}
+            Last updated {formatDate(report.updatedAt, true)}
           </p>
         </div>
       )}
@@ -180,7 +186,7 @@ function ResubmitForm({ code, initial, onDone }: { code: string; initial: { titl
 
   return (
     <form onSubmit={submit} noValidate className="mt-4 space-y-3 border-t border-edge pt-4">
-      <h3 className="font-semibold text-ink">Edit and resubmit</h3>
+      <h3 className="card-title text-ink">Edit and resubmit</h3>
       <div>
         <label htmlFor="rs-title" className="label">
           Title
@@ -216,9 +222,9 @@ function ResubmitForm({ code, initial, onDone }: { code: string; initial: { titl
         </div>
       )}
       {errors._ && (
-        <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger-ink ring-1 ring-danger/40">
+        <FormAlert>
           {errors._}
-        </p>
+        </FormAlert>
       )}
       <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={busy}>
         <Send aria-hidden className="size-4" /> {busy ? "Sending…" : "Resubmit for review"}

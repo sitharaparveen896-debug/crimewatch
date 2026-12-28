@@ -41,12 +41,12 @@ export default async function FlagsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Flags and comments</h1>
+        <h1 className="page-title text-ink">Flags and comments</h1>
         <p className="text-sm text-muted">Reader flags and comments held by screening (Section 9 rules 5 and 6).</p>
       </div>
 
       <section aria-labelledby="held-h" className="space-y-3">
-        <h2 id="held-h" className="text-lg font-bold text-ink">
+        <h2 id="held-h" className="section-title text-ink">
           Comments held for review ({heldComments.length})
         </h2>
         {heldComments.length === 0 ? (
@@ -76,7 +76,7 @@ export default async function FlagsPage() {
       </section>
 
       <section aria-labelledby="flags-h" className="space-y-3">
-        <h2 id="flags-h" className="text-lg font-bold text-ink">
+        <h2 id="flags-h" className="section-title text-ink">
           Open flags ({flags.length})
         </h2>
         {flags.length === 0 ? (

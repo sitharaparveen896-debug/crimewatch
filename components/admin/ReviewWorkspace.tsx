@@ -1,5 +1,7 @@
 "use client";
 
+import { TrackingCode } from "@/components/ui/TrackingCode";
+import { Select } from "@/components/ui/Select";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -49,7 +51,7 @@ function Highlighted({ text, fragments }: { text: string; fragments: string[] })
 function Section({ title, icon, children, id }: { title: string; icon?: ReactNode; children: ReactNode; id: string }) {
   return (
     <section aria-labelledby={id} className="card space-y-3 p-4 sm:p-5">
-      <h2 id={id} className="flex items-center gap-2 font-bold text-ink">
+      <h2 id={id} className="card-title flex items-center gap-2 text-ink">
         {icon}
         {title}
       </h2>
@@ -79,7 +81,7 @@ export function ReviewWorkspace({ item, categories, areas }: Props) {
             {r.isDemo && <span className="rounded-full bg-violet-500/10 px-2.5 py-0.5 text-xs font-semibold text-violet-800 ring-1 ring-violet-500/30">Demo content</span>}
             {r.deletedAt && <span className="rounded-full bg-danger/15 px-2.5 py-0.5 text-xs font-semibold text-danger-ink ring-1 ring-danger/50">Deleted</span>}
           </div>
-          <h3 className="text-xl font-bold text-ink">
+          <h3 className="card-title text-ink">
             <Highlighted text={r.title} fragments={fragments} />
           </h3>
           <p className="text-sm whitespace-pre-line text-muted">
@@ -125,7 +127,9 @@ export function ReviewWorkspace({ item, categories, areas }: Props) {
             </div>
             <div>
               <dt className="text-faint">Tracking code</dt>
-              <dd className="font-mono text-ink">{r.trackingCode}</dd>
+              <dd>
+                <TrackingCode code={r.trackingCode} />
+              </dd>
             </div>
             <div>
               <dt className="text-faint">Contact (admin only)</dt>
@@ -288,7 +292,7 @@ export function ReviewWorkspace({ item, categories, areas }: Props) {
           </div>
           {item.referrals.length > 0 && (
             <div className="space-y-2 border-t border-edge pt-3">
-              <h3 className="text-sm font-semibold text-ink">Police referrals</h3>
+              <h3 className="font-display text-base font-semibold text-ink">Police referrals</h3>
               {item.referrals.map((x) => (
                 <p key={x.id} className="text-sm text-muted">
                   {formatDate(x.createdAt, true)} by {x.by}: {x.policeStatus.replace("_", " ").toLowerCase()}. “{x.note}”
@@ -359,7 +363,7 @@ export function ReviewWorkspace({ item, categories, areas }: Props) {
               Automatic check: <SourceBadge source={ai.source} /> {formatDate(ai.createdAt, true)}
             </p>
           )}
-          <h2 className="font-bold text-ink">History</h2>
+          <h2 className="card-title text-ink">History</h2>
           {item.audit.length === 0 && <p className="text-sm text-muted">No actions recorded yet (seeded demo reports have no submission entry).</p>}
           <ol className="space-y-2 text-sm">
             {item.audit.map((a) => (
@@ -418,7 +422,7 @@ function PublishForm({ item, categories, areas }: Props) {
   return (
     <section aria-labelledby="pub-h" className="card space-y-4 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="pub-h" className="flex items-center gap-2 font-bold text-ink">
+        <h2 id="pub-h" className="card-title flex items-center gap-2 text-ink">
           <CheckCircle2 aria-hidden className="size-5 text-brand" /> Edit and publish
         </h2>
         {blockers.length > 0 && (
@@ -471,28 +475,14 @@ function PublishForm({ item, categories, areas }: Props) {
                 </button>
               )}
             </div>
-            <select id="pub-cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)} {...aria("category")}>
-              {categories.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name}
-                  {c.isActive ? "" : " (inactive)"}
-                </option>
-              ))}
-            </select>
+            <Select id="pub-cat" value={category} onChange={setCategory} options={categories.map((c) => ({ value: c.slug, label: c.isActive ? c.name : `${c.name} (inactive)` }))} {...aria("category")} />
             {fieldErr("category")}
           </div>
           <div>
             <label htmlFor="pub-area" className="label">
               Area
             </label>
-            <select id="pub-area" className="input" value={area} onChange={(e) => setArea(e.target.value)} {...aria("area")}>
-              {areas.map((a) => (
-                <option key={a.slug} value={a.slug}>
-                  {a.name}
-                  {a.isActive ? "" : " (inactive)"}
-                </option>
-              ))}
-            </select>
+            <Select id="pub-area" value={area} onChange={setArea} options={areas.map((a) => ({ value: a.slug, label: a.isActive ? a.name : `${a.name} (inactive)` }))} {...aria("area")} />
             {fieldErr("area")}
           </div>
         </div>

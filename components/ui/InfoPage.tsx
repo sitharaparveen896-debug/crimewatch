@@ -6,7 +6,7 @@ export function InfoPage({ title, intro, updated, children }: { title: string; i
   return (
     <div className="mx-auto max-w-3xl px-3 py-6 sm:px-4 sm:py-10">
       <header className="space-y-2 border-b border-edge pb-5">
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
+        <h1 className="page-title text-ink">{title}</h1>
         <div className="text-muted">{intro}</div>
         {updated && <p className="text-xs text-faint">Last updated {updated}</p>}
       </header>
@@ -33,7 +33,7 @@ export function InfoPage({ title, intro, updated, children }: { title: string; i
 export function InfoSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
-      <h2 id={id} className="text-xl font-bold text-ink">
+      <h2 id={id} className="section-title text-ink">
         {title}
       </h2>
       {children}

@@ -1,5 +1,6 @@
 "use client";
 
+import { FormAlert } from "@/components/ui/FormAlert";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -54,9 +55,9 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       {formError && (
-        <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger-ink ring-1 ring-danger/40">
+        <FormAlert>
           {formError}
-        </p>
+        </FormAlert>
       )}
       <FormField id="email" label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} required />
       <FormField

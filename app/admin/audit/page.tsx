@@ -1,3 +1,4 @@
+import { Select } from "@/components/ui/Select";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AUDIT_PAGE_SIZE, getAuditLog } from "@/lib/queries/admin";
@@ -28,32 +29,22 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-6 sm:px-4">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Activity log</h1>
+        <h1 className="page-title text-ink">Activity log</h1>
         <p className="text-sm text-muted">Everything admins and police have done. Entries cannot be edited or deleted.</p>
       </div>
       <form method="get" className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <label className="space-y-1">
-          <span className="text-sm font-semibold text-ink">Action</span>
-          <select name="action" defaultValue={action} className="input">
-            <option value="">All actions</option>
-            {log.actions.map((a) => (
-              <option key={a} value={a}>
-                {a.replaceAll("_", " ").toLowerCase()}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm font-semibold text-ink">Target</span>
-          <select name="target" defaultValue={targetType} className="input">
-            <option value="">All targets</option>
-            {TARGETS.map((t) => (
-              <option key={t} value={t}>
-                {t.toLowerCase()}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="min-w-0">
+          <label htmlFor="audit-action" className="label">
+            Action
+          </label>
+          <Select id="audit-action" name="action" defaultValue={action} options={[{ value: "", label: "All actions" }, ...log.actions.map((a) => ({ value: a, label: a.replaceAll("_", " ").toLowerCase() }))]} />
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="audit-target" className="label">
+            Target
+          </label>
+          <Select id="audit-target" name="target" defaultValue={targetType} options={[{ value: "", label: "All targets" }, ...TARGETS.map((t) => ({ value: t, label: t.toLowerCase() }))]} />
+        </div>
         <button type="submit" className="btn btn-primary">
           Filter
         </button>

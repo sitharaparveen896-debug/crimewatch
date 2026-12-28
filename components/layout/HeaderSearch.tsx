@@ -17,18 +17,18 @@ export function HeaderSearch() {
 
   return (
     <>
-      <form action="/" role="search" className="hidden flex-1 md:block md:max-w-xs lg:max-w-sm">
+      <form action="/" role="search" className="hidden max-w-xs min-w-40 flex-1 xl:block">
         <label htmlFor="header-search" className="sr-only">
           Search awareness posts
         </label>
         <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-brand" />
           <input
             id="header-search"
             name="q"
             type="search"
-            placeholder="Search posts, e.g. phone snatching"
-            className="block min-h-11 w-full rounded-full border border-edge bg-tint py-2 pr-3 pl-9 text-sm text-ink placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none"
+            placeholder="Search posts"
+            className="block min-h-11 w-full rounded-full border-2 border-brand/25 bg-surface py-2 pr-3 pl-10 text-base text-ink placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none"
           />
         </div>
       </form>
@@ -38,7 +38,7 @@ export function HeaderSearch() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="mobile-search"
-        className="hidden size-11 place-items-center rounded-full text-ink hover:bg-tint min-[400px]:grid md:hidden"
+        className="hidden size-11 place-items-center rounded-full text-ink hover:bg-tint min-[440px]:grid xl:hidden"
         aria-label={open ? "Close search" : "Open search"}
       >
         {open ? <X aria-hidden className="size-5" /> : <Search aria-hidden className="size-5" />}
@@ -50,7 +50,7 @@ export function HeaderSearch() {
           action="/"
           role="search"
           onSubmit={() => setOpen(false)}
-          className="absolute inset-x-0 top-full border-y border-edge bg-surface px-4 py-3 md:hidden"
+          className="absolute inset-x-0 top-full flex gap-2 border-y border-edge bg-surface px-3 py-3 shadow-card xl:hidden"
         >
           <label htmlFor="mobile-search-input" className="sr-only">
             Search awareness posts
@@ -62,8 +62,11 @@ export function HeaderSearch() {
             type="search"
             placeholder="Search posts"
             onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-            className="input"
+            className="input min-w-0 flex-1 rounded-full"
           />
+          <button type="submit" className="btn btn-primary rounded-full">
+            Search
+          </button>
         </form>
       )}
     </>

@@ -32,10 +32,10 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
-      <h1 className="text-2xl font-bold text-ink">Categories and safety tips</h1>
+      <h1 className="page-title text-ink">Categories and safety tips</h1>
 
       <section aria-labelledby="cats-h" className="space-y-3">
-        <h2 id="cats-h" className="text-lg font-bold text-ink">
+        <h2 id="cats-h" className="section-title text-ink">
           Categories
         </h2>
         <ul className="space-y-3">
@@ -79,7 +79,7 @@ export default async function AdminCategoriesPage() {
       </section>
 
       <section aria-labelledby="tips-h" className="space-y-3">
-        <h2 id="tips-h" className="text-lg font-bold text-ink">
+        <h2 id="tips-h" className="section-title text-ink">
           Safety tips library (FR-30)
         </h2>
         <details className="card p-4">
@@ -93,7 +93,7 @@ export default async function AdminCategoriesPage() {
           if (!list.length) return null;
           return (
             <div key={g.slug || "general"} className="card space-y-2 p-4">
-              <h3 className="font-semibold text-ink">{g.name}</h3>
+              <h3 className="card-title text-ink">{g.name}</h3>
               <ul className="divide-y divide-edge">
                 {list.map((t) => (
                   <li key={t.id} className="space-y-1 py-3">

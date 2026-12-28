@@ -24,7 +24,7 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
     <div className="mx-auto max-w-5xl space-y-4 px-3 py-6 sm:px-4">
       <AutoRefresh />
       <div>
-        <h1 className="text-2xl font-bold text-ink">Referred reports</h1>
+        <h1 className="page-title text-ink">Referred reports</h1>
         <p className="flex items-start gap-2 text-sm text-muted">
           <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
           Moderator-reviewed community reports shared with authorised police personnel. Read-only. Reporter identities are never shown. Content is unverified community information, not
@@ -59,7 +59,7 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
             <li key={r.id}>
               <Link href={`/police/${r.id}`} className="card block space-y-2 p-4 transition-colors hover:bg-tint">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="min-w-0 font-semibold text-ink">{r.report.title}</h2>
+                  <h2 className="card-title min-w-0 text-ink">{r.report.title}</h2>
                   <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-ink ring-1 ring-edge-strong">{POLICE_STATUS_LABEL[r.policeStatus as PoliceStatus] ?? r.policeStatus}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
@@ -76,7 +76,7 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
       )}
       {overview.published.length > 0 && (
         <section aria-labelledby="public-h" className="card space-y-3 p-4 sm:p-5">
-          <h2 id="public-h" className="font-bold text-ink">
+          <h2 id="public-h" className="card-title text-ink">
             Recently published reports
           </h2>
           <ul className="divide-y divide-edge">

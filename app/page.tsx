@@ -45,7 +45,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
       <section aria-labelledby="feed-heading" className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 id="feed-heading" className="text-lg font-semibold text-ink sm:text-xl">
+            <h1 id="feed-heading" className="section-title text-ink">
               {active ? "Search results" : "Community awareness feed"}
             </h1>
             <p className="text-sm text-muted" aria-live="polite">
@@ -99,7 +99,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
 
       <aside aria-label="Alerts and tips" className="hidden space-y-4 xl:block">
         <div className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">Active safety alerts</h2>
+          <h2 className="card-title text-ink">Active safety alerts</h2>
           {alerts.length === 0 ? (
             <p className="text-sm text-muted">No active alerts right now.</p>
           ) : (
@@ -110,7 +110,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
           </Link>
         </div>
         <div className="card space-y-3 p-4">
-          <h2 className="font-bold text-ink">Seen something concerning?</h2>
+          <h2 className="card-title text-ink">Seen something concerning?</h2>
           <p className="text-sm text-muted">Share it anonymously. A moderator reviews every report before anything is published.</p>
           <Link href="/report" className="btn btn-primary w-full">
             <PlusCircle aria-hidden className="size-4" /> Report a concern
@@ -118,7 +118,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
         </div>
         {tips.map((t) => (
           <div key={t.id} className="rounded-3xl bg-brand/[0.07] p-4">
-            <h2 className="text-sm font-bold text-brand">{t.title}</h2>
+            <h2 className="card-title text-brand">{t.title}</h2>
             <p className="mt-1 text-sm text-muted">{t.body}</p>
           </div>
         ))}

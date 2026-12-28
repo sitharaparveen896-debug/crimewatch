@@ -49,7 +49,7 @@ export function FlagButton({ targetType, targetId, compact = false }: { targetTy
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-surface p-0 shadow-2xl backdrop:bg-ink/50"
       >
         <form onSubmit={onSubmit} className="space-y-4 p-5">
-          <h2 id={`${id}-title`} className="text-lg font-bold text-ink">
+          <h2 id={`${id}-title`} className="section-title text-ink">
             Flag this {what}
           </h2>
           <p className="text-sm text-muted">Flags go to the moderation queue. A moderator will review it and can remove it if it breaks the rules.</p>

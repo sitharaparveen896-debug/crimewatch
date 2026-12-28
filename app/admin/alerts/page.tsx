@@ -31,9 +31,9 @@ export default async function AdminAlertsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
-      <h1 className="text-2xl font-bold text-ink">Alerts</h1>
+      <h1 className="page-title text-ink">Alerts</h1>
       <section aria-labelledby="new-alert" className="card space-y-3 p-4 sm:p-5">
-        <h2 id="new-alert" className="font-bold text-ink">
+        <h2 id="new-alert" className="card-title text-ink">
           Publish an alert
         </h2>
         <p className="text-sm text-muted">Active alerts appear on the home page, the map and area pages until they expire (FR-29).</p>
@@ -48,7 +48,7 @@ export default async function AdminAlertsPage() {
       </section>
 
       <section aria-labelledby="all-alerts" className="space-y-3">
-        <h2 id="all-alerts" className="text-lg font-bold text-ink">
+        <h2 id="all-alerts" className="section-title text-ink">
           All alerts
         </h2>
         <ul className="space-y-3">
@@ -57,7 +57,7 @@ export default async function AdminAlertsPage() {
             return (
               <li key={a.id} className="card space-y-2 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h3 className="min-w-0 font-semibold text-ink">{a.title}</h3>
+                  <h3 className="card-title min-w-0 text-ink">{a.title}</h3>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${s === "Active" ? "bg-emerald-500/10 text-emerald-800 ring-emerald-500/30" : s === "Scheduled" ? "bg-sky-500/10 text-sky-800 ring-sky-500/30" : "bg-tint text-muted ring-edge"}`}
                   >

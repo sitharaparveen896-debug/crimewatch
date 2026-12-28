@@ -9,7 +9,7 @@ import { ShareButton } from "@/components/feed/ShareButton";
 
 export function DemoBadge() {
   return (
-    <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-[10px] font-medium text-violet-800 ring-1 ring-violet-500/30" title="Generic example content created for demonstration">
+    <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-xs font-medium text-violet-800 ring-1 ring-violet-500/30" title="Generic example content created for demonstration">
       Demo content
     </span>
   );
@@ -19,7 +19,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
   return (
     <article className="card flex flex-col p-2" aria-labelledby={`post-${post.id}-title`}>
       <header className="flex items-center gap-2.5 px-2 pt-1.5 pb-2.5">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-tint text-sm font-semibold text-brand">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center tone-fill rounded-full text-sm font-bold">
           {post.alias.charAt(0)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
@@ -58,7 +58,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
         <div>
           <CategoryChip name={post.category.name} colour={post.category.colour} icon={post.category.icon} />
         </div>
-        <h3 id={`post-${post.id}-title`} className="text-base leading-snug font-semibold text-ink">
+        <h3 id={`post-${post.id}-title`} className="name-title text-ink">
           <Link href={`/posts/${post.id}`} className="hover:underline">
             {post.title}
           </Link>

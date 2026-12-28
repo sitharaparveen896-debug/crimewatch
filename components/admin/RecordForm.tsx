@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
+import { FormAlert } from "@/components/ui/FormAlert";
 import { useId, useState, type FormEvent } from "react";
 import { useAction } from "@/components/admin/useAction";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -72,13 +74,7 @@ export function RecordForm({ fields, initial, endpoint, method, submitLabel, res
                 {f.type === "textarea" ? (
                   <textarea {...common} className="input min-h-24" maxLength={f.maxLength} value={String(values[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} />
                 ) : f.type === "select" ? (
-                  <select {...common} className="input" value={String(values[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)}>
-                    {f.options.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
+                  <Select {...common} value={String(values[f.name] ?? "")} onChange={(v) => set(f.name, v)} options={f.options} />
                 ) : f.type === "password" ? (
                   <PasswordInput {...common} maxLength={f.maxLength} autoComplete="new-password" value={String(values[f.name] ?? "")} onChange={(e) => set(f.name, e.target.value)} />
                 ) : (
@@ -111,9 +107,9 @@ export function RecordForm({ fields, initial, endpoint, method, submitLabel, res
         );
       })}
       {errors.message && Object.keys(errors.fields).length === 0 && (
-        <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger-ink ring-1 ring-danger/40 sm:col-span-2">
+        <FormAlert className="sm:col-span-2">
           {errors.message}
-        </p>
+        </FormAlert>
       )}
       <div className="sm:col-span-2">
         <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={busy}>

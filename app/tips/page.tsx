@@ -16,7 +16,7 @@ async function Library() {
   return (
     <div className="space-y-6">
       <nav aria-label="Tip topics" className="card p-4">
-        <h2 className="mb-2 text-sm font-semibold text-ink">Jump to a topic</h2>
+        <h2 className="card-title mb-2 text-ink">Jump to a topic</h2>
         <ul className="flex flex-wrap gap-2">
           {categories.map((c) => (
             <li key={c.slug}>
@@ -39,13 +39,13 @@ async function Library() {
 
       {general.length > 0 && (
         <section id="general" aria-labelledby="general-h" className="scroll-mt-24 space-y-3">
-          <h2 id="general-h" className="flex items-center gap-2 text-xl font-bold text-ink">
+          <h2 id="general-h" className="section-title flex items-center gap-2 text-ink">
             <ShieldCheck aria-hidden className="size-5 text-brand" /> General safety
           </h2>
           <ul className="grid gap-3 md:grid-cols-2">
             {general.map((t) => (
               <li key={t.id} className="card p-4">
-                <h3 className="font-semibold text-ink">{t.title}</h3>
+                <h3 className="card-title text-ink">{t.title}</h3>
                 <p className="mt-1 text-sm text-muted">{t.body}</p>
               </li>
             ))}
@@ -56,21 +56,21 @@ async function Library() {
       {categories.map((c) => (
         <section key={c.slug} id={c.slug} aria-labelledby={`${c.slug}-h`} className="scroll-mt-24 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id={`${c.slug}-h`} className="text-xl font-bold text-ink">
+            <h2 id={`${c.slug}-h`} className="section-title text-ink">
               {c.name}
             </h2>
             <Link href={`/?category=${c.slug}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">
               Reviewed {c.name.toLowerCase()} reports
             </Link>
           </div>
-          <p className="rounded-2xl bg-surface px-3.5 py-3 text-sm text-ink shadow-card" style={{ borderLeft: `4px solid ${c.colour}` }}>
+          <p className="rounded-2xl px-3.5 py-3 text-base text-ink" style={{ backgroundColor: `color-mix(in srgb, ${c.colour} 14%, white)` }}>
             {c.safetyTip}
           </p>
           {c.tips.length > 0 && (
             <ul className="grid gap-3 md:grid-cols-2">
               {c.tips.map((t) => (
                 <li key={t.id} className="card p-4">
-                  <h3 className="font-semibold text-ink">{t.title}</h3>
+                  <h3 className="card-title text-ink">{t.title}</h3>
                   <p className="mt-1 text-sm text-muted">{t.body}</p>
                 </li>
               ))}
@@ -85,7 +85,7 @@ async function Library() {
 export default function TipsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
-      <PageHero title="Safety tips">
+      <PageHero title="Safety tips" tone="cyan">
         Practical advice kept up to date by the moderation team. In an emergency call <a href="tel:112" className="font-bold text-white underline">112</a>; for online fraud call{" "}
         <a href="tel:1930" className="font-bold text-white underline">1930</a> as soon as possible.
       </PageHero>

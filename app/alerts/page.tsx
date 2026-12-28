@@ -1,3 +1,4 @@
+import { Select } from "@/components/ui/Select";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -28,17 +29,12 @@ async function AlertsSection({ searchParams }: { searchParams: PageProps<"/alert
   return (
     <div className="space-y-4">
       <form method="get" action="/alerts" className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1fr_auto] sm:items-end">
-        <label className="grid min-w-0 gap-1">
-          <span className="text-sm font-semibold text-ink">Area</span>
-          <select name="area" defaultValue={area?.slug ?? ""} className="input">
-            <option value="">All areas</option>
-            {areas.map((a) => (
-              <option key={a.slug} value={a.slug}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="min-w-0">
+          <label htmlFor="alerts-area" className="label">
+            Area
+          </label>
+          <Select id="alerts-area" name="area" defaultValue={area?.slug ?? ""} options={[{ value: "", label: "All areas" }, ...areas.map((a) => ({ value: a.slug, label: a.name }))]} />
+        </div>
         <button type="submit" className="btn btn-primary">
           Show alerts
         </button>
@@ -52,7 +48,7 @@ async function AlertsSection({ searchParams }: { searchParams: PageProps<"/alert
         <>
           {cityWide.length > 0 && (
             <section aria-labelledby="city-h" className="space-y-2">
-              <h2 id="city-h" className="text-lg font-bold text-ink">
+              <h2 id="city-h" className="section-title text-ink">
                 City-wide ({cityWide.length})
               </h2>
               <ul className="grid gap-3 md:grid-cols-2">
@@ -66,7 +62,7 @@ async function AlertsSection({ searchParams }: { searchParams: PageProps<"/alert
           )}
           {local.length > 0 && (
             <section aria-labelledby="local-h" className="space-y-2">
-              <h2 id="local-h" className="text-lg font-bold text-ink">
+              <h2 id="local-h" className="section-title text-ink">
                 {area ? area.name : "Neighbourhoods"} ({local.length})
               </h2>
               <ul className="grid gap-3 md:grid-cols-2">
@@ -93,7 +89,7 @@ async function TipsPreview() {
   const { categories } = await getTipsLibrary();
   return (
     <section aria-labelledby="tips-h" className="card space-y-3 p-4">
-      <h2 id="tips-h" className="flex items-center gap-2 font-bold text-ink">
+      <h2 id="tips-h" className="card-title flex items-center gap-2 text-ink">
         <BookOpen aria-hidden className="size-4 text-brand" /> Safety tips by topic
       </h2>
       <ul className="flex flex-wrap gap-2">
@@ -115,7 +111,7 @@ async function TipsPreview() {
 function Emergency() {
   return (
     <section aria-labelledby="em-h" className="card space-y-2 p-4">
-      <h2 id="em-h" className="flex items-center gap-2 font-bold text-ink">
+      <h2 id="em-h" className="card-title flex items-center gap-2 text-ink">
         <Phone aria-hidden className="size-4 text-danger-ink" /> In an emergency
       </h2>
       <ul className="space-y-1">
@@ -148,7 +144,7 @@ function Skeleton() {
 export default function AlertsPage({ searchParams }: PageProps<"/alerts">) {
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
-      <PageHero title="Alerts and safety tips">
+      <PageHero title="Alerts and safety tips" tone="orange">
         Advisories published by the moderation team for the whole city or a single neighbourhood. They are awareness notices, not police orders.
       </PageHero>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">

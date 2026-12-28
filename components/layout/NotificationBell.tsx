@@ -118,7 +118,7 @@ export function NotificationBell() {
           aria-label="Notifications"
           className="absolute inset-x-2 top-full z-[1050] mt-2 max-h-[70vh] overflow-y-auto rounded-2xl bg-surface p-2 shadow-xl ring-1 ring-edge sm:left-auto sm:w-96"
         >
-          <h2 className="px-3 py-2 text-sm font-bold text-ink">Notifications</h2>
+          <h2 className="card-title px-3 py-2 text-ink">Notifications</h2>
           {items.length === 0 ? (
             <p className="px-3 pb-3 text-sm text-muted">{failed ? "Could not load notifications. Please try again." : feed ? "You are all caught up." : "Loading…"}</p>
           ) : (

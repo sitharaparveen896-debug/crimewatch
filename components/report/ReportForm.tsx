@@ -1,5 +1,6 @@
 "use client";
 
+import { FormAlert } from "@/components/ui/FormAlert";
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, Check, Copy, ImagePlus, MapPin, ShieldAlert, X } from "lucide-react";
@@ -8,6 +9,8 @@ import { localModerate } from "@/lib/ai/local";
 import { ACCEPTED_IMAGE_EXT, ACCEPTED_IMAGE_TYPES, reportSchema } from "@/lib/validation-report";
 import { shrinkImage } from "@/lib/shrink-image";
 import { FormField } from "@/components/ui/FormField";
+import { Select, type SelectOption } from "@/components/ui/Select";
+import { TrackingCode } from "@/components/ui/TrackingCode";
 import { useToast } from "@/components/ui/Toast";
 import { PinPicker } from "@/components/map/PinPicker";
 import { formatPin, nearestArea, parsePin, PIN_HANDOFF_KEY, roundPin, type Pin } from "@/lib/pin";
@@ -15,6 +18,7 @@ import { formatPin, nearestArea, parsePin, PIN_HANDOFF_KEY, roundPin, type Pin }
 interface Option {
   slug: string;
   name: string;
+  colour?: string;
 }
 
 interface Props {
@@ -59,7 +63,7 @@ export function ReportForm({ categories, areas, user }: Props) {
   const [mapOpen, setMapOpen] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const errorSummary = useRef<HTMLParagraphElement>(null);
+  const errorSummary = useRef<HTMLDivElement>(null);
 
   // The preview object URL is created in the event handler and revoked when replaced or on unmount.
   const previewRef = useRef<string | null>(null);
@@ -80,7 +84,7 @@ export function ReportForm({ categories, areas, user }: Props) {
     const p = roundPin(raw);
     const area = nearestArea(areas, p);
     if (!area) {
-      setErrors((s) => ({ ...s, pin: "That spot is outside Kochi. Tap somewhere closer." }));
+      setErrors((s) => ({ ...s, pin: "That spot is outside Kochi. Place the pin somewhere closer." }));
       return;
     }
     setPin(p);
@@ -113,8 +117,13 @@ export function ReportForm({ categories, areas, user }: Props) {
     return localModerate(text).flags.filter((f) => f.type !== "spam");
   }, [values.description]);
 
-  const set = (k: keyof typeof EMPTY) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const set = (k: keyof typeof EMPTY) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const v = e.target instanceof HTMLInputElement && e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    setValues((s) => ({ ...s, [k]: v }));
+    if (errors[k]) setErrors((s) => omit(s, k));
+  };
+
+  const pick = (k: "category" | "area") => (v: string) => {
     setValues((s) => ({ ...s, [k]: v }));
     if (errors[k]) setErrors((s) => omit(s, k));
   };
@@ -200,37 +209,37 @@ export function ReportForm({ categories, areas, user }: Props) {
       <SafetyNotice />
 
       {formError && (
-        <p ref={errorSummary} tabIndex={-1} role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger-ink ring-1 ring-danger/40">
+        <FormAlert ref={errorSummary}>
           {formError}
-        </p>
+        </FormAlert>
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Select id="category" label="Type of concern" value={values.category} onChange={set("category")} error={errors.category} options={categories} placeholder="Choose a type" />
-        <Select
+        <SelectField id="category" label="Type of concern" value={values.category} onChange={pick("category")} error={errors.category} options={categories.map((c) => ({ value: c.slug, label: c.name, colour: c.colour }))} placeholder="Choose a type" />
+        <SelectField
           id="area"
           label="Area"
           value={values.area}
-          onChange={set("area")}
+          onChange={pick("area")}
           error={errors.area}
-          options={areas}
+          options={areas.map((a) => ({ value: a.slug, label: a.name }))}
           placeholder="Choose an area"
         />
       </div>
 
       <div className="space-y-2">
-        <button type="button" onClick={() => setMapOpen((o) => !o)} aria-expanded={mapOpen} aria-controls="pin-map" className="btn btn-secondary w-full">
+        <button type="button" onClick={() => setMapOpen((o) => !o)} aria-expanded={mapOpen} aria-controls="pin-map" className="btn tile tone-pink tone-ink w-full">
           <MapPin aria-hidden className="size-4" /> {mapOpen ? "Hide map" : pin ? "Change the pin" : "Add a pin on the map (optional)"}
         </button>
         {mapOpen && (
-          <div id="pin-map" className="h-64 overflow-hidden rounded-2xl ring-1 ring-edge">
+          <div id="pin-map" className="h-80 overflow-hidden rounded-2xl ring-2 ring-brand/30">
             <PinPicker pin={pin} centre={areas.find((x) => x.slug === values.area) ?? areas.find((x) => x.slug === "mg-road") ?? areas[0] ?? { lat: 9.97, lng: 76.28 }} onPick={placePin} />
           </div>
         )}
         {(mapOpen || pin) && (
           <div className="flex items-start justify-between gap-3 text-xs text-muted">
             <p>
-              {pin ? "Pin added. Tap the map to move it. " : "Tap the map to place a pin. "}
+              {pin ? "Pin added. Drag it to move it. " : "Drag the pin to the spot, or tap the map. "}
               It is rounded to about 100 m and shows on the public map if your report is published. Do not pin a home.
             </p>
             {pin && (
@@ -387,34 +396,13 @@ function TextArea({
   );
 }
 
-function Select({
-  id,
-  label,
-  options,
-  placeholder,
-  error,
-  hint,
-  ...rest
-}: { id: string; label: string; options: Option[]; placeholder: string; error?: string; hint?: string } & React.SelectHTMLAttributes<HTMLSelectElement>) {
-  const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
+function SelectField({ id, label, error, ...rest }: { id: string; label: string; error?: string; value: string; onChange: (v: string) => void; options: SelectOption[]; placeholder: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className="label">
         {label}
       </label>
-      <select id={id} className="input" aria-invalid={error ? true : undefined} aria-describedby={describedBy} required {...rest}>
-        <option value="">{placeholder}</option>
-        {options.map((o) => (
-          <option key={o.slug} value={o.slug}>
-            {o.name}
-          </option>
-        ))}
-      </select>
-      {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
-          {hint}
-        </p>
-      )}
+      <Select id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} {...rest} />
       {error && (
         <p id={`${id}-error`} className="field-error">
           {error}
@@ -505,21 +493,21 @@ function SubmittedPanel({ result, onAnother }: { result: SubmitResult; onAnother
 
   return (
     <div className="space-y-5 text-center">
-      <div className="mx-auto grid size-14 place-items-center rounded-full bg-brand/10 text-brand">
+      <div className="mx-auto grid size-14 place-items-center rounded-full tone-fill">
         <Check aria-hidden className="size-7" />
       </div>
       <div>
-        <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold text-ink focus:outline-none">
+        <h2 ref={heading} tabIndex={-1} className="section-title text-ink focus:outline-none">
           Report submitted
         </h2>
         <p className="mx-auto mt-2 max-w-md text-muted">{result.message}</p>
       </div>
-      <div className="mx-auto max-w-sm rounded-2xl bg-tint p-4 ring-1 ring-edge">
-        <p className="text-sm font-medium text-muted">Your tracking code</p>
-        <p className="mt-1 font-mono text-2xl font-bold tracking-wider text-ink select-all" aria-live="polite">
-          {result.trackingCode}
+      <div className="tile tone-violet mx-auto max-w-sm p-4">
+        <p className="text-sm font-semibold tone-ink">Your tracking code</p>
+        <p className="mt-2" aria-live="polite">
+          <TrackingCode code={result.trackingCode} size="lg" />
         </p>
-        <button type="button" onClick={copy} className="btn btn-secondary mt-3 w-full">
+        <button type="button" onClick={copy} className="btn tone-fill tone-violet mt-4 w-full">
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
           {copied ? "Copied" : "Copy code"}
         </button>

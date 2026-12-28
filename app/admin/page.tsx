@@ -46,7 +46,7 @@ async function ReportsToReview() {
   return (
     <section aria-labelledby="to-review" className="card space-y-3 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="to-review" className="font-bold text-ink">
+        <h2 id="to-review" className="card-title text-ink">
           Reports to review <span className="text-sm font-normal text-faint">({total})</span>
         </h2>
         <Link href="/admin/queue" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">
@@ -109,13 +109,13 @@ async function Stats() {
         <div className="mt-4 space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
         <section aria-labelledby="by-cat" className="card space-y-3 p-4 sm:p-5">
-          <h2 id="by-cat" className="font-bold text-ink">
+          <h2 id="by-cat" className="card-title text-ink">
             Reports by category <span className="text-sm font-normal text-faint">(submitted, last 30 days)</span>
           </h2>
           <Bars rows={s.byCategory} empty="No reports in the last 30 days." />
         </section>
         <section aria-labelledby="by-area" className="card space-y-3 p-4 sm:p-5">
-          <h2 id="by-area" className="font-bold text-ink">
+          <h2 id="by-area" className="card-title text-ink">
             Reports by area <span className="text-sm font-normal text-faint">(submitted, last 30 days)</span>
           </h2>
           <Bars rows={s.byArea.slice(0, 10).map((a) => ({ ...a, href: `/admin/queue?view=all&area=${a.slug}` }))} empty="No reports in the last 30 days." />
@@ -136,7 +136,7 @@ async function RecentActivity() {
   return (
       <section aria-labelledby="recent" className="card space-y-3 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="recent" className="font-bold text-ink">
+          <h2 id="recent" className="card-title text-ink">
             Recent activity
           </h2>
           <Link href="/admin/audit" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">
@@ -166,7 +166,7 @@ export default function AdminPage() {
       <AutoRefresh />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Admin home</h1>
+          <h1 className="page-title text-ink">Admin home</h1>
           <p className="text-sm text-muted">Open a report, check it, then publish or reject it.</p>
         </div>
       </div>

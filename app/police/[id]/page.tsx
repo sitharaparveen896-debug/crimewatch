@@ -33,7 +33,7 @@ export default async function PoliceReferralPage({ params }: PageProps<"/police/
           )}
           <div className="space-y-4 p-4 sm:p-6">
             <CategoryChip name={rep.category.name} colour={rep.category.colour} icon={rep.category.icon} />
-            <h1 id="ref-title" className="text-2xl font-bold text-ink">
+            <h1 id="ref-title" className="page-title text-ink">
               {rep.title}
             </h1>
             <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
@@ -72,7 +72,7 @@ export default async function PoliceReferralPage({ params }: PageProps<"/police/
 
         <aside aria-label="Referral" className="min-w-0 space-y-4">
           <section aria-labelledby="mod-note" className="card space-y-2 p-4">
-            <h2 id="mod-note" className="font-bold text-ink">
+            <h2 id="mod-note" className="card-title text-ink">
               Moderator&apos;s referral note
             </h2>
             <p className="text-sm text-muted">{r.note}</p>
@@ -81,14 +81,14 @@ export default async function PoliceReferralPage({ params }: PageProps<"/police/
             </p>
           </section>
           <section aria-labelledby="pol-h" className="card space-y-3 p-4">
-            <h2 id="pol-h" className="font-bold text-ink">
+            <h2 id="pol-h" className="card-title text-ink">
               Police status
             </h2>
             <PoliceNoteForm id={r.id} status={r.policeStatus} note={r.policeNote} />
           </section>
           {r.areaAlerts.length > 0 && (
             <section aria-labelledby="pa-h" className="card space-y-2 p-4">
-              <h2 id="pa-h" className="flex items-center gap-2 font-bold text-ink">
+              <h2 id="pa-h" className="card-title flex items-center gap-2 text-ink">
                 <BellRing aria-hidden className="size-4 text-brand" /> Active alerts in {rep.area.name}
               </h2>
               <ul className="space-y-1 text-sm text-muted">

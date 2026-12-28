@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
-// Self-hosted variable font (no network at build or run time).
-import "@fontsource-variable/inter";
+// Self-hosted fonts (no network at build or run time).
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource/bebas-neue/latin.css";
 import "./globals.css";
+import { MotionProvider } from "@/components/ui/MotionProvider";
+import { Preloader } from "@/components/ui/Preloader";
 import { ToastProvider } from "@/components/ui/Toast";
 import { EmergencyStrip } from "@/components/layout/EmergencyStrip";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -23,21 +27,23 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#00594f",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
+        <Preloader />
         <a
           href="#main"
           className="sr-only z-[2000] rounded-lg bg-surface px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
         >
           Skip to content
         </a>
-        <ToastProvider>
+        <MotionProvider>
+          <ToastProvider>
           <EmergencyStrip />
           <SiteHeader />
           <main id="main" className="w-full flex-1">
@@ -45,7 +51,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <SiteFooter />
           <BottomNav />
-        </ToastProvider>
+          </ToastProvider>
+        </MotionProvider>
       </body>
     </html>
   );

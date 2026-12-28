@@ -41,7 +41,7 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
               <CategoryChip name={post.category.name} colour={post.category.colour} icon={post.category.icon} />
               {post.isDemo && <DemoBadge />}
             </div>
-            <h1 id="post-title" className="text-2xl leading-tight font-semibold text-ink sm:text-3xl">
+            <h1 id="post-title" className="detail-title text-ink">
               {post.title}
             </h1>
             <p className="text-xs text-muted">
@@ -50,15 +50,15 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
             </p>
 
             <ul className="grid grid-cols-3 gap-2">
-              <Fact Icon={MapPin} label="Area">
+              <Fact tone="tone-blue" Icon={MapPin} label="Area">
                 <Link href={`/areas/${post.area.slug}`} className="underline-offset-2 hover:underline">
                   {post.area.name}
                 </Link>
               </Fact>
-              <Fact Icon={CalendarDays} label="Published">
+              <Fact tone="tone-violet" Icon={CalendarDays} label="Published">
                 <time dateTime={post.publishedAt}>{relativeTime(post.publishedAt)}</time>
               </Fact>
-              <Fact Icon={ShieldCheck} label="Status">
+              <Fact tone="tone-teal" Icon={ShieldCheck} label="Status">
                 Reviewed
               </Fact>
             </ul>
@@ -88,11 +88,11 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
           </div>
         </article>
 
-        <Link href="/report" className="hero-card flex min-h-16 items-center gap-3 rounded-3xl px-4 py-3 text-white shadow-card">
+        <Link href="/report" className="hero-card tone-pink flex min-h-16 items-center gap-3 rounded-3xl px-4 py-3 text-white shadow-card">
           <PlusCircle aria-hidden className="size-6 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block text-base font-semibold">Seen something similar?</span>
-            <span className="block text-xs text-white/85">Report it anonymously</span>
+            <span className="block text-xs text-white">Report it anonymously</span>
           </span>
           <span aria-hidden className="arrow-btn">
             <ArrowRight className="size-4" />
@@ -112,7 +112,7 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
             <AreaMiniMap lat={post.areaGeo.lat} lng={post.areaGeo.lng} radius={post.areaGeo.radius} label={post.areaGeo.name} colour={post.category.colour} />
           </div>
           <div className="p-4">
-            <h2 id="area-heading" className="font-bold text-ink">
+            <h2 id="area-heading" className="card-title text-ink">
               {post.areaGeo.name}
             </h2>
             <p className="mt-1 text-xs text-muted">Approximate area only. Exact locations are never shown.</p>
@@ -122,7 +122,7 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
           </div>
         </section>
         <section className="card p-4" aria-labelledby="tip-heading">
-          <h2 id="tip-heading" className="flex items-center gap-2 font-bold text-brand">
+          <h2 id="tip-heading" className="card-title flex items-center gap-2 text-brand">
             <Lightbulb aria-hidden className="size-5" /> Safety tip: {post.category.name}
           </h2>
           <p className="mt-1 text-sm text-muted">{post.categoryTip}</p>
@@ -135,11 +135,11 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
   );
 }
 
-function Fact({ Icon, label, children }: { Icon: LucideIcon; label: string; children: ReactNode }) {
+function Fact({ tone, Icon, label, children }: { tone: string; Icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <li className="tile flex min-w-0 flex-col items-center gap-1 px-1.5 py-3 text-center">
-      <Icon aria-hidden className="size-[18px] text-brand" />
-      <span className="text-[11px] leading-tight text-muted">{label}</span>
+    <li className={`tile ${tone} flex min-w-0 flex-col items-center gap-1 px-1.5 py-3 text-center`}>
+      <Icon aria-hidden className="tone-ink size-5" />
+      <span className="text-xs leading-tight text-muted">{label}</span>
       <span className="max-w-full text-xs leading-tight font-semibold break-words text-ink">{children}</span>
     </li>
   );

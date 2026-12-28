@@ -1,3 +1,4 @@
+import { TrackingCode } from "@/components/ui/TrackingCode";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -20,10 +21,10 @@ async function ProfileContent({ user }: { user: SessionUser }) {
 
   return (
     <div className="space-y-6">
-      <section className="card p-5 sm:p-6" aria-labelledby="identity-heading">
+      <section className="card overflow-hidden p-5 sm:p-6" aria-labelledby="identity-heading">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 id="identity-heading" className="text-2xl font-bold text-ink">
+            <h1 id="identity-heading" className="page-title text-ink">
               {user.alias}
             </h1>
             <p className="mt-1 text-sm text-muted">
@@ -54,7 +55,7 @@ async function ProfileContent({ user }: { user: SessionUser }) {
 
       <section aria-labelledby="my-reports-heading">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 id="my-reports-heading" className="text-lg font-bold text-ink">
+          <h2 id="my-reports-heading" className="section-title text-ink">
             My reports
           </h2>
           <Link href="/report" className="btn btn-secondary">
@@ -75,7 +76,7 @@ async function ProfileContent({ user }: { user: SessionUser }) {
                 <li key={r.id} className="card p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="font-semibold text-ink">
+                      <h3 className="card-title text-ink">
                         {isPublic ? (
                           <Link href={`/posts/${r.id}`} className="underline-offset-2 hover:underline">
                             {r.title}
@@ -90,8 +91,8 @@ async function ProfileContent({ user }: { user: SessionUser }) {
                     </div>
                     <StatusBadge status={r.status} />
                   </div>
-                  <p className="mt-2 text-xs text-muted">
-                    Tracking code: <code className="rounded bg-tint px-1.5 py-0.5 font-mono text-ink">{r.trackingCode}</code>
+                  <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted">
+                    Tracking code <TrackingCode code={r.trackingCode} />
                   </p>
                   {r.status === "REJECTED" && r.rejectionReason && (
                     <p className="mt-2 rounded-lg bg-tint px-3 py-2 text-sm text-ink ring-1 ring-edge">

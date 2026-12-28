@@ -1,5 +1,6 @@
 "use client";
 
+import { FormAlert } from "@/components/ui/FormAlert";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useAction } from "@/components/admin/useAction";
@@ -59,7 +60,7 @@ export function ActionDialog({ label, buttonClass = "btn btn-secondary", title, 
       >
         <form onSubmit={confirm} className="space-y-4 p-5">
           <div className="flex items-start justify-between gap-3">
-            <h2 id={`${uid}-t`} className="text-lg font-bold">
+            <h2 id={`${uid}-t`} className="section-title">
               {title}
             </h2>
             <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="-m-2 grid size-10 place-items-center rounded-lg text-muted hover:bg-tint hover:text-ink">
@@ -94,9 +95,9 @@ export function ActionDialog({ label, buttonClass = "btn btn-secondary", title, 
             </div>
           )}
           {errors.message && !fieldError && (
-            <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger-ink ring-1 ring-danger/40">
+            <FormAlert>
               {errors.message}
-            </p>
+            </FormAlert>
           )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" className="btn btn-secondary" onClick={() => ref.current?.close()}>

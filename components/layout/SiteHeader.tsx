@@ -16,7 +16,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1 md:flex-1 md:justify-end md:gap-2">
           <HeaderSearch />
           <Link href="/report" className="btn btn-primary hidden px-3 sm:inline-flex">
-            <PlusCircle aria-hidden className="size-4" /> Report a concern
+            <PlusCircle aria-hidden className="size-4" /> Report<span className="sr-only"> a concern</span>
           </Link>
           <Suspense fallback={<span aria-hidden className="size-11" />}>
             <NotificationBell />

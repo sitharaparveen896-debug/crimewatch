@@ -28,19 +28,19 @@ export default async function AdminUsersPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:px-4">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Users</h1>
+        <h1 className="page-title text-ink">Users</h1>
         <p className="text-sm text-muted">Police and admin accounts are created here; nobody can self-register for them. Names and emails are visible to admins only.</p>
       </div>
 
       <section aria-labelledby="new-user" className="card space-y-3 p-4 sm:p-5">
-        <h2 id="new-user" className="font-bold text-ink">
+        <h2 id="new-user" className="card-title text-ink">
           Create an account
         </h2>
         <RecordForm fields={createFields} initial={{ name: "", email: "", password: "", role: "POLICE" }} endpoint="/api/admin/users" method="POST" submitLabel="Create account" resetOnSuccess />
       </section>
 
       <section aria-labelledby="users-h" className="space-y-3">
-        <h2 id="users-h" className="text-lg font-bold text-ink">
+        <h2 id="users-h" className="section-title text-ink">
           Accounts ({users.length})
         </h2>
         <ul className="space-y-3">

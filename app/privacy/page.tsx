@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           The website runs on Vercel, and the database and images are stored with Supabase in London, United Kingdom. Both process data on our behalf and may keep short-term
           technical logs, which can include IP addresses.
         </p>
-        <p>We do not use advertising or analytics trackers. The map loads tiles from OpenStreetMap, which receives your IP address like any website you visit.</p>
+        <p>We do not use advertising or analytics trackers. The map loads from OpenFreeMap (tiles.openfreemap.org), which receives your IP address like any website you visit.</p>
       </InfoSection>
 
       <InfoSection id="who" title="Who can see what">

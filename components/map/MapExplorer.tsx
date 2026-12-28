@@ -92,7 +92,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
             aria-controls={`view-${v}`}
             onClick={() => setView(v)}
             className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${
-              view === v ? "bg-brand text-white" : "text-muted hover:text-ink"
+              view === v ? "tone-fill tone-blue" : "text-muted hover:text-ink"
             }`}
           >
             <Icon aria-hidden className="size-4" /> {label}
@@ -100,7 +100,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
         ))}
       </div>
       {view === "map" && !placing && (
-        <button type="button" onClick={() => setPlacing(true)} className="btn btn-primary">
+        <button type="button" onClick={() => setPlacing(true)} className="btn tone-fill tone-pink">
           <MapPin aria-hidden className="size-4" /> Drop a pin
         </button>
       )}
@@ -108,18 +108,17 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
 
       {view === "map" && placing && (
         <div role="status" className="card flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
-          <p className="min-w-0 flex-1 basis-48 text-ink">
-            {!draft ? "Tap the map where you noticed the concern." : draftArea ? `Pin placed near ${draftArea.name}. Tap again to move it.` : "That spot is outside Kochi. Tap somewhere closer."}
+          <p className="min-h-[2.6rem] min-w-0 flex-1 basis-60 text-ink">
+            {!draft ? "Drag the pin to where you noticed the concern, or tap the map." : draftArea ? `Pin placed near ${draftArea.name}. Drag it to move it.` : "That spot is outside Kochi. Drag the pin closer."}
           </p>
           <div className="flex gap-2">
             <button type="button" onClick={stopPlacing} className="btn btn-secondary">
               Cancel
             </button>
-            {draftArea && (
-              <button type="button" onClick={reportHere} className="btn btn-primary">
-                Report here
-              </button>
-            )}
+            {/* Always shown, so placing a pin does not push the map down. */}
+            <button type="button" onClick={reportHere} disabled={!draftArea} className="btn tone-fill tone-pink">
+              Report here
+            </button>
           </div>
         </div>
       )}
@@ -134,9 +133,9 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
               <AreaPanel area={area} scope={scope} windowDays={windowDays} onClose={() => setSelected(null)} />
             ) : (
               <div className="card space-y-3 p-4">
-                <h2 className="font-bold text-ink">Tap an area to see details</h2>
-                <p className="text-sm text-muted">Circle colours show the concern level from {scope}. Pins are approximate spots from published reports.</p>
-                <h3 className="pt-1 text-sm font-semibold text-ink">Highest concern right now</h3>
+                <h2 className="card-title text-ink">Tap an area to see details</h2>
+                <p className="text-sm text-muted">Circle colours show the concern level from {scope}, and the number is the report count. Pins are approximate spots from published reports.</p>
+                <h3 className="font-display text-base font-semibold pt-1 text-ink">Highest concern right now</h3>
                 <ul className="space-y-1">
                   {sorted.slice(0, 4).map((a) => (
                     <li key={a.slug}>
@@ -145,7 +144,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
                         onClick={() => select(a.slug)}
                         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-2 text-left text-sm text-ink hover:bg-tint"
                       >
-                        <span className="truncate font-medium">{a.name}</span>
+                        <span className="truncate font-display text-base font-bold">{a.name}</span>
                         <ConcernBadge level={a.level} />
                       </button>
                     </li>
@@ -170,7 +169,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
             {sorted.map((a) => (
               <li key={a.slug} className="card flex min-w-0 flex-col gap-2 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="font-bold text-ink">{a.name}</h2>
+                  <h2 className="card-title text-ink">{a.name}</h2>
                   <ConcernBadge level={a.level} />
                 </div>
                 <p className="text-sm text-muted">
@@ -200,7 +199,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
 function CityWide({ alerts }: { alerts: Props["cityWideAlerts"] }) {
   return (
     <div className="space-y-1">
-      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+      <h3 className="font-display text-base font-semibold flex items-center gap-1.5 text-ink">
         <BellRing aria-hidden className="size-4 text-brand" /> City-wide alerts
       </h3>
       <ul className="space-y-1 text-sm text-muted">
@@ -219,7 +218,7 @@ function AreaPanel({ area, scope, windowDays, onClose }: { area: ExplorerArea; s
     <section aria-labelledby="area-panel-title" className="card space-y-4 p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1.5">
-          <h2 id="area-panel-title" className="text-lg font-bold text-ink">
+          <h2 id="area-panel-title" className="section-title text-ink">
             {area.name}
           </h2>
           <ConcernBadge level={area.level} size="md" />
@@ -234,7 +233,7 @@ function AreaPanel({ area, scope, windowDays, onClose }: { area: ExplorerArea; s
 
       {area.topCategories.length > 0 ? (
         <div className="space-y-1.5">
-          <h3 className="text-sm font-semibold text-ink">Most common concerns</h3>
+          <h3 className="font-display text-base font-semibold text-ink">Most common concerns</h3>
           <div className="flex flex-wrap gap-1.5">
             {area.topCategories.map((c) => (
               <CategoryChip key={c.slug} name={`${c.name} · ${c.count}`} colour={c.colour} icon={c.icon} />
@@ -247,7 +246,7 @@ function AreaPanel({ area, scope, windowDays, onClose }: { area: ExplorerArea; s
 
       {area.alerts.length > 0 && (
         <div className="space-y-1">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+          <h3 className="font-display text-base font-semibold flex items-center gap-1.5 text-ink">
             <BellRing aria-hidden className="size-4 text-brand" /> Active alerts
           </h3>
           <ul className="space-y-1 text-sm text-muted">
@@ -261,7 +260,7 @@ function AreaPanel({ area, scope, windowDays, onClose }: { area: ExplorerArea; s
       )}
 
       <div className="space-y-2">
-        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+        <h3 className="font-display text-base font-semibold flex items-center gap-1.5 text-ink">
           <ShieldCheck aria-hidden className="size-4 text-brand" /> Safety instructions
         </h3>
         <ul className="space-y-2">

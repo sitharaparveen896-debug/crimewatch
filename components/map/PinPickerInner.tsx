@@ -1,9 +1,8 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
-import { MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import { PinMarker } from "@/components/map/PinMarker";
+import { BaseMap, useBaseMap } from "@/components/map/BaseMap";
+import { DraftPin } from "@/components/map/PinMarker";
 import type { Pin } from "@/lib/pin";
 
 export interface PinPickerProps {
@@ -13,26 +12,25 @@ export interface PinPickerProps {
   onPick: (pin: Pin) => void;
 }
 
-function TapToPlace({ onPick }: Pick<PinPickerProps, "onPick">) {
-  useMapEvents({ click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }) });
-  return null;
-}
-
+/** Follows the chosen area until a pin is placed. */
 function Recentre({ lat, lng }: Pin) {
-  const map = useMap();
+  const map = useBaseMap()?.map;
   useEffect(() => {
-    map.setView([lat, lng]);
+    map?.jumpTo({ center: [lng, lat] });
   }, [map, lat, lng]);
   return null;
 }
 
 export default function PinPickerInner({ pin, centre, onPick }: PinPickerProps) {
   return (
-    <MapContainer center={[centre.lat, centre.lng]} zoom={14} scrollWheelZoom={false} className="h-full w-full" aria-label="Tap the map to place a pin. Choosing an area in the form does the same job without a map.">
-      <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      <TapToPlace onPick={onPick} />
+    <BaseMap
+      centre={pin ?? centre}
+      zoom={13}
+      label="Map for placing a pin. Choosing an area in the form does the same job without a map."
+      offlineNote="The map background could not be loaded (offline?). You can choose an area in the form instead."
+    >
       {!pin && <Recentre lat={centre.lat} lng={centre.lng} />}
-      {pin && <PinMarker lat={pin.lat} lng={pin.lng} label="Your pin" />}
-    </MapContainer>
+      <DraftPin pin={pin} start={centre} onPick={onPick} />
+    </BaseMap>
   );
 }

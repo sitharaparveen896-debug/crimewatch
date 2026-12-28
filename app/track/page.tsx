@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function TrackPage() {
   return (
     <div className="mx-auto max-w-2xl px-3 py-4 sm:px-4 sm:py-6">
-      <PageHero title="Track a report">
+      <PageHero title="Track a report" tone="violet">
         Enter the code you received after submitting. You will see the review status. Internal moderator and police notes are never shown here.
       </PageHero>
       <div className="card p-4 sm:p-6">
