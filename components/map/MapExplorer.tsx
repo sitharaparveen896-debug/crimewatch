@@ -9,6 +9,7 @@ import type { ConcernLevel } from "@/lib/constants";
 import { CategoryChip } from "@/components/feed/CategoryChip";
 import { ConcernBadge } from "@/components/map/ConcernBadge";
 import type { SafetyMapInnerProps } from "@/components/map/SafetyMapInner";
+import { MapBoundary } from "@/components/map/MapBoundary";
 import { AreaPeek } from "@/components/map/AreaPeek";
 import { usePinDrop } from "@/components/map/usePinDrop";
 
@@ -111,7 +112,9 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
       {view === "map" ? (
         <div id="view-map" role="tabpanel" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="relative -mx-2 h-[calc(100svh-24rem)] min-h-80 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]">
-            <SafetyMapInner areas={areas} selected={selected} onSelect={setSelected} pins={pins} placing={pin.placing} draft={pin.draft} onPlace={pin.place} />
+            <MapBoundary>
+              <SafetyMapInner areas={areas} selected={selected} onSelect={setSelected} pins={pins} placing={pin.placing} draft={pin.draft} onPlace={pin.place} />
+            </MapBoundary>
             {area && !pin.placing && (
               <AreaPeek area={area} onClose={() => setSelected(null)} className="lg:hidden">
                 <button type="button" onClick={() => showPanel("start")} className="btn btn-secondary shrink-0">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { MapPin } from "lucide-react";
 import { CONCERN_META } from "@/lib/constants";
+import { MapBoundary } from "@/components/map/MapBoundary";
 import { AreaPeek } from "@/components/map/AreaPeek";
 import type { MapArea, SafetyMapInnerProps } from "@/components/map/SafetyMapInner";
 import { usePinDrop } from "@/components/map/usePinDrop";
@@ -25,7 +26,9 @@ export function HomeMap({ areas, pins, children }: { areas: MapArea[]; pins: Saf
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
       <div className="-mx-2 min-w-0 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl">
         <div ref={box} className="relative h-[calc(100svh-26.5rem)] min-h-72 scroll-mt-20 lg:h-[34rem]">
-          <SafetyMapInner areas={areas} pins={pins} selected={selected} onSelect={setSelected} placing={pin.placing} draft={pin.draft} onPlace={pin.place} pageScrolls />
+          <MapBoundary>
+            <SafetyMapInner areas={areas} pins={pins} selected={selected} onSelect={setSelected} placing={pin.placing} draft={pin.draft} onPlace={pin.place} pageScrolls />
+          </MapBoundary>
           {area && !pin.placing && (
             <AreaPeek area={area} onClose={() => setSelected(null)}>
               <Link href={`/areas/${area.slug}`} className="btn btn-secondary shrink-0">
