@@ -1,5 +1,5 @@
 export const PRIMARY_NAV = [
-  { href: "/", label: "Feed" },
+  { href: "/", label: "Home" },
   { href: "/map", label: "Safety map" },
   { href: "/alerts", label: "Alerts & tips" },
   { href: "/track", label: "Track a report" },

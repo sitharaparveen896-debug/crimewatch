@@ -9,6 +9,8 @@ import { useToast } from "@/components/ui/Toast";
 
 const ICON: Record<ReactionType, LucideIcon> = { CONCERNED: AlertCircle, HELPFUL: HeartHandshake, STAY_SAFE: ShieldCheck };
 
+const TONE: Record<ReactionType, string> = { CONCERNED: "tone-orange", HELPFUL: "tone-pink", STAY_SAFE: "tone-teal" };
+
 interface Props {
   reportId: string;
   initialCounts: Record<ReactionType, number>;
@@ -62,13 +64,13 @@ export function ReactionBar({ reportId, initialCounts, initialMine }: Props) {
             onClick={() => react(t)}
             aria-pressed={active}
             aria-label={`${REACTION_LABEL[t]}: ${counts[t]}${active ? " (your reaction)" : ""}`}
-            className={`inline-flex min-h-11 items-center gap-1 rounded-full px-1.5 text-xs font-semibold min-[400px]:gap-1.5 min-[400px]:px-2.5 ring-1 transition-colors ${
-              active ? "bg-brand text-white ring-brand" : "bg-tint text-muted ring-transparent hover:bg-tint-hover hover:text-ink"
+            className={`${TONE[t]} inline-flex min-h-11 items-center gap-1 rounded-xl px-1.5 text-xs font-semibold min-[400px]:gap-1.5 min-[400px]:px-2.5 transition-colors ${
+              active ? "tone-fill" : "bg-tint text-muted hover:bg-tint-hover hover:text-ink"
             }`}
           >
             <Icon aria-hidden className="size-4" />
             <span>{REACTION_LABEL[t]}</span>
-            <span aria-hidden className={active ? "text-white/85" : "text-faint"}>
+            <span aria-hidden >
               {counts[t]}
             </span>
           </button>

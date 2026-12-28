@@ -9,7 +9,7 @@ import { getActiveAlerts } from "@/lib/queries/alerts";
 import { AlertCard } from "@/components/feed/AlertBanner";
 import { HomeOverview } from "@/components/home/HomeOverview";
 import { getConcernThresholds } from "@/lib/concern";
-import { getAreasOverview, parseMapFilters } from "@/lib/queries/areas";
+import { getAreasOverview, getMapPins, parseMapFilters } from "@/lib/queries/areas";
 import { FeedFilters } from "@/components/feed/FeedFilters";
 import { PostCard, PostCardSkeleton } from "@/components/feed/PostCard";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -20,18 +20,26 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
   await io(); // cards render relative times
   const user = await getCurrentUser();
   const active = hasActiveFilters(filters);
-  const [options, feed, alerts, tips, overview] = await Promise.all([
+  const [options, feed, alerts, tips, home] = await Promise.all([
     getFilterOptions(),
     getFeed(filters, user?.id ?? null),
     getActiveAlerts({ limit: 5 }),
     db.safetyTip.findMany({ where: { categoryId: null }, orderBy: { sortOrder: "asc" }, take: 2, select: { id: true, title: true, body: true } }),
-    active ? null : getConcernThresholds().then((t) => getAreasOverview(parseMapFilters({}, t.windowDays))),
+    active
+      ? null
+      : getConcernThresholds().then(async (t) => {
+          const f = parseMapFilters({}, t.windowDays);
+          const [overview, pins] = await Promise.all([getAreasOverview(f), getMapPins(f)]);
+          return { overview, pins };
+        }),
   ]);
   const activeCount = [filters.q, filters.category, filters.area, filters.concern, filters.range !== "all" ? filters.range : ""].filter(Boolean).length;
 
+  const FeedHeading = active ? "h1" : "h2"; // the map headline is the h1 otherwise
+
   return (
     <>
-    {overview && <HomeOverview alias={user?.alias ?? null} overview={overview} />}
+    {home && <HomeOverview {...home} />}
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-5 xl:grid-cols-[16rem_minmax(0,1fr)_18rem]">
       <aside aria-label="Search and filters">
         <FeedFilters
@@ -45,9 +53,9 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
       <section aria-labelledby="feed-heading" className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 id="feed-heading" className="section-title text-ink">
+            <FeedHeading id="feed-heading" className="section-title text-ink">
               {active ? "Search results" : "Community awareness feed"}
-            </h1>
+            </FeedHeading>
             <p className="text-sm text-muted" aria-live="polite">
               {feed.total} reviewed post{feed.total === 1 ? "" : "s"}
               {filters.q && (
@@ -117,8 +125,8 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
           </Link>
         </div>
         {tips.map((t) => (
-          <div key={t.id} className="rounded-3xl bg-brand/[0.07] p-4">
-            <h2 className="card-title text-brand">{t.title}</h2>
+          <div key={t.id} className="rounded-2xl border border-edge p-4">
+            <h2 className="card-title text-ink">{t.title}</h2>
             <p className="mt-1 text-sm text-muted">{t.body}</p>
           </div>
         ))}
@@ -131,8 +139,8 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
 function FeedSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-5" aria-busy="true" aria-label="Loading feed">
-      <div className="h-11 w-48 animate-pulse rounded-full bg-tint-hover lg:col-span-2" />
-      <div className="h-36 animate-pulse rounded-3xl bg-tint-hover lg:col-span-2" />
+      <div className="h-16 w-64 rounded-xl bg-tint-hover lg:col-span-2" />
+      <div className="-mx-3 h-[52svh] min-h-80 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:col-span-2 lg:h-[30rem]" />
       <div className="hidden h-96 animate-pulse rounded-2xl bg-tint lg:block" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (

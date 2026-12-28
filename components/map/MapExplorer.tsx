@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, BellRing, List, Map as MapIcon, MapPin, ShieldCheck, X } from "lucide-react";
 import { CONCERN_LEVELS } from "@/lib/constants";
@@ -10,7 +9,8 @@ import type { ConcernLevel } from "@/lib/constants";
 import { CategoryChip } from "@/components/feed/CategoryChip";
 import { ConcernBadge } from "@/components/map/ConcernBadge";
 import type { SafetyMapInnerProps } from "@/components/map/SafetyMapInner";
-import { formatPin, nearestArea, PIN_HANDOFF_KEY, roundPin, type Pin } from "@/lib/pin";
+import { AreaPeek } from "@/components/map/AreaPeek";
+import { usePinDrop } from "@/components/map/usePinDrop";
 
 const SafetyMapInner = dynamic<SafetyMapInnerProps>(() => import("@/components/map/SafetyMapInner"), {
   ssr: false,
@@ -47,37 +47,22 @@ const LEVEL_RANK: Record<ConcernLevel, number> = { CRITICAL: 3, HIGH: 2, MODERAT
 export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryName, initialView }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<"map" | "list">(initialView);
-  const router = useRouter();
-  const [placing, setPlacing] = useState(false);
-  const [draft, setDraft] = useState<Pin | null>(null);
-  const draftArea = draft && nearestArea(areas, draft);
-  const stopPlacing = () => {
-    setPlacing(false);
-    setDraft(null);
-  };
-  function reportHere() {
-    if (!draft) return;
-    try {
-      sessionStorage.setItem(PIN_HANDOFF_KEY, formatPin(draft));
-    } catch {
-      /* storage blocked: the pin can be placed again in the form */
-    }
-    router.push("/report");
-  }
+  const pin = usePinDrop(areas);
   const sorted = [...areas].sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level] || b.score - a.score || a.name.localeCompare(b.name));
   const area = areas.find((a) => a.slug === selected);
   const scope = `${categoryName ? `${categoryName.toLowerCase()} reports` : "reviewed reports"} in the last ${windowDays} days`;
 
+  const showPanel = (block: ScrollLogicalPosition) => requestAnimationFrame(() => document.getElementById("area-panel")?.scrollIntoView({ behavior: "smooth", block }));
   const select = (slug: string) => {
     setSelected(slug);
-    // On small screens the panel sits under the map; bring it into view.
-    requestAnimationFrame(() => document.getElementById("area-panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    // Picked from the list under the map: keep the details in view.
+    showPanel("nearest");
   };
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-      <div role="tablist" aria-label="Choose view" className="inline-flex rounded-full bg-surface p-1 shadow-card">
+      <div role="tablist" aria-label="Choose view" className="inline-flex rounded-xl bg-tint-hover p-1">
         {(
           [
             ["map", "Map", MapIcon],
@@ -91,32 +76,32 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
             aria-selected={view === v}
             aria-controls={`view-${v}`}
             onClick={() => setView(v)}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${
-              view === v ? "tone-fill tone-blue" : "text-muted hover:text-ink"
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-4 text-sm font-semibold transition-colors ${
+              view === v ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"
             }`}
           >
             <Icon aria-hidden className="size-4" /> {label}
           </button>
         ))}
       </div>
-      {view === "map" && !placing && (
-        <button type="button" onClick={() => setPlacing(true)} className="btn tone-fill tone-pink">
+      {view === "map" && !pin.placing && (
+        <button type="button" onClick={pin.start} className="btn btn-report">
           <MapPin aria-hidden className="size-4" /> Drop a pin
         </button>
       )}
       </div>
 
-      {view === "map" && placing && (
+      {view === "map" && pin.placing && (
         <div role="status" className="card flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
           <p className="min-h-[2.6rem] min-w-0 flex-1 basis-60 text-ink">
-            {!draft ? "Drag the pin to where you noticed the concern, or tap the map." : draftArea ? `Pin placed near ${draftArea.name}. Drag it to move it.` : "That spot is outside Kochi. Drag the pin closer."}
+            {pin.message}
           </p>
           <div className="flex gap-2">
-            <button type="button" onClick={stopPlacing} className="btn btn-secondary">
+            <button type="button" onClick={pin.stop} className="btn btn-secondary">
               Cancel
             </button>
             {/* Always shown, so placing a pin does not push the map down. */}
-            <button type="button" onClick={reportHere} disabled={!draftArea} className="btn tone-fill tone-pink">
+            <button type="button" onClick={pin.report} disabled={!pin.canReport} className="btn btn-report">
               Report here
             </button>
           </div>
@@ -125,8 +110,15 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
 
       {view === "map" ? (
         <div id="view-map" role="tabpanel" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="card h-[min(62vh,560px)] min-h-80 overflow-hidden">
-            <SafetyMapInner areas={areas} selected={selected} onSelect={select} pins={pins} placing={placing} draft={draft} onPlace={(p) => setDraft(roundPin(p))} />
+          <div className="relative -mx-3 h-[calc(100svh-23rem)] min-h-80 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]">
+            <SafetyMapInner areas={areas} selected={selected} onSelect={setSelected} pins={pins} placing={pin.placing} draft={pin.draft} onPlace={pin.place} />
+            {area && !pin.placing && (
+              <AreaPeek area={area} onClose={() => setSelected(null)} className="lg:hidden">
+                <button type="button" onClick={() => showPanel("start")} className="btn btn-secondary shrink-0">
+                  Details
+                </button>
+              </AreaPeek>
+            )}
           </div>
           <div id="area-panel" aria-live="polite" className="min-w-0 scroll-mt-20">
             {area ? (

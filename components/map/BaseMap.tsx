@@ -25,19 +25,21 @@ interface Props {
   /** Shown if the map background cannot be loaded (NFR-15). */
   offlineNote: string;
   className?: string;
+  /** One finger scrolls the page and two move the map. For a map in the middle of a scrolling page. */
+  pageScrolls?: boolean;
   children?: ReactNode;
 }
 
-export function BaseMap({ centre, zoom, bounds, label, offlineNote, className = "", children }: Props) {
+export function BaseMap({ centre, zoom, bounds, label, offlineNote, className = "", pageScrolls = false, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const start = useRef({ centre, zoom, bounds });
+  const start = useRef({ centre, zoom, bounds, pageScrolls });
   const [ctx, setCtx] = useState<{ map: MapLibreMap; styled: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!box.current) return;
-    const { centre: c, zoom: z, bounds: b } = start.current;
+    const { centre: c, zoom: z, bounds: b, pageScrolls: ps } = start.current;
     let map: MapLibreMap;
     try {
       map = new MapLibreMap({
@@ -49,6 +51,7 @@ export function BaseMap({ centre, zoom, bounds, label, offlineNote, className = 
         pitchWithRotate: false,
         touchPitch: false,
         scrollZoom: false,
+        cooperativeGestures: ps,
       });
     } catch (e) {
       console.warn("Map could not start", e); // no WebGL: the rest of the page still works

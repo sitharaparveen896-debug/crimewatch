@@ -5,10 +5,10 @@ import Link from "next/link";
 export function InfoPage({ title, intro, updated, children }: { title: string; intro: ReactNode; updated?: string; children: ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl px-3 py-6 sm:px-4 sm:py-10">
-      <header className="space-y-2 border-b border-edge pb-5">
-        <h1 className="page-title text-ink">{title}</h1>
-        <div className="text-muted">{intro}</div>
-        {updated && <p className="text-xs text-faint">Last updated {updated}</p>}
+      <header className="hero-card space-y-2 rounded-3xl p-5 pb-8 text-white shadow-card sm:p-7 sm:pb-10">
+        <h1 className="page-title pr-10">{title}</h1>
+        <div>{intro}</div>
+        {updated && <p className="text-xs">Last updated {updated}</p>}
       </header>
       <div className="info-prose mt-6 space-y-8">{children}</div>
       <nav aria-label="Policy pages" className="mt-10 border-t border-edge pt-4">

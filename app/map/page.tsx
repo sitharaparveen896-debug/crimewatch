@@ -1,10 +1,9 @@
-import { Select } from "@/components/ui/Select";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageHero } from "@/components/layout/PageHero";
 import { getConcernThresholds } from "@/lib/concern";
 import { getAreasOverview, getMapPins, MAP_WINDOWS, parseMapFilters, type AreasOverview } from "@/lib/queries/areas";
 import { ConcernLegend } from "@/components/map/ConcernBadge";
+import { MapFilters } from "@/components/map/MapFilters";
 import { MapExplorer, type ExplorerArea } from "@/components/map/MapExplorer";
 
 export const metadata: Metadata = {
@@ -57,25 +56,14 @@ async function MapSection({ searchParams }: { searchParams: PageProps<"/map">["s
   const view = sp.view === "list" ? "list" : "map";
 
   return (
-    <div className="space-y-4">
-      <form method="get" action="/map" className="card grid grid-cols-1 gap-3 p-4 min-[360px]:grid-cols-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <div className="min-w-0">
-          <label htmlFor="map-window" className="label">
-            Time period
-          </label>
-          <Select id="map-window" name="window" defaultValue={String(o.filters.windowDays)} options={MAP_WINDOWS.map((w) => ({ value: String(w), label: `Last ${w} days` }))} />
-        </div>
-        <div className="min-w-0">
-          <label htmlFor="map-category" className="label">
-            Category
-          </label>
-          <Select id="map-category" name="category" defaultValue={o.filters.category} options={[{ value: "", label: "All categories" }, ...o.categories.map((c) => ({ value: c.slug, label: c.name, colour: c.colour }))]} />
-        </div>
-        {view === "list" && <input type="hidden" name="view" value="list" />}
-        <button type="submit" className="btn btn-primary min-[360px]:col-span-2 sm:col-span-1">
-          Update map
-        </button>
-      </form>
+    <div className="space-y-3">
+      <MapFilters
+        windowDays={String(o.filters.windowDays)}
+        category={o.filters.category}
+        list={view === "list"}
+        windows={MAP_WINDOWS.map((w) => ({ value: String(w), label: `Last ${w} days` }))}
+        categories={[{ value: "", label: "All categories" }, ...o.categories.map((c) => ({ value: c.slug, label: c.name, colour: c.colour }))]}
+      />
 
       <MapExplorer
         key={`${o.filters.windowDays}-${o.filters.category}`}
@@ -100,9 +88,9 @@ async function MapSection({ searchParams }: { searchParams: PageProps<"/map">["s
 function MapSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading map" className="space-y-4">
-      <div className="h-24 animate-pulse rounded-2xl bg-tint" />
+      <div className="h-24 rounded-2xl bg-tint-hover" />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="h-[min(62vh,560px)] min-h-80 animate-pulse rounded-2xl bg-tint" />
+        <div className="-mx-3 h-[calc(100svh-23rem)] min-h-80 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]" />
         <div className="h-64 animate-pulse rounded-2xl bg-tint" />
       </div>
     </div>
@@ -111,13 +99,14 @@ function MapSkeleton() {
 
 export default function MapPage({ searchParams }: PageProps<"/map">) {
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
-      <PageHero title="Safety map" tone="blue">
-        Tap an area to see concerns, or drop a pin to report one. This is not official crime data, and pins are approximate. In an emergency call <a href="tel:112" className="font-bold text-white underline">112</a>.
-      </PageHero>
+    <div className="mx-auto max-w-7xl space-y-3 px-3 py-4 sm:px-4 sm:py-6">
+      <h1 className="page-title text-ink">Safety map</h1>
       <Suspense fallback={<MapSkeleton />}>
         <MapSection searchParams={searchParams} />
       </Suspense>
+      <p className="max-w-2xl text-sm text-muted">
+        This is not official crime data, and pins are approximate. In an emergency call <a href="tel:112" className="font-bold text-ink underline">112</a>.
+      </p>
     </div>
   );
 }

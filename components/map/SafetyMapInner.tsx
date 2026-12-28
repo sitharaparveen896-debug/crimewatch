@@ -27,6 +27,7 @@ export interface SafetyMapInnerProps {
   placing: boolean;
   draft: Pin | null;
   onPlace: (pin: Pin) => void;
+  pageScrolls?: boolean;
 }
 
 const FILL: Record<ConcernLevel, number> = { LOW: 0.22, MODERATE: 0.32, HIGH: 0.4, CRITICAL: 0.48 };
@@ -107,7 +108,7 @@ function CountMarker({ area, onSelect }: { area: MapArea; onSelect: (slug: strin
  * concern level, on the area centre the admin configured. Pins are approximate
  * spots (about 100 m) that reporters chose and a moderator published.
  */
-export default function SafetyMapInner({ areas, selected, onSelect, pins, placing, draft, onPlace }: SafetyMapInnerProps) {
+export default function SafetyMapInner({ areas, selected, onSelect, pins, placing, draft, onPlace, pageScrolls }: SafetyMapInnerProps) {
   const [bounds] = useState<[number, number, number, number]>(() => {
     const lats = areas.map((a) => a.lat);
     const lngs = areas.map((a) => a.lng);
@@ -121,6 +122,7 @@ export default function SafetyMapInner({ areas, selected, onSelect, pins, placin
   return (
     <BaseMap
       bounds={bounds}
+      pageScrolls={pageScrolls}
       className={placing ? "is-placing" : ""}
       label="Map of Kochi areas shaded by community concern level. The list view has the same information."
       offlineNote="The map background could not be loaded (offline?). Area circles still show concern levels, and the list view has the full details."

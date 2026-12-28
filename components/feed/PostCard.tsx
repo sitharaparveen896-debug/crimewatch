@@ -9,7 +9,7 @@ import { ShareButton } from "@/components/feed/ShareButton";
 
 export function DemoBadge() {
   return (
-    <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-xs font-medium text-violet-800 ring-1 ring-violet-500/30" title="Generic example content created for demonstration">
+    <span className="text-xs text-muted" title="Generic example content created for demonstration">
       Demo content
     </span>
   );
@@ -17,9 +17,9 @@ export function DemoBadge() {
 
 export function PostCard({ post, priority = false }: { post: PostCardData; priority?: boolean }) {
   return (
-    <article className="card flex flex-col p-2" aria-labelledby={`post-${post.id}-title`}>
-      <header className="flex items-center gap-2.5 px-2 pt-1.5 pb-2.5">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center tone-fill rounded-full text-sm font-bold">
+    <article className="card flex h-full flex-col overflow-hidden p-2" aria-labelledby={`post-${post.id}-title`}>
+      <header className="flex items-center gap-3 px-2 pt-2 pb-3">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl font-display text-base font-extrabold text-white" style={{ backgroundColor: post.category.colour }}>
           {post.alias.charAt(0)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
@@ -39,7 +39,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
       </header>
 
       {post.imagePath && (
-        <Link href={`/posts/${post.id}`} tabIndex={-1} aria-hidden className="relative block aspect-[3/2] overflow-hidden rounded-[1.25rem] bg-tint">
+        <Link href={`/posts/${post.id}`} tabIndex={-1} aria-hidden className="relative block aspect-[3/2] overflow-hidden rounded-lg bg-tint">
           <Image
             src={post.imagePath}
             alt=""
@@ -89,7 +89,7 @@ export function PostCardSkeleton() {
         <div className="size-9 animate-pulse rounded-full bg-tint" />
         <div className="h-3 w-32 animate-pulse rounded bg-tint" />
       </div>
-      <div className="mx-2 aspect-[3/2] animate-pulse rounded-[1.25rem] bg-tint" />
+      <div className="mx-2 aspect-[3/2] animate-pulse rounded-lg bg-tint" />
       <div className="space-y-2 p-4">
         <div className="h-4 w-3/4 animate-pulse rounded bg-tint" />
         <div className="h-3 w-full animate-pulse rounded bg-tint" />

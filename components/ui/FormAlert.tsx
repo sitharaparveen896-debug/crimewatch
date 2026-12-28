@@ -14,7 +14,7 @@ export function FormAlert({ id, title = "Please check this", children, className
       tabIndex={-1}
       animate={{ x: [0, -8, 6, -3, 0] }}
       transition={{ duration: 0.4 }}
-      className={`flex items-start gap-3 rounded-2xl bg-linear-to-r from-[#ffe1e4] to-[#ffeede] p-3 text-left ring-1 ring-danger/35 ${className}`}
+      className={`flex items-start gap-3 rounded-2xl bg-[#fdebed] p-3 text-left ring-1 ring-danger/35 ${className}`}
     >
       <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-danger text-white">
         <AlertTriangle className="size-5" />

@@ -4,7 +4,7 @@ import { SearchX } from "lucide-react";
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center px-6 py-12 text-center">
-      <span aria-hidden className="tone-fill tone-violet grid size-16 place-items-center rounded-3xl">
+      <span aria-hidden className="tone-fill grid size-16 place-items-center rounded-3xl">
         <SearchX className="size-8" />
       </span>
       <h2 className="section-title mt-3 text-ink">{title}</h2>

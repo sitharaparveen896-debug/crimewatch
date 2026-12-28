@@ -22,12 +22,12 @@ async function ProfileContent({ user }: { user: SessionUser }) {
   return (
     <div className="space-y-6">
       <section className="card overflow-hidden p-5 sm:p-6" aria-labelledby="identity-heading">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="hero-card tone-violet -mx-5 -mt-5 flex flex-wrap items-start justify-between gap-4 p-5 text-white sm:-mx-6 sm:-mt-6 sm:p-6">
           <div>
-            <h1 id="identity-heading" className="page-title text-ink">
+            <h1 id="identity-heading" className="page-title">
               {user.alias}
             </h1>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 max-w-md pr-8 text-sm">
               This alias is the only identity anyone else ever sees. Role: <strong>{ROLE_LABEL[user.role]}</strong>
             </p>
           </div>
@@ -45,7 +45,7 @@ async function ProfileContent({ user }: { user: SessionUser }) {
             <LogoutButton />
           </div>
         </div>
-        <div className="mt-6 grid gap-4 border-t border-edge pt-5">
+        <div className="mt-5 grid gap-4">
           <ProfileNameForm initialName={user.name} />
           <p className="text-sm text-muted">
             Email (private): <span className="font-medium text-ink">{user.email}</span>

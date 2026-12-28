@@ -45,8 +45,8 @@ export function FeedFilters({ categories, areas, current, activeCount }: { categ
             Keyword
           </label>
           <div className="relative">
-                        <input id="f-q" name="q" type="search" defaultValue={current.q} placeholder="Search posts" key={current.q} className="input min-h-12 rounded-full border-2 border-brand/30 pr-14 pl-5 shadow-card lg:shadow-none" />
-            <button type="submit" aria-label="Search" className="tone-fill absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-full">
+            <input id="f-q" name="q" type="search" defaultValue={current.q} placeholder="Search posts" key={current.q} className="input min-h-12 pr-14 pl-4" />
+            <button type="submit" aria-label="Search" className="tone-fill absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-md">
               <Search aria-hidden className="size-[18px]" />
             </button>
           </div>
@@ -57,7 +57,7 @@ export function FeedFilters({ categories, areas, current, activeCount }: { categ
           aria-expanded={open}
           aria-controls="feed-filters"
           aria-label={activeCount > 0 ? `Filters, ${activeCount} active` : "Filters"}
-          className={`relative tone-violet grid size-12 shrink-0 place-items-center rounded-full shadow-card lg:hidden ${open ? "tone-fill" : "tile tone-ink"}`}
+          className={`relative grid size-12 shrink-0 place-items-center rounded-xl lg:hidden ${open ? "tone-fill" : "bg-surface text-ink ring-1 ring-edge-strong"}`}
         >
           <SlidersHorizontal aria-hidden className="size-[18px]" />
           {activeCount > 0 && (

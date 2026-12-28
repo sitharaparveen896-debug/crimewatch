@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * CrimeWatch Kochi theme: bright page, white rounded cards, one colour per section.
+ * CrimeWatch Kochi theme: neutral page, white cards and flat colour. The map is the bright element.
  *
  *   canvas   page background        surface  cards and bars
  *   tint     icon tiles, controls   edge     hairlines and borders
@@ -10,9 +10,9 @@
  *   danger   emergencies and destructive actions (danger-ink for text)
  *   amber    warnings and "waiting" states (Tailwind amber)
  *
- * Section colours (.tone-*) are for wayfinding: map blue, report pink, alerts
- * orange, tracking violet, tips cyan, everything else teal. White text passes
- * 4.5:1 on both ends of every tone gradient.
+ * Section colours (.tone-*) are flat fills for wayfinding: map blue, report
+ * pink, alerts orange, tracking plum, tips cyan, everything else teal. White
+ * text passes 4.5:1 on --tone and --tone-deep. No gradients.
  *
  * Concern colours (green/yellow/orange/red) stay reserved for concern levels
  * and are always paired with a text label (SRS 7.1, NFR-14).
@@ -38,13 +38,17 @@
   --text-3xl: 2rem;
   --text-3xl--line-height: 2.35rem;
 
-  --color-canvas: #eef6fb;
-  --color-canvas-deep: #dfecf5;
+  --color-canvas: #f4f6f6;
+  --color-canvas-deep: #e6ebeb;
   --color-surface: #ffffff;
-  --color-tint: #e9f5f6;
-  --color-tint-hover: #d3ecec;
-  --color-edge: #d5e4ea;
-  --color-edge-strong: #a9c3cd;
+  --color-tint: #edf1f1;
+  --color-tint-hover: #e0e7e7;
+  --color-edge: #dbe2e4;
+  --color-edge-strong: #aebdc3;
+
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
 
   --color-ink: #0d2230;
   --color-muted: #425766;
@@ -56,39 +60,39 @@
   --color-danger: #d3222f;
   --color-danger-ink: #a81522;
 
-  --shadow-card: 0 1px 2px rgb(13 34 48 / 0.05), 0 10px 26px -10px rgb(10 70 110 / 0.2);
+  --shadow-card: 0 1px 2px rgb(13 34 48 / 0.06), 0 4px 16px rgb(13 34 48 / 0.05);
 }
 
 :root,
 .tone-teal {
-  --tone: #007f70;
+  --tone: #007a6c;
   --tone-deep: #00594f;
-  --tone-soft: #cff3ec;
+  --tone-soft: #d5efea;
 }
 .tone-blue {
-  --tone: #1f62e6;
-  --tone-deep: #1741b8;
-  --tone-soft: #dbe8ff;
+  --tone: #1b63c4;
+  --tone-deep: #124a96;
+  --tone-soft: #dbe8fa;
 }
 .tone-pink {
   --tone: #cf1f6f;
   --tone-deep: #9c1253;
-  --tone-soft: #ffdcea;
+  --tone-soft: #fbdce9;
 }
 .tone-orange {
   --tone: #c2410c;
   --tone-deep: #93300d;
-  --tone-soft: #ffe4d0;
+  --tone-soft: #fde3d3;
 }
 .tone-violet {
-  --tone: #7c3aed;
-  --tone-deep: #5521b5;
-  --tone-soft: #e9deff;
+  --tone: #86307f;
+  --tone-deep: #64205f;
+  --tone-soft: #f3def0;
 }
 .tone-cyan {
   --tone: #0e7490;
   --tone-deep: #0a5269;
-  --tone-soft: #cdf1fa;
+  --tone-soft: #d3eef5;
 }
 html {
   -webkit-text-size-adjust: 100%;
@@ -96,7 +100,7 @@ html {
 }
 
 body {
-  background: var(--color-canvas) linear-gradient(180deg, #e2f6f3 0, #eaf2ff 18rem, var(--color-canvas) 40rem) no-repeat;
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -145,14 +149,17 @@ h3 {
     @apply text-ink;
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 text-[0.9375rem] font-semibold transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[0.9375rem] font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
     @apply bg-brand text-white hover:bg-brand-strong;
-    box-shadow: 0 8px 18px -8px rgb(0 89 79 / 0.6);
+  }
+  /* Reporting always has the pin's colour. */
+  .btn-report {
+    @apply bg-[#cf1f6f] text-white hover:bg-[#9c1253];
   }
   .btn-secondary {
-    @apply bg-tint text-brand-strong ring-1 ring-edge hover:bg-tint-hover;
+    @apply bg-tint text-ink ring-1 ring-edge hover:bg-tint-hover;
   }
   .btn-ghost {
     @apply text-ink hover:bg-tint;
@@ -161,7 +168,7 @@ h3 {
     @apply bg-danger text-white hover:bg-danger-ink;
   }
   .input {
-    @apply block min-h-11 w-full rounded-2xl border border-edge-strong bg-surface px-3.5 py-2 text-base text-ink placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger/[0.04] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger/20;
+    @apply block min-h-11 w-full rounded-xl border border-edge-strong bg-surface px-3.5 py-2 text-base text-ink placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger/[0.04] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger/20;
     text-overflow: ellipsis;
   }
   .page-title {
@@ -195,27 +202,24 @@ h3 {
   .card {
     @apply rounded-3xl bg-surface shadow-card;
   }
-  /* Soft square in the section colour, used for stats, shortcuts and facts. */
+  /* Pale block in the section colour, used for facts and codes. */
   .tile {
     @apply rounded-2xl;
-    background: linear-gradient(160deg, color-mix(in srgb, var(--tone-soft) 55%, white), var(--tone-soft));
+    background: var(--tone-soft);
   }
   .tone-ink {
     color: var(--tone-deep);
   }
   .tone-fill {
     @apply text-white;
-    background: linear-gradient(135deg, var(--tone-deep), var(--tone));
+    background: var(--tone);
   }
   .arrow-btn {
-    @apply grid size-9 shrink-0 place-items-center rounded-full bg-white text-brand-strong shadow-sm;
+    @apply grid size-9 shrink-0 place-items-center rounded-xl bg-white text-ink;
   }
-  /* Colour field with Kochi backwater lines along the lower edge. */
   .hero-card,
   .page-hero {
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60' fill='none' stroke='%23fff' stroke-width='3' stroke-opacity='.16'%3E%3Cpath d='M0 12c20-12 60-12 80 0s60 12 80 0M0 32c20-12 60-12 80 0s60 12 80 0M0 52c20-12 60-12 80 0s60 12 80 0'/%3E%3C/svg%3E") left bottom / 160px 60px repeat-x,
-      linear-gradient(120deg, var(--tone-deep), var(--tone));
+    background: var(--tone);
   }
   .link {
     @apply font-semibold text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand;
@@ -356,7 +360,7 @@ div.maplibregl-map {
   place-items: center;
   align-content: center;
   gap: 1.25rem;
-  background: linear-gradient(150deg, #00594f, #007f70);
+  background: var(--color-brand-strong);
   color: #fff;
   pointer-events: none;
   animation: preloader-out 0.45s cubic-bezier(0.7, 0, 0.84, 0) 1.05s forwards;
