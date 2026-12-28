@@ -42,7 +42,7 @@ async function Library() {
           <h2 id="general-h" className="section-title flex items-center gap-2 text-ink">
             <ShieldCheck aria-hidden className="size-5 text-brand" /> General safety
           </h2>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {general.map((t) => (
               <li key={t.id} className="card p-3">
                 <h3 className="card-title text-ink">{t.title}</h3>
@@ -67,7 +67,7 @@ async function Library() {
             {c.safetyTip}
           </p>
           {c.tips.length > 0 && (
-            <ul className="grid gap-3 md:grid-cols-2">
+            <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {c.tips.map((t) => (
                 <li key={t.id} className="rounded-3xl p-3" style={{ backgroundColor: `color-mix(in srgb, ${c.colour} 16%, white)` }}>
                   <h3 className="card-title text-ink">{t.title}</h3>
@@ -84,7 +84,7 @@ async function Library() {
 
 export default function TipsPage() {
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-2 py-4 sm:px-3 sm:py-6">
+    <div className="w-full space-y-4 px-2 py-4 sm:px-3 sm:py-6">
       <PageHero title="Safety tips" tone="cyan">
         Practical advice kept up to date by the moderation team. In an emergency call <a href="tel:112" className="font-bold text-white underline">112</a>; for online fraud call{" "}
         <a href="tel:1930" className="font-bold text-white underline">1930</a> as soon as possible.

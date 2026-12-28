@@ -27,7 +27,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
   const targetHref = (t: string, id: string | null) => (id && t === "REPORT" ? `/admin/queue/${id}` : null);
 
   return (
-    <div className="mx-auto max-w-[84rem] space-y-4 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-4 px-2 py-6 sm:px-3">
       <div>
         <h1 className="page-title text-ink">Activity log</h1>
         <p className="text-sm text-muted">Everything admins and police have done. Entries cannot be edited or deleted.</p>

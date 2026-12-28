@@ -27,7 +27,7 @@ export function HeaderSearch() {
             id="header-search"
             name="q"
             type="search"
-            placeholder="Search posts"
+            placeholder="Search"
             className="block min-h-11 w-full rounded-full border-2 border-brand/25 bg-surface py-2 pr-3 pl-10 text-base text-ink placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none"
           />
         </div>

@@ -39,7 +39,7 @@ export default async function FlagsPage() {
   await io();
   const { flags, heldComments } = await getModerationInbox();
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-6 px-2 py-6 sm:px-3">
       <div>
         <h1 className="page-title text-ink">Flags and comments</h1>
         <p className="text-sm text-muted">Reader flags and comments held by screening (Section 9 rules 5 and 6).</p>

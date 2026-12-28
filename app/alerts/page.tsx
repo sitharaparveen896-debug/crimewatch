@@ -51,7 +51,7 @@ async function AlertsSection({ searchParams }: { searchParams: PageProps<"/alert
               <h2 id="city-h" className="section-title text-ink">
                 City-wide ({cityWide.length})
               </h2>
-              <ul className="grid gap-3 md:grid-cols-2">
+              <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
                 {cityWide.map((a) => (
                   <li key={a.id}>
                     <AlertCard alert={a} />
@@ -65,7 +65,7 @@ async function AlertsSection({ searchParams }: { searchParams: PageProps<"/alert
               <h2 id="local-h" className="section-title text-ink">
                 {area ? area.name : "Neighbourhoods"} ({local.length})
               </h2>
-              <ul className="grid gap-3 md:grid-cols-2">
+              <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
                 {local.map((a) => (
                   <li key={a.id} className="space-y-1">
                     <AlertCard alert={a} />
@@ -133,7 +133,7 @@ function Skeleton() {
   return (
     <div aria-busy="true" aria-label="Loading alerts" className="space-y-4">
       <div className="h-24 animate-pulse rounded-2xl bg-tint" />
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
         <div className="h-32 animate-pulse rounded-2xl bg-tint" />
         <div className="h-32 animate-pulse rounded-2xl bg-tint" />
       </div>
@@ -143,7 +143,7 @@ function Skeleton() {
 
 export default function AlertsPage({ searchParams }: PageProps<"/alerts">) {
   return (
-    <div className="mx-auto max-w-[84rem] space-y-4 px-2 py-4 sm:px-3 sm:py-6">
+    <div className="w-full space-y-4 px-2 py-4 sm:px-3 sm:py-6">
       <PageHero title="Alerts and safety tips" tone="orange">
         Advisories published by the moderation team for the whole city or a single neighbourhood. They are awareness notices, not police orders.
       </PageHero>

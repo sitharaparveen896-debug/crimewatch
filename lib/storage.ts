@@ -9,12 +9,14 @@ import path from "node:path";
  *   bucket (needed on Vercel, whose file system is not persistent).
  * - Otherwise: public/uploads/reports on this machine.
  *
- * The bucket is private; images are only served through
- * /uploads/reports/[file], so the storage address and key never reach a browser.
+ * The bucket is private; report images are only served through
+ * /uploads/reports/[file] and profile pictures through /api/me/picture, so the storage address and key never reach a browser.
  */
 export const REPORT_BUCKET = "report-images";
 const DIR = path.join(process.cwd(), "public", "uploads", "reports");
+const PROFILE_DIR = path.join(process.cwd(), "storage", "profiles");
 const NAME = /^[a-f0-9]{32}\.webp$/;
+const PROFILE_NAME = /^profile-[a-f0-9]{32}\.webp$/;
 
 function remote() {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
@@ -22,16 +24,20 @@ function remote() {
   return url && key ? { base: `${url}/storage/v1/object`, headers: { apikey: key, authorization: `Bearer ${key}` } } : null;
 }
 
+/** A report image. Profile pictures are private and must not pass this check. */
 export function isImageName(name: string): boolean {
   return NAME.test(name);
 }
 
+const isStoredName = (name: string) => NAME.test(name) || PROFILE_NAME.test(name);
+const localDir = (name: string) => (PROFILE_NAME.test(name) ? PROFILE_DIR : DIR);
+
 export async function putImage(name: string, data: Buffer): Promise<void> {
-  if (!isImageName(name)) throw new Error("Invalid image name.");
+  if (!isStoredName(name)) throw new Error("Invalid image name.");
   const r = remote();
   if (!r) {
-    await mkdir(DIR, { recursive: true });
-    await writeFile(path.join(DIR, name), data, { flag: "wx" });
+    await mkdir(localDir(name), { recursive: true });
+    await writeFile(path.join(localDir(name), name), data, { flag: "wx" });
     return;
   }
   const res = await fetch(`${r.base}/${REPORT_BUCKET}/${name}`, {
@@ -44,21 +50,21 @@ export async function putImage(name: string, data: Buffer): Promise<void> {
 }
 
 export async function getImage(name: string): Promise<Uint8Array<ArrayBuffer> | null> {
-  if (!isImageName(name)) return null;
+  if (!isStoredName(name)) return null;
   const r = remote();
-  if (!r) return readFile(path.join(DIR, name)).then((b) => new Uint8Array(b), () => null);
+  if (!r) return readFile(path.join(localDir(name), name)).then((b) => new Uint8Array(b), () => null);
   const res = await fetch(`${r.base}/authenticated/${REPORT_BUCKET}/${name}`, { headers: r.headers, cache: "no-store", signal: AbortSignal.timeout(15_000) });
   return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
 }
 
 /** Best effort: a leftover file is harmless, a failed moderation action is not. */
 export async function removeImage(name: string): Promise<void> {
-  if (!isImageName(name)) return;
+  if (!isStoredName(name)) return;
   const r = remote();
   if (!r) {
-    await unlink(path.join(DIR, name)).catch(() => {});
+    await unlink(path.join(localDir(name), name)).catch(() => {});
     return;
   }
   const res = await fetch(`${r.base}/${REPORT_BUCKET}/${name}`, { method: "DELETE", headers: r.headers, signal: AbortSignal.timeout(15_000) }).catch(() => null);
-  if (!res?.ok) console.error("Could not delete a report image from storage.", res?.status ?? "network error");
+  if (!res?.ok) console.error("Could not delete an image from storage.", res?.status ?? "network error");
 }

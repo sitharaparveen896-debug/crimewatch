@@ -49,10 +49,17 @@ export type ReportInput = z.infer<typeof reportSchema>;
 export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const ACCEPTED_IMAGE_EXT = ".jpg,.jpeg,.png,.webp";
 
-/** Normalise user-typed tracking codes: "cw 7kq2m9xd" -> "CW-7KQ2-M9XD". */
+/**
+ * Normalise user-typed tracking codes: "cw 7kq2m9xd" -> "CW-7KQ2-M9XD".
+ * Also finds the code inside pasted text such as "My code is CW-7KQ2-M9XD.".
+ */
 export function normaliseTrackingCode(raw: string): string | null {
-  const s = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const body = s.startsWith("CW") ? s.slice(2) : s;
+  const upper = raw.slice(0, 500).toUpperCase();
+  const found = /\bCW[\s\p{Pd}]*([A-HJ-NP-Z2-9]{4})[\s\p{Pd}]*([A-HJ-NP-Z2-9]{4})\b/u.exec(upper);
+  if (found) return `CW-${found[1]}-${found[2]}`;
+  const s = upper.replace(/[^A-Z0-9]/g, "");
+  // The eight characters may themselves begin with CW.
+  const body = s.length > 8 && s.startsWith("CW") ? s.slice(2) : s;
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(body)) return null;
   return `CW-${body.slice(0, 4)}-${body.slice(4)}`;
 }

@@ -34,6 +34,9 @@ export const RATE_RULES = {
   reaction: { limit: 60, windowMs: 60 * 1000 },
   track: { limit: 30, windowMs: 10 * 60 * 1000 },
   trackGlobal: { limit: 1000, windowMs: 10 * 60 * 1000 },
+  /** Password and email changes: each try checks the current password. */
+  account: { limit: 10, windowMs: 15 * 60 * 1000 },
+  picture: { limit: 20, windowMs: 60 * 60 * 1000 },
   resubmit: { limit: 5, windowMs: 60 * 60 * 1000 },
 } satisfies Record<string, RateRule>;
 

@@ -60,7 +60,8 @@ async function main() {
     const fk = await call("/alerts?area=fort-kochi");
     check("area filter shows area + city-wide alerts", plain(fk.text).includes("Fort Kochi ferry crowding") && /City-wide/.test(plain(fk.text)));
     const other = await call("/alerts?area=aluva");
-    check("area filter hides other areas' alerts", !plain(other.text).includes("Fort Kochi ferry crowding"));
+    // The strip under the header names every active alert, so look for the text of the alert card.
+    check("area filter hides other areas' alerts", plain(fk.text).includes("Crowding at the ferry jetty") && !plain(other.text).includes("Crowding at the ferry jetty"));
     check("/api/alerts?area= matches", (await call("/api/alerts?area=fort-kochi")).body.alerts.some((a: J) => a.title.includes("ferry crowding")) && !(await call("/api/alerts?area=aluva")).body.alerts.some((a: J) => a.title.includes("ferry crowding")));
 
     /* ---------- tips library (FR-30) ---------- */

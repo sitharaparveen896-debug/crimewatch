@@ -26,7 +26,7 @@ export default async function AdminUsersPage() {
   });
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-6 px-2 py-6 sm:px-3">
       <div>
         <h1 className="page-title text-ink">Users</h1>
         <p className="text-sm text-muted">Police and admin accounts are created here; nobody can self-register for them. Names and emails are visible to admins only.</p>

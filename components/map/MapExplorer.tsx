@@ -111,7 +111,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
 
       {view === "map" ? (
         <div id="view-map" role="tabpanel" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="relative -mx-2 h-[calc(100svh-24rem)] min-h-80 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]">
+          <div className="relative -mx-2 h-[calc(100svh-27rem)] min-h-80 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]">
             <MapBoundary>
               <SafetyMapInner areas={areas} selected={selected} onSelect={setSelected} pins={pins} placing={pin.placing} draft={pin.draft} onPlace={pin.place} />
             </MapBoundary>
@@ -160,7 +160,7 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
               <CityWide alerts={cityWideAlerts} />
             </div>
           )}
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {sorted.map((a) => (
               <li key={a.slug} className="card flex min-w-0 flex-col gap-2 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">

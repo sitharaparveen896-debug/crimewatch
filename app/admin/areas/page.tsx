@@ -50,7 +50,7 @@ export default async function AdminAreasPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-6 px-2 py-6 sm:px-3">
       <h1 className="page-title text-ink">Areas and insights</h1>
 
       <section aria-labelledby="thr-h" className="card space-y-3 p-3 sm:p-5">

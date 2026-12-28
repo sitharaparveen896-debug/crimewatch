@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 // Self-hosted fonts (no network at build or run time).
 import "@fontsource-variable/dm-sans";
@@ -9,6 +10,7 @@ import { Preloader } from "@/components/ui/Preloader";
 import { ToastProvider } from "@/components/ui/Toast";
 import { EmergencyStrip } from "@/components/layout/EmergencyStrip";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { LiveTicker, LiveTickerSkeleton } from "@/components/layout/LiveTicker";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomNav } from "@/components/layout/BottomNav";
 
@@ -31,7 +33,7 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
@@ -46,9 +48,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ToastProvider>
           <EmergencyStrip />
           <SiteHeader />
+          <Suspense fallback={<LiveTickerSkeleton />}>
+            <LiveTicker />
+          </Suspense>
           <main id="main" className="w-full flex-1">
             {children}
           </main>
+          {modal}
           <SiteFooter />
           <BottomNav />
           </ToastProvider>

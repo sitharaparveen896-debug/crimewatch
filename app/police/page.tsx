@@ -21,7 +21,7 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
   const [referrals, overview] = await Promise.all([listReferrals(filter), getPoliceOverview()]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-4 px-2 py-6 sm:px-3">
       <AutoRefresh />
       <div>
         <h1 className="page-title text-ink">Referred reports</h1>
@@ -82,7 +82,7 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
           <ul className="divide-y divide-edge">
             {overview.published.map((p) => (
               <li key={p.id}>
-                <Link href={`/posts/${p.id}`} className="block space-y-1.5 py-3 hover:bg-tint">
+                <Link href={`/posts/${p.id}`} className="-mx-2 block space-y-1.5 rounded-xl px-2 py-3 hover:bg-tint">
                   <span className="block text-sm font-semibold text-ink">{p.title}</span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                     <CategoryChip name={p.category.name} colour={p.category.colour} icon={p.category.icon} />

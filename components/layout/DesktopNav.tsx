@@ -29,7 +29,7 @@ function DesktopNavView({ pathname }: { pathname: string | null }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 items-center rounded-xl px-2 text-sm 2xl:px-3 font-semibold transition-colors ${
+                className={`flex min-h-11 items-center rounded-xl px-1.5 text-sm 2xl:px-3 font-semibold transition-colors ${
                   active ? "bg-brand text-white" : "text-muted hover:bg-tint hover:text-ink"
                 }`}
               >

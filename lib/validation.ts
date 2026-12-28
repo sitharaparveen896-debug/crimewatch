@@ -37,6 +37,18 @@ export const profileSchema = z.object({
   name: nameSchema,
 });
 
+export const changeEmailSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Enter your current password.").max(128),
+});
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password.").max(128),
+    newPassword: passwordSchema,
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, { path: ["newPassword"], message: "Choose a password you are not using now." });
+
 /** Only allow same-site relative redirect targets after login. */
 export function safeNextPath(next: string | null | undefined): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/";

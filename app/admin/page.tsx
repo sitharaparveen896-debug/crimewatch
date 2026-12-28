@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, UserCog } from "lucide-react";
 import { getAdminStats, getAuditLog, getQueue } from "@/lib/queries/admin";
 import { relativeTime } from "@/lib/format";
 import { REPORT_STATUS_LABEL, type ReportStatus } from "@/lib/constants";
@@ -56,13 +56,13 @@ async function ReportsToReview() {
       {items.length === 0 ? (
         <p className="text-sm text-muted">No reports are waiting. New ones appear here as they arrive.</p>
       ) : (
-        <ul className="divide-y divide-edge">
+        <ul className="-mx-2 divide-y divide-edge sm:-mx-3">
           {items.slice(0, 5).map((r) => (
             <li key={r.id}>
-              <Link href={`/admin/queue/${r.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-tint">
+              <Link href={`/admin/queue/${r.id}`} className="flex items-center justify-between gap-3 rounded-xl px-2 py-3 hover:bg-tint sm:px-3">
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-ink">{r.title}</span>
-                  <span className="block text-xs text-muted">
+                  <span className="block text-base font-semibold text-ink [overflow-wrap:anywhere] line-clamp-2">{r.title}</span>
+                  <span className="mt-0.5 block text-sm text-muted">
                     {r.category.name}, {r.area.name}. {r.anonymous ? "Anonymous" : "Linked account"}, {relativeTime(r.createdAt)}. {REPORT_STATUS_LABEL[r.status as ReportStatus]}
                   </span>
                 </span>
@@ -162,13 +162,16 @@ async function RecentActivity() {
 /** Each block streams in on its own, so the page opens without waiting for every count. */
 export default function AdminPage() {
   return (
-    <div className="mx-auto max-w-[96rem] space-y-6 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-6 px-2 py-6 sm:px-3">
       <AutoRefresh />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title text-ink">Admin home</h1>
           <p className="text-sm text-muted">Open a report, check it, then publish or reject it.</p>
         </div>
+        <Link href="/profile" className="btn btn-secondary">
+          <UserCog aria-hidden className="size-5" /> Account settings
+        </Link>
       </div>
       <Suspense fallback={<Loading className="h-48" />}>
         <ReportsToReview />

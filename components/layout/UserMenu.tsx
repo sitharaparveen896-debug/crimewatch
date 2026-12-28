@@ -6,11 +6,12 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogOut, ShieldCheck, User } from "lucide-react";
 import type { Role } from "@/lib/constants";
 import { apiFetch } from "@/lib/api-client";
+import { Avatar } from "@/components/profile/Avatar";
 import { useToast } from "@/components/ui/Toast";
 
 const ROLE_LABEL: Record<Role, string> = { USER: "Citizen", ADMIN: "Admin", POLICE: "Police viewer" };
 
-export function UserMenu({ alias, role }: { alias: string; role: Role }) {
+export function UserMenu({ alias, role, picture }: { alias: string; role: Role; picture: string | null }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -62,9 +63,7 @@ export function UserMenu({ alias, role }: { alias: string; role: Role }) {
         aria-haspopup="true"
         className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-ink hover:bg-tint"
       >
-        <span aria-hidden className="grid size-8 place-items-center rounded-full bg-brand text-sm font-bold text-white">
-          {alias.charAt(0)}
-        </span>
+        <Avatar alias={alias} picture={picture} />
         <span className="hidden text-left text-sm leading-tight whitespace-nowrap sm:block lg:hidden 2xl:block">
           <span className="block font-semibold">{alias}</span>
           <span className="block text-xs text-faint">{ROLE_LABEL[role]}</span>
@@ -74,12 +73,12 @@ export function UserMenu({ alias, role }: { alias: string; role: Role }) {
       </button>
 
       {open && (
-        <div id={menuId} className="absolute right-0 z-[1050] mt-2 w-60 rounded-2xl bg-surface p-2 shadow-xl ring-1 ring-edge">
+        <div id={menuId} className="absolute right-0 z-[1050] mt-2 w-64 rounded-2xl bg-surface p-2 shadow-xl ring-1 ring-edge">
           <p className="px-3 py-2 text-xs text-muted">
             Signed in as <strong className="text-ink">{alias}</strong> · {ROLE_LABEL[role]}
           </p>
           <Link href="/profile" className={itemCls} onClick={() => setOpen(false)}>
-            <User aria-hidden className="size-4" /> Profile &amp; my reports
+            <User aria-hidden className="size-4" /> Account and my reports
           </Link>
           {role === "ADMIN" && (
             <Link href="/admin" className={itemCls} onClick={() => setOpen(false)}>

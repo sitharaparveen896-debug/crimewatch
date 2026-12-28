@@ -9,7 +9,7 @@ export function PageHero({ title, tone = "teal", children }: { title: string; to
   return (
     <header className={`page-hero tone-${tone} -mx-2 -mt-4 -mb-10 px-3 pt-4 pb-14 text-white sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-5 sm:pt-5`}>
       <h1 className="page-title">{title}</h1>
-      <div className="mt-1.5 max-w-2xl text-base leading-relaxed text-white">{children}</div>
+      <div className="mt-1.5 text-lg leading-relaxed text-white">{children}</div>
     </header>
   );
 }

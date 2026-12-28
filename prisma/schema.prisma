@@ -40,6 +40,16 @@ model User {
   alerts    Alert[]
   referrals Referral[] @relation("ReferredBy")
   auditLogs AuditLog[]
+  picture   ProfilePicture?
+}
+
+/// Optional picture, shown only to the account holder (lib/profile-picture.ts).
+model ProfilePicture {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Name in private storage
+  file      String
+  updatedAt DateTime @updatedAt
 }
 
 /// Server-side session; the cookie holds a random token, only its SHA-256 hash is stored.

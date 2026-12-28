@@ -17,7 +17,7 @@ export default async function ReviewPage({ params }: PageProps<"/admin/queue/[id
   ]);
   if (!item) notFound();
   return (
-    <div className="mx-auto max-w-[96rem] space-y-4 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-4 px-2 py-6 sm:px-3">
       <Link href="/admin/queue" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft aria-hidden className="size-4" /> All reports
       </Link>

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { auditOp } from "@/lib/audit";
 import { staffGuard } from "@/lib/admin/route";
 import { jsonError, parseJson } from "@/lib/http";
+import { removePicture } from "@/lib/profile-picture";
 import { updateUserSchema } from "@/lib/validation-admin";
 
 async function otherActiveAdmins(excludeId: string) {
@@ -36,7 +37,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/admin/user
 /**
  * Delete a user's personal data on request (NFR-13). The account row is
  * anonymised rather than removed so audit entries keep a valid actor:
- * name, email and password are wiped, sessions end, their reports are
+ * name, email, password and picture are wiped, sessions end, their reports are
  * detached (becoming anonymous) and any admin-only contact details are erased.
  */
 export async function DELETE(req: NextRequest, ctx: RouteContext<"/api/admin/users/[id]">) {
@@ -57,5 +58,6 @@ export async function DELETE(req: NextRequest, ctx: RouteContext<"/api/admin/use
     }),
     auditOp({ actorId: auth.id, action: "USER_DATA_DELETED", targetType: "USER", targetId: id, details: { role: user.role } }),
   ]);
+  await removePicture(id);
   return NextResponse.json({ ok: true, message: "Personal data deleted. Their posts and comments stay under the anonymous alias." });
 }

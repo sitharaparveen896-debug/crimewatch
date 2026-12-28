@@ -30,7 +30,7 @@ export default async function AdminAlertsPage() {
   const status = (a: (typeof alerts)[number]) => (a.expiresAt <= now ? "Expired" : a.startsAt > now ? "Scheduled" : "Active");
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-6 px-2 py-6 sm:px-3">
       <h1 className="page-title text-ink">Alerts</h1>
       <section aria-labelledby="new-alert" className="card space-y-3 p-3 sm:p-5">
         <h2 id="new-alert" className="card-title text-ink">

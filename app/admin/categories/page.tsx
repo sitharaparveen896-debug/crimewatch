@@ -31,7 +31,7 @@ export default async function AdminCategoriesPage() {
   const groups = [{ slug: "", name: "General tips" }, ...categories.map((c) => ({ slug: c.slug, name: c.name }))];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-6 px-2 py-6 sm:px-3">
       <h1 className="page-title text-ink">Categories and safety tips</h1>
 
       <section aria-labelledby="cats-h" className="space-y-3">

@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
-import sharp from "sharp";
+import sharp, { type ResizeOptions } from "sharp";
 import { MAX_UPLOAD_BYTES } from "@/lib/constants";
 import { putImage, removeImage } from "@/lib/storage";
 
@@ -32,8 +32,8 @@ function sniff(buf: Buffer): Kind | null {
   return null;
 }
 
-/** Validates and stores an uploaded image. Returns its public path. Throws UploadError with a user-facing reason. */
-export async function saveReportImage(file: File): Promise<string> {
+/** Checks and re-encodes an uploaded image. Throws UploadError with a user-facing reason. */
+async function encode(file: File, size: ResizeOptions): Promise<Buffer> {
   if (file.size === 0) throw new UploadError("The selected image is empty.");
   if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("Images must be 5 MB or smaller.");
 
@@ -47,21 +47,32 @@ export async function saveReportImage(file: File): Promise<string> {
   const byBytes = sniff(buf);
   if (!byBytes || byBytes !== byExt || byBytes !== byMime) throw new UploadError("This file is not a valid JPG, PNG or WebP image.");
 
-  let output: Buffer;
   try {
     // sharp drops all metadata unless .withMetadata()/.keepMetadata() is called.
-    output = await sharp(buf, { limitInputPixels: 40_000_000, failOn: "error" })
+    return await sharp(buf, { limitInputPixels: 40_000_000, failOn: "error" })
       .rotate()
-      .resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: "inside", withoutEnlargement: true })
+      .resize(size)
       .webp({ quality: 82 })
       .toBuffer();
   } catch {
     throw new UploadError("This image could not be read. Try a different JPG, PNG or WebP file.");
   }
+}
 
+/** Stores a report image and returns its public path. */
+export async function saveReportImage(file: File): Promise<string> {
+  const output = await encode(file, { width: MAX_DIMENSION, height: MAX_DIMENSION, fit: "inside", withoutEnlargement: true });
   const name = `${randomBytes(16).toString("hex")}.webp`;
   await putImage(name, output);
   return `${UPLOAD_PUBLIC_PREFIX}/${name}`;
+}
+
+/** Stores a square profile picture in private storage and returns its name. */
+export async function saveProfileImage(file: File): Promise<string> {
+  const output = await encode(file, { width: 384, height: 384, fit: "cover", position: "attention" });
+  const name = `profile-${randomBytes(16).toString("hex")}.webp`;
+  await putImage(name, output);
+  return name;
 }
 
 /** Best-effort cleanup when the report insert fails after the image was written. */

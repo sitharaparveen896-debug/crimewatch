@@ -133,7 +133,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
             {feed.posts.length === 0 ? (
               <EmptyState title="No published posts yet">Reviewed community posts from {area.name} will appear here.</EmptyState>
             ) : (
-              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
                 {feed.posts.slice(0, 4).map((p) => (
                   <li key={p.id} className="flex min-w-0">
                     <div className="w-full">
@@ -214,7 +214,7 @@ function AreaSkeleton() {
 
 export default function AreaPage({ params, searchParams }: PageProps<"/areas/[slug]">) {
   return (
-    <div className="mx-auto max-w-[84rem] px-2 py-4 sm:px-3 sm:py-6">
+    <div className="w-full px-2 py-4 sm:px-3 sm:py-6">
       <Link href="/map" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft aria-hidden className="size-4" /> Safety map
       </Link>

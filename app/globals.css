@@ -22,21 +22,21 @@
   --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", var(--font-sans);
   --font-banner: "Bebas Neue", "Plus Jakarta Sans Variable", sans-serif;
 
-  /* Type scale, sized for easy reading on phones: 14 notes, 16 supporting, 17 body, 20 small card title, 22 section, 30 page, 36 detail and sign-in. */
-  --text-xs: 0.875rem;
-  --text-xs--line-height: 1.25rem;
-  --text-sm: 1rem;
-  --text-sm--line-height: 1.5rem;
-  --text-base: 1.0625rem;
-  --text-base--line-height: 1.6rem;
-  --text-lg: 1.25rem;
-  --text-lg--line-height: 1.6rem;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.75rem;
-  --text-2xl: 1.875rem;
-  --text-2xl--line-height: 2.2rem;
-  --text-3xl: 2.25rem;
-  --text-3xl--line-height: 2.55rem;
+  /* Type scale, sized for easy reading on phones: 15 notes, 17 supporting, 18 body, 21 small card title, 23 section, 32 page, 38 detail and sign-in. */
+  --text-xs: 0.9375rem;
+  --text-xs--line-height: 1.35rem;
+  --text-sm: 1.0625rem;
+  --text-sm--line-height: 1.6rem;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.75rem;
+  --text-lg: 1.3125rem;
+  --text-lg--line-height: 1.7rem;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.85rem;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.35rem;
+  --text-3xl: 2.375rem;
+  --text-3xl--line-height: 2.7rem;
 
   --color-canvas: #e8f1fc;
   --color-canvas-deep: #d6e5f8;
@@ -51,8 +51,8 @@
   --radius-3xl: 1rem;
 
   --color-ink: #0d2230;
-  --color-muted: #33495b;
-  --color-faint: #465b6c;
+  --color-muted: #22384a;
+  --color-faint: #384d5e;
 
   --color-brand: #007a6c;
   --color-brand-strong: #00594f;
@@ -188,14 +188,14 @@ h3 {
     @apply font-display text-lg font-semibold;
   }
   .label {
-    @apply mb-1.5 block text-sm font-semibold text-ink;
+    @apply mb-1.5 block text-base font-semibold text-ink;
   }
   .field-error {
-    @apply mt-2 flex w-fit max-w-full items-start gap-2 rounded-xl bg-danger/10 py-1.5 pr-3 pl-2 text-[0.9375rem] leading-5 font-semibold text-danger-ink;
+    @apply mt-2 flex w-fit max-w-full items-start gap-2 rounded-xl bg-danger/10 py-1.5 pr-3 pl-2 text-base leading-6 font-semibold text-danger-ink;
     animation: error-in 0.38s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .field-error::before {
-    @apply size-5 shrink-0 bg-danger;
+    @apply mt-0.5 size-5 shrink-0 bg-danger;
     content: "";
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-1.1 4.6h2.2l-.3 5.8H9.200l-.3-5.800ZM10 12.700a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600Z'/%3E%3C/svg%3E") center / contain no-repeat;
   }
@@ -334,6 +334,24 @@ div.maplibregl-map {
   pointer-events: none;
 }
 
+/* Live strip under the header (components/layout/TickerStrip.tsx). */
+.ticker {
+  container-type: inline-size;
+}
+.ticker-track {
+  animation: ticker 60s linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track,
+[data-paused] .ticker-track {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @keyframes pin-drop {
   from {
     transform: translateY(-46px);
@@ -398,6 +416,17 @@ div.maplibregl-map {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ticker {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .ticker-track {
+    animation: none !important;
+  }
+  .ticker-copy,
+  .ticker-toggle {
+    display: none;
+  }
   .preloader {
     display: none;
   }

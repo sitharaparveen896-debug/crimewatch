@@ -69,7 +69,8 @@ export function ReviewWorkspace({ item, categories, areas }: Props) {
   const isPublic = r.status === "PUBLISHED" || r.status === "REFERRED";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+      <div className="min-w-0 space-y-5">
         <Section id="sub-h" title="Report" icon={<FileWarning aria-hidden className="size-5 text-brand" />}>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={r.status} />
@@ -213,6 +214,8 @@ export function ReviewWorkspace({ item, categories, areas }: Props) {
           </Section>
         )}
 
+      </div>
+      <div className="min-w-0 space-y-5">
         {canPublish && <PublishForm item={item} categories={categories} areas={areas} />}
 
         {(canPublish || isPublic) && !r.deletedAt && (
@@ -381,10 +384,10 @@ export function ReviewWorkspace({ item, categories, areas }: Props) {
           </ol>
           </div>
         </details>
+      </div>
     </div>
   );
 }
-
 
 /** Edit-for-safety then publish (FR-33, AC-03, AC-04). */
 function PublishForm({ item, categories, areas }: Props) {

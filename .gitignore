@@ -42,6 +42,9 @@ yarn-error.log*
 # generated demo illustrations, needed by the seeded demo posts
 !/public/uploads/demo/
 
+# private profile pictures when no cloud storage is set
+/storage/
+
 # vercel
 .vercel
 

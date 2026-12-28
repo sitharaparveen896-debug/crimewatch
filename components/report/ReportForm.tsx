@@ -11,7 +11,6 @@ import { shrinkImage } from "@/lib/shrink-image";
 import { FormField } from "@/components/ui/FormField";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { TrackingCode } from "@/components/ui/TrackingCode";
-import { useToast } from "@/components/ui/Toast";
 import { PinPicker } from "@/components/map/PinPicker";
 import { formatPin, nearestArea, parsePin, PIN_HANDOFF_KEY, roundPin, type Pin } from "@/lib/pin";
 
@@ -52,7 +51,6 @@ function omit(o: Record<string, string>, key: string): Record<string, string> {
 }
 
 export function ReportForm({ categories, areas, user }: Props) {
-  const toast = useToast();
   const [values, setValues] = useState(EMPTY);
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -188,8 +186,6 @@ export function ReportForm({ categories, areas, user }: Props) {
       return;
     }
     setResult(res.data);
-    toast("Report submitted for review.");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function reset() {
@@ -205,7 +201,7 @@ export function ReportForm({ categories, areas, user }: Props) {
   if (result) return <SubmittedPanel result={result} onAnother={reset} />;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5" aria-describedby="report-safety">
+    <form onSubmit={onSubmit} noValidate className="space-y-5" aria-describedby="report-safety" aria-busy={pending}>
       <SafetyNotice />
 
       {formError && (
@@ -434,7 +430,7 @@ function ImagePicker({
         Image (optional)
       </span>
       {file && preview ? (
-        <div className="flex items-center gap-3 rounded-xl bg-surface p-2 ring-1 ring-edge-strong">
+        <div data-picked-image className="flex items-center gap-3 rounded-xl bg-surface p-2 ring-1 ring-edge-strong">
           {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
           <img src={preview} alt="Preview of the selected image" className="size-20 shrink-0 rounded-lg object-cover" />
           <div className="min-w-0 flex-1 text-sm">
@@ -478,13 +474,18 @@ function ImagePicker({
 
 function SubmittedPanel({ result, onAnother }: { result: SubmitResult; onAnother: () => void }) {
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(result.linkedToAccount);
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    (heading.current?.closest("[data-scroller]") ?? window).scrollTo({ top: 0 });
+  }, []);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(result.trackingCode);
       setCopied(true);
+      setSaved(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       /* clipboard blocked: the code is still visible and selectable */
@@ -492,7 +493,7 @@ function SubmittedPanel({ result, onAnother }: { result: SubmitResult; onAnother
   }
 
   return (
-    <div className="space-y-5 text-center">
+    <div data-unsaved-code={saved ? undefined : ""} className="space-y-5 text-center">
       <div className="mx-auto grid size-14 place-items-center rounded-full tone-fill">
         <Check aria-hidden className="size-7" />
       </div>

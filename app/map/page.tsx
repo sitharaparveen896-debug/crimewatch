@@ -90,7 +90,7 @@ function MapSkeleton() {
     <div aria-busy="true" aria-label="Loading map" className="space-y-4">
       <div className="h-24 rounded-2xl bg-tint-hover" />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="-mx-2 h-[calc(100svh-24rem)] min-h-80 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]" />
+        <div className="-mx-2 h-[calc(100svh-27rem)] min-h-80 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:h-[min(70vh,640px)]" />
         <div className="h-64 animate-pulse rounded-2xl bg-tint" />
       </div>
     </div>
@@ -99,12 +99,12 @@ function MapSkeleton() {
 
 export default function MapPage({ searchParams }: PageProps<"/map">) {
   return (
-    <div className="mx-auto max-w-[96rem] space-y-3 px-2 py-4 sm:px-3 sm:py-6">
+    <div className="w-full space-y-3 px-2 py-4 sm:px-3 sm:py-6">
       <h1 className="page-title text-ink">Safety map</h1>
       <Suspense fallback={<MapSkeleton />}>
         <MapSection searchParams={searchParams} />
       </Suspense>
-      <p className="max-w-2xl text-sm text-muted">
+      <p className="max-w-6xl text-base text-muted">
         This is not official crime data, and pins are approximate. In an emergency call <a href="tel:112" className="font-bold text-ink underline">112</a>.
       </p>
     </div>

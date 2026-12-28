@@ -20,7 +20,7 @@ export default async function PoliceReferralPage({ params }: PageProps<"/police/
   const rep = r.report;
 
   return (
-    <div className="mx-auto max-w-[84rem] space-y-4 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-4 px-2 py-6 sm:px-3">
       <Link href="/police" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft aria-hidden className="size-4" /> Referred reports
       </Link>

@@ -1,33 +1,36 @@
 import { TrackingCode } from "@/components/ui/TrackingCode";
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { FileText, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { RoleGate } from "@/components/auth/RoleGate";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { EmailForm, PasswordForm } from "@/components/profile/LoginDetailsForms";
+import { PictureForm } from "@/components/profile/PictureForm";
 import { ProfileNameForm } from "@/components/profile/ProfileNameForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { getPictureUrl } from "@/lib/profile-picture";
 import { getMyReports } from "@/lib/queries/my-reports";
 import { PUBLIC_STATUSES, type ReportStatus } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import type { SessionUser } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "My profile" };
+export const metadata: Metadata = { title: "My account" };
 
 const ROLE_LABEL = { USER: "Citizen", ADMIN: "Admin / moderator", POLICE: "Police viewer" } as const;
 
 async function ProfileContent({ user }: { user: SessionUser }) {
-  const reports = await getMyReports(user.id);
+  const [reports, picture] = await Promise.all([getMyReports(user.id), getPictureUrl(user.id)]);
 
   return (
     <div className="space-y-6">
-      <section className="card overflow-hidden p-3 sm:p-5" aria-labelledby="identity-heading">
-        <div className="hero-card tone-violet -mx-3 -mt-3 flex flex-wrap items-start justify-between gap-4 p-3 text-white sm:-mx-5 sm:-mt-5 sm:p-5">
+      <section className="card overflow-hidden" aria-labelledby="identity-heading">
+        <div className="hero-card tone-violet flex flex-wrap items-center justify-between gap-4 p-3 text-white sm:p-5">
           <div>
             <h1 id="identity-heading" className="page-title">
               {user.alias}
             </h1>
-            <p className="mt-1 max-w-md pr-8 text-sm">
+            <p className="mt-1 max-w-3xl text-base">
               This alias is the only identity anyone else ever sees. Role: <strong>{ROLE_LABEL[user.role]}</strong>
             </p>
           </div>
@@ -45,12 +48,25 @@ async function ProfileContent({ user }: { user: SessionUser }) {
             <LogoutButton />
           </div>
         </div>
-        <div className="mt-5 grid gap-4">
+      </section>
+
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <section aria-labelledby="settings-heading" id="settings" className="card scroll-mt-24 divide-y divide-edge px-3 sm:px-5">
+        <h2 id="settings-heading" className="section-title py-4 text-ink">
+          Account settings
+        </h2>
+        <Setting title="Profile picture">
+          <PictureForm alias={user.alias} picture={picture} />
+        </Setting>
+        <Setting title="Name">
           <ProfileNameForm initialName={user.name} />
-          <p className="text-sm text-muted">
-            Email (private): <span className="font-medium text-ink">{user.email}</span>
-          </p>
-        </div>
+        </Setting>
+        <Setting title="Email">
+          <EmailForm current={user.email} />
+        </Setting>
+        <Setting title="Password">
+          <PasswordForm />
+        </Setting>
       </section>
 
       <section aria-labelledby="my-reports-heading">
@@ -113,6 +129,16 @@ async function ProfileContent({ user }: { user: SessionUser }) {
           </ul>
         )}
       </section>
+      </div>
+    </div>
+  );
+}
+
+function Setting({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="space-y-3 py-5">
+      <h3 className="card-title text-ink">{title}</h3>
+      {children}
     </div>
   );
 }
@@ -129,7 +155,7 @@ function ProfileSkeleton() {
 
 export default function ProfilePage() {
   return (
-    <div className="mx-auto max-w-3xl px-2 py-6 sm:py-8">
+    <div className="w-full px-2 py-6 sm:py-8">
       <Suspense fallback={<ProfileSkeleton />}>
         <RoleGate loginNext="/profile">{(user) => <ProfileContent user={user} />}</RoleGate>
       </Suspense>

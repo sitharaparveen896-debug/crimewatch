@@ -40,7 +40,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
   return (
     <>
     {home && <HomeOverview {...home} />}
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-5 xl:grid-cols-[16rem_minmax(0,1fr)_18rem]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-5 xl:grid-cols-[18rem_minmax(0,1fr)_20rem] 2xl:grid-cols-[20rem_minmax(0,1fr)_24rem]">
       <aside aria-label="Search and filters">
         <FeedFilters
           categories={options.categories}
@@ -82,7 +82,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
           </EmptyState>
         ) : (
           <>
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
               {feed.posts.map((post, i) => (
                 <li key={post.id} className="flex min-w-0">
                   <div className="w-full">
@@ -120,7 +120,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
         <div className="card space-y-3 p-3">
           <h2 className="card-title text-ink">Seen something concerning?</h2>
           <p className="text-sm text-muted">Share it anonymously. A moderator reviews every report before anything is published.</p>
-          <Link href="/report" className="btn btn-primary w-full">
+          <Link href="/report" className="btn btn-report w-full">
             <PlusCircle aria-hidden className="size-4" /> Report a concern
           </Link>
         </div>
@@ -138,9 +138,9 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
 
 function FeedSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-5" aria-busy="true" aria-label="Loading feed">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-5" aria-busy="true" aria-label="Loading feed">
       <div className="h-16 w-64 rounded-xl bg-tint-hover lg:col-span-2" />
-      <div className="-mx-2 h-[calc(100svh-26.5rem)] min-h-72 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:col-span-2 lg:h-[30rem]" />
+      <div className="-mx-2 h-[calc(100svh-29.5rem)] min-h-72 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:col-span-2 lg:h-[30rem]" />
       <div className="hidden h-96 animate-pulse rounded-2xl bg-tint lg:block" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
@@ -153,7 +153,7 @@ function FeedSkeleton() {
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <div className="mx-auto max-w-[96rem] px-2 py-4 sm:px-3 sm:py-6">
+    <div className="w-full px-2 py-4 sm:px-3 sm:py-6">
       <Suspense fallback={<FeedSkeleton />}>
         <FeedSection searchParams={searchParams} />
       </Suspense>

@@ -17,7 +17,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/reports/trac
   if (limited) return limited;
 
   const { code: raw } = await ctx.params;
-  const code = normaliseTrackingCode(decodeURIComponent(raw));
+  const code = normaliseTrackingCode(raw.replaceAll("%20", " "));
   if (!code) return jsonError(400, "That does not look like a tracking code. It looks like CW-ABCD-1234.");
   const report = await getTrackedReport(code);
   if (!report) return jsonError(404, "No report found with that tracking code. Check it and try again.");
@@ -33,7 +33,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/reports/tr
   const csrf = checkSameOrigin(req);
   if (csrf) return csrf;
   const { code: raw } = await ctx.params;
-  const code = normaliseTrackingCode(decodeURIComponent(raw));
+  const code = normaliseTrackingCode(raw.replaceAll("%20", " "));
   if (!code) return jsonError(400, "That does not look like a tracking code. It looks like CW-ABCD-1234.");
   const limited = await rateLimitAll([
     [`resubmit:ip:${clientIp(req)}`, RATE_RULES.resubmit],

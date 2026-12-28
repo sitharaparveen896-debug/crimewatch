@@ -3,7 +3,7 @@ import { RoleGate } from "@/components/auth/RoleGate";
 
 function PoliceSkeleton() {
   return (
-    <div aria-hidden className="mx-auto max-w-7xl space-y-3 px-2 py-8">
+    <div aria-hidden className="w-full space-y-3 px-2 py-8">
       <div className="h-8 w-56 animate-pulse rounded-lg bg-tint" />
       {[0, 1, 2].map((i) => (
         <div key={i} className="h-20 animate-pulse rounded-2xl bg-tint" />

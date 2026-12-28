@@ -163,7 +163,7 @@ function PostSkeleton() {
 
 export default function PostPage({ params }: PageProps<"/posts/[id]">) {
   return (
-    <div className="mx-auto max-w-[84rem] px-2 py-4 sm:px-3 sm:py-6">
+    <div className="w-full px-2 py-4 sm:px-3 sm:py-6">
       <Link href="/" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft aria-hidden className="size-4" /> Back to feed
       </Link>

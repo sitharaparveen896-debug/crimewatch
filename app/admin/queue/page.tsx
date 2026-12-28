@@ -39,7 +39,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
   };
 
   return (
-    <div className="mx-auto max-w-[96rem] space-y-4 px-2 py-6 sm:px-3">
+    <div className="w-full space-y-4 px-2 py-6 sm:px-3">
       <AutoRefresh />
       <div>
         <h1 className="page-title text-ink">Reports</h1>
