@@ -82,8 +82,16 @@ export function SiteFooter() {
       </div>
 
       {/* Watermark: 16 letters of Bebas Neue are about 5.9 em wide, so 16.4vw fills the width. */}
-      <p aria-hidden className="pointer-events-none -mb-[1.6vw] text-center font-banner text-[16.4vw] leading-[0.82] whitespace-nowrap text-white/[0.13] select-none">
-        CrimeWatch Kochi
+      <p aria-hidden className="watermark -mb-[1.6vw] text-center font-banner text-[16.4vw] leading-[0.82] whitespace-nowrap select-none">
+        {[..."CrimeWatch Kochi"].map((letter, i) =>
+          letter === " " ? (
+            " "
+          ) : (
+            <span key={i} data-letter={letter} style={{ animationDelay: `${i * 0.16}s` }}>
+              {letter}
+            </span>
+          ),
+        )}
       </p>
     </footer>
   );

@@ -28,6 +28,7 @@ interface Body {
   report?: Record<string, unknown>;
   reports?: { trackingCode: string }[];
   total?: number;
+  posts?: unknown[];
 }
 interface Res { status: number; body: Body; ms: number }
 
@@ -91,7 +92,7 @@ async function main() {
   check("only the area centre is stored as location (NFR-12)", row?.approxLat === area?.latitude && row?.approxLng === area?.longitude);
 
   const feed = await get(`/api/reports?q=${encodeURIComponent("Fake courier calls asking")}`);
-  check("pending report not in feed/search", feed.status === 200 && feed.body.total === 0, `total=${feed.body.total}`);
+  check("pending report not in feed/search", feed.status === 200 && !JSON.stringify(feed.body.posts).includes(row!.id) && !/Fake courier calls asking/i.test(JSON.stringify(feed.body.posts)), `total=${feed.body.total}`);
   const detail = await get(`/api/reports/${row!.id}`);
   check("pending report detail API -> 404", detail.status === 404);
   const page = await fetch(`${BASE}/posts/${row!.id}`).then((r) => r.text());

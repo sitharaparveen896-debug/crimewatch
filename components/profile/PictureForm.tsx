@@ -1,39 +1,42 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Trash2 } from "lucide-react";
+import { Camera, Crop, Trash2 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
-import { shrinkImage } from "@/lib/shrink-image";
 import { ACCEPTED_IMAGE_EXT } from "@/lib/validation-report";
 import { Avatar } from "@/components/profile/Avatar";
+import { CropDialog } from "@/components/profile/CropDialog";
 import { useToast } from "@/components/ui/Toast";
-
-const MAX_SEND_BYTES = 4 * 1024 * 1024;
 
 export function PictureForm({ alias, picture }: { alias: string; picture: string | null }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Picture in the crop window: a chosen file, or the saved picture. */
+  const [cropping, setCropping] = useState<string | null>(null);
   const router = useRouter();
   const toast = useToast();
 
-  async function upload(e: ChangeEvent<HTMLInputElement>) {
+  useEffect(() => {
+    if (cropping?.startsWith("blob:")) return () => URL.revokeObjectURL(cropping);
+  }, [cropping]);
+
+  function choose(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ""; // so the same file can be chosen again
     if (!file) return;
     setError(null);
+    setCropping(URL.createObjectURL(file));
+  }
+
+  async function upload(file: File) {
     setBusy(true);
-    const ready = await shrinkImage(file);
-    if (ready.size > MAX_SEND_BYTES) {
-      setBusy(false);
-      setError("This picture is too large. Please choose one under 4 MB.");
-      return;
-    }
     const body = new FormData();
-    body.set("image", ready);
+    body.set("image", file);
     const res = await apiFetch("/api/me/picture", { method: "PUT", body });
     setBusy(false);
+    setCropping(null);
     if (!res.ok) return setError(res.error.error);
     toast("Profile picture updated.");
     router.refresh();
@@ -58,15 +61,40 @@ export function PictureForm({ alias, picture }: { alias: string; picture: string
             <Camera aria-hidden className="size-5" /> {busy ? "Saving…" : picture ? "Change picture" : "Add a picture"}
           </button>
           {picture && (
-            <button type="button" className="btn btn-secondary" disabled={busy} onClick={remove}>
-              <Trash2 aria-hidden className="size-5" /> Remove
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={busy}
+                onClick={() => {
+                  setError(null);
+                  setCropping(picture);
+                }}
+              >
+                <Crop aria-hidden className="size-5" /> Crop
+              </button>
+              <button type="button" className="btn btn-secondary" disabled={busy} onClick={remove}>
+                <Trash2 aria-hidden className="size-5" /> Remove
+              </button>
+            </>
           )}
         </div>
         <p id="picture-hint" className="text-sm text-muted">
-          Only you see this picture. Your posts and comments always show your alias without it, so you stay anonymous.
+          Only you see this picture. Your posts and comments always show your nickname without it, so you stay anonymous.
         </p>
-        <input ref={input} type="file" accept={ACCEPTED_IMAGE_EXT} onChange={upload} className="sr-only" tabIndex={-1} aria-label="Choose a profile picture" />
+        <input ref={input} type="file" accept={ACCEPTED_IMAGE_EXT} onChange={choose} className="sr-only" tabIndex={-1} aria-label="Choose a profile picture" />
+        {cropping && (
+          <CropDialog
+            src={cropping}
+            busy={busy}
+            onSave={(file) => void upload(file)}
+            onCancel={() => setCropping(null)}
+            onUnreadable={() => {
+              setCropping(null);
+              setError("This picture could not be opened. Try a JPG, PNG or WebP file.");
+            }}
+          />
+        )}
         {error && (
           <p role="alert" className="field-error">
             {error}

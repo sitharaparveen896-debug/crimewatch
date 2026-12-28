@@ -4,7 +4,7 @@ import { requireApiUser } from "@/lib/auth";
 import { checkSameOrigin, parseJson } from "@/lib/http";
 import { profileSchema } from "@/lib/validation";
 
-/** Update own profile (FR-05). Only the private display name is editable; the public alias never changes. */
+/** Update own profile (FR-05). This is the private name; the public nickname has its own route. */
 export async function PATCH(req: NextRequest) {
   const csrf = checkSameOrigin(req);
   if (csrf) return csrf;

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { auditOp } from "@/lib/audit";
 import { staffGuard } from "@/lib/admin/route";
 import { jsonError, parseJson } from "@/lib/http";
+import { generateAlias } from "@/lib/ids";
 import { removePicture } from "@/lib/profile-picture";
 import { updateUserSchema } from "@/lib/validation-admin";
 
@@ -37,7 +38,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/admin/user
 /**
  * Delete a user's personal data on request (NFR-13). The account row is
  * anonymised rather than removed so audit entries keep a valid actor:
- * name, email, password and picture are wiped, sessions end, their reports are
+ * name, nickname, email, password and picture are wiped, sessions end, their reports are
  * detached (becoming anonymous) and any admin-only contact details are erased.
  */
 export async function DELETE(req: NextRequest, ctx: RouteContext<"/api/admin/users/[id]">) {
@@ -49,15 +50,20 @@ export async function DELETE(req: NextRequest, ctx: RouteContext<"/api/admin/use
   if (id === auth.id) return jsonError(400, "You cannot delete your own account here.");
   if (user.role === "ADMIN" && (await otherActiveAdmins(id)) === 0) return jsonError(400, "At least one active admin account must remain.");
 
+  // A nickname the user chose may identify them, so it is replaced everywhere.
+  let alias = generateAlias();
+  for (let i = 0; i < 8 && (await db.user.findUnique({ where: { alias }, select: { id: true } })); i++) alias = generateAlias();
+
   await db.$transaction([
     db.session.deleteMany({ where: { userId: id } }),
-    db.report.updateMany({ where: { authorId: id }, data: { authorId: null, optionalContact: null } }),
+    db.report.updateMany({ where: { authorId: id }, data: { alias, authorId: null, optionalContact: null } }),
+    db.comment.updateMany({ where: { authorId: id }, data: { alias } }),
     db.user.update({
       where: { id },
-      data: { name: "Deleted user", email: `deleted-${id}@deleted.invalid`, passwordHash: `!disabled-${randomBytes(16).toString("hex")}`, isActive: false },
+      data: { name: "Deleted user", alias, email: `deleted-${id}@deleted.invalid`, passwordHash: `!disabled-${randomBytes(16).toString("hex")}`, isActive: false },
     }),
     auditOp({ actorId: auth.id, action: "USER_DATA_DELETED", targetType: "USER", targetId: id, details: { role: user.role } }),
   ]);
   await removePicture(id);
-  return NextResponse.json({ ok: true, message: "Personal data deleted. Their posts and comments stay under the anonymous alias." });
+  return NextResponse.json({ ok: true, message: "Personal data deleted. Their posts and comments stay under a new anonymous alias." });
 }

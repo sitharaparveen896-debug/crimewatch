@@ -11,14 +11,14 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy notice"
-      updated="23 December 2026"
+      updated="28 December 2026"
       intro={<p>We collect as little as we need to run a moderated awareness platform, and we never show your identity publicly.</p>}
     >
       <InfoSection id="collect" title="What we collect">
         <ul>
           <li>
             <strong>Account (optional):</strong> your name, email address and a password, stored only as a bcrypt hash. You get a public alias such as
-            &ldquo;Citizen-4821&rdquo;. Your name and email are never shown publicly. If you add a profile picture, only you can see it.
+            &ldquo;Citizen-4821&rdquo;, which you can change to a nickname. Your name and email are never shown publicly. If you add a profile picture, only you can see it.
           </li>
           <li>
             <strong>Reports:</strong> title, description, category, the area you choose, the time you observed it (optional) and a tracking code. If you add a map
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
           To have your account and personal data deleted, {contactLine()}. A moderator will:
         </p>
         <ul>
-          <li>erase your name, email and profile picture and disable the account;</li>
+          <li>erase your name, nickname, email and profile picture and disable the account;</li>
           <li>sign you out everywhere;</li>
           <li>remove contact details from your reports and unlink them from you.</li>
         </ul>

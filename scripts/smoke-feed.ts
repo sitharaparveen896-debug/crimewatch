@@ -57,7 +57,7 @@ async function main() {
   const ids = new Set(p2.body.posts.map((p) => p.id));
   check("no pending or rejected report in feed", pending.every((p) => !ids.has(p.id)) && !ids.has(rejected!.id));
   const pendingSearch = await req(`/api/reports?q=${encodeURIComponent("private bus stand")}`);
-  check("search cannot surface pending report text", pendingSearch.body.total === 0, `total=${pendingSearch.body.total}`);
+  check("search cannot surface pending report text", pendingSearch.status === 200 && pendingSearch.body.posts.every((p) => !pending.some((x) => x.id === p.id)) && !/private bus stand/i.test(JSON.stringify(pendingSearch.body.posts)), `total=${pendingSearch.body.total}`);
 
   const cyber = await req("/api/reports?category=cybercrime");
   check("category filter", cyber.body.total === 3 && cyber.body.posts.every((p) => p.category.slug === "cybercrime"), `total=${cyber.body.total}`);

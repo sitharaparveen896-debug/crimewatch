@@ -149,7 +149,31 @@ h3 {
     @apply text-ink;
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-base font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+    position: relative;
+    overflow: hidden;
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      box-shadow 0.28s,
+      translate 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      scale 0.15s;
+  }
+  /* Band of light that crosses the button on hover. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 2.25rem;
+    background: rgb(255 255 255 / 0.3);
+    transform: translateX(-250%) skewX(-20deg);
+    pointer-events: none;
+  }
+  .btn > svg {
+    transition: scale 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn.tone-fill:hover {
+    background: var(--tone-deep);
   }
   .btn-primary {
     @apply bg-brand text-white hover:bg-brand-strong;
@@ -226,6 +250,90 @@ h3 {
   }
   .skeleton {
     @apply animate-pulse rounded-2xl bg-tint-hover;
+  }
+}
+
+/*
+ * Button hover, only with a real pointer (a tap would leave it stuck). Uses the
+ * separate translate and scale properties, so transforms set elsewhere still apply.
+ */
+button:not(.btn, .w-full, [role="combobox"]) {
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.25s,
+    scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.arrow-btn {
+  transition: translate 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+:is(.btn, button:not([role="combobox"])):active:not(:disabled) {
+  scale: 0.96;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:hover:not(:disabled) {
+    translate: 0 -2px;
+    box-shadow: 0 8px 18px -4px rgb(13 34 48 / 0.38);
+  }
+  .btn:hover:not(:disabled)::after {
+    transform: translateX(40rem) skewX(-20deg);
+    transition: transform 0.9s cubic-bezier(0.3, 0, 0.5, 1);
+  }
+  .btn:hover:not(:disabled) > svg {
+    scale: 1.18;
+  }
+  button:not(.btn, .w-full, [role="combobox"], .maplibregl-map button):hover:not(:disabled, :active) {
+    scale: 1.06;
+  }
+  a:hover .arrow-btn {
+    translate: 4px 0;
+  }
+}
+
+/* Footer watermark: light runs along the letters, and a letter under the pointer lights up fully. */
+.watermark {
+  color: rgb(255 255 255 / 0.13);
+}
+.watermark span {
+  position: relative;
+  display: inline-block;
+  transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The glow is a second copy of the letter, so only its opacity has to animate. */
+.watermark span::after {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  color: #b9fff0;
+  text-shadow:
+    0 0 0.06em #5ff0d3,
+    0 0 0.2em #22cfae;
+  opacity: 0;
+  animation: watermark-glow 5.5s ease-in-out infinite;
+  animation-delay: inherit;
+  transition: opacity 0.45s;
+}
+@media (hover: hover) {
+  .watermark:hover span::after {
+    animation: none;
+    opacity: 0.22;
+  }
+  .watermark span:hover {
+    translate: 0 -0.05em;
+  }
+  .watermark span:hover::after {
+    opacity: 1;
+    transition-duration: 0.08s;
+  }
+}
+@keyframes watermark-glow {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
   }
 }
 

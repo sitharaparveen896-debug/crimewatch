@@ -37,6 +37,28 @@ export const profileSchema = z.object({
   name: nameSchema,
 });
 
+export const nicknameSchema = z.object({
+  nickname: z
+    .string()
+    .trim()
+    .transform((v) => v.normalize("NFKC").replace(/\s+/g, " "))
+    .pipe(
+      z
+        .string()
+        .min(3, "Nickname must be at least 3 characters.")
+        .max(20, "Nickname must be at most 20 characters.")
+        // English and Malayalam only, so nobody can copy a name with look-alike letters.
+        .regex(/^[A-Za-z0-9\u0D00-\u0D7F _-]+$/, "Use letters, numbers, spaces, - and _ only.")
+        .regex(/[A-Za-z\u0D00-\u0D7F]/, "Use at least one letter.")
+        .refine((v) => !/\d{7}/.test(v.replace(/[ _-]/g, "")), "Do not put a phone number in your nickname."),
+    ),
+});
+
+/** Names that would make a citizen look like staff or the site itself. */
+export function isReservedNickname(nickname: string): boolean {
+  return /admin|moderat|officer|police|official|crimewatch|anonymous|deleteduser/i.test(nickname.replace(/[ _-]/g, ""));
+}
+
 export const changeEmailSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Enter your current password.").max(128),

@@ -9,7 +9,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       title="Create an anonymous account"
-      subtitle="Your name and email stay private. Everything you post appears under a random public alias."
+      subtitle="Your name and email stay private. Everything you post appears under a random public alias, which you can change later."
     >
       <Suspense fallback={<FormSkeleton />}>
         <RegisterForm />

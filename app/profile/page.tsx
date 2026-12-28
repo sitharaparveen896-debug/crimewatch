@@ -31,7 +31,7 @@ async function ProfileContent({ user }: { user: SessionUser }) {
               {user.alias}
             </h1>
             <p className="mt-1 max-w-3xl text-base">
-              This alias is the only identity anyone else ever sees. Role: <strong>{ROLE_LABEL[user.role]}</strong>
+              This nickname is the only identity other people see. Role: <strong>{ROLE_LABEL[user.role]}</strong>
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -58,8 +58,9 @@ async function ProfileContent({ user }: { user: SessionUser }) {
         <Setting title="Profile picture">
           <PictureForm alias={user.alias} picture={picture} />
         </Setting>
-        <Setting title="Name">
-          <ProfileNameForm initialName={user.name} />
+        <Setting title="Names">
+          <ProfileNameForm kind="nickname" value={user.alias} />
+          <ProfileNameForm kind="name" value={user.name} />
         </Setting>
         <Setting title="Email">
           <EmailForm current={user.email} />

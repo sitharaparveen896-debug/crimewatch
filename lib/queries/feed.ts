@@ -137,15 +137,45 @@ function toCard(r: CardRow, counts: Map<string, ReactionCounts>, mine: Map<strin
 /** Base filter every public query uses: reviewed and not deleted (Section 9). */
 export const publicReportWhere = { status: { in: PUBLIC_STATUSES }, deletedAt: null } satisfies Prisma.ReportWhereInput;
 
+/** Words that say nothing about a post. */
+const SKIP_WORDS = new Set(["a", "an", "and", "at", "for", "from", "in", "near", "of", "on", "or", "the", "to", "with"]);
+
+/** "Phones near Kaloor" -> ["Phone", "Kaloor"]. Plural endings go, because matching is by part of a word. */
+export function searchTerms(q: string): string[] {
+  const words = q.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+  const useful = words.filter((w) => !SKIP_WORDS.has(w.toLowerCase()));
+  return [...new Set((useful.length ? useful : words).map((w) => (w.length > 4 ? w.replace(/ies$/i, "").replace(/([^s])s$/i, "$1") : w)))].slice(0, 8);
+}
+
+function matchesTerm(term: string): Prisma.ReportWhereInput {
+  return {
+    OR: [
+      { title: { contains: term, mode: "insensitive" } },
+      { publishedSummary: { contains: term, mode: "insensitive" } },
+      { description: { contains: term, mode: "insensitive" } },
+      { category: { name: { contains: term, mode: "insensitive" } } },
+      { area: { name: { contains: term, mode: "insensitive" } } },
+    ],
+  };
+}
+
+/** Areas named in a search, so a place without posts still leads somewhere. */
+export async function getMatchingAreas(q: string) {
+  const terms = searchTerms(q).filter((t) => t.length > 2);
+  if (!terms.length) return [];
+  return db.area.findMany({
+    where: { isActive: true, OR: terms.map((t) => ({ name: { contains: t, mode: "insensitive" } })) },
+    orderBy: { name: "asc" },
+    select: { slug: true, name: true },
+    take: 6,
+  });
+}
+
 export async function getFeed(f: FeedFilters, userId: string | null) {
   await io(); // date-range filter reads the current time
   const where: Prisma.ReportWhereInput = { ...publicReportWhere };
   const and: Prisma.ReportWhereInput[] = [];
 
-  if (f.q) {
-    // SQLite LIKE is case-insensitive for ASCII.
-    and.push({ OR: [{ title: { contains: f.q, mode: "insensitive" } }, { publishedSummary: { contains: f.q, mode: "insensitive" } }, { description: { contains: f.q, mode: "insensitive" } }] });
-  }
   if (f.category) and.push({ category: { slug: f.category } });
   if (f.area) and.push({ area: { slug: f.area } });
   if (f.range !== "all") and.push({ publishedAt: { gte: new Date(Date.now() - DATE_RANGES[f.range] * 86_400_000) } });
@@ -154,18 +184,25 @@ export async function getFeed(f: FeedFilters, userId: string | null) {
     const ids = [...areas.values()].filter((a) => a.level === f.concern).map((a) => a.areaId);
     and.push({ areaId: { in: ids } });
   }
-  if (and.length) where.AND = and;
+
+  // Every word has to match somewhere. If no post has them all, posts with any of the words are shown.
+  const words = searchTerms(f.q).map(matchesTerm);
+  if (f.q && !words.length) and.push({ id: { in: [] } }); // only punctuation
+  where.AND = [...and, ...words];
+  let total = await db.report.count({ where });
+  const partial = total === 0 && words.length > 1;
+  if (partial) {
+    where.AND = [...and, { OR: words }];
+    total = await db.report.count({ where });
+  }
 
   const take = f.page * FEED_PAGE_SIZE;
   const orderBy: Prisma.ReportOrderByWithRelationInput[] =
     f.sort === "reacted" ? [{ reactions: { _count: "desc" } }, { publishedAt: "desc" }] : [{ publishedAt: "desc" }, { id: "desc" }];
 
-  const [rows, total] = await Promise.all([
-    db.report.findMany({ where, orderBy, take, select: cardSelect }),
-    db.report.count({ where }),
-  ]);
+  const rows = total ? await db.report.findMany({ where, orderBy, take, select: cardSelect }) : [];
   const { counts, mineMap } = await reactionSummary(rows.map((r) => r.id), userId);
-  return { posts: rows.map((r) => toCard(r, counts, mineMap)), total, hasMore: total > take };
+  return { posts: rows.map((r) => toCard(r, counts, mineMap)), total, hasMore: total > take, partial: partial && total > 0 };
 }
 
 export async function getPublicPost(id: string, userId: string | null) {

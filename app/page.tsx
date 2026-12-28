@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { PlusCircle } from "lucide-react";
+import { MapPin, PlusCircle } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { io } from "next/cache";
 import { db } from "@/lib/db";
-import { filtersToQuery, getFeed, getFilterOptions, hasActiveFilters, parseFeedFilters } from "@/lib/queries/feed";
+import { filtersToQuery, getFeed, getFilterOptions, getMatchingAreas, hasActiveFilters, parseFeedFilters } from "@/lib/queries/feed";
 import { getActiveAlerts } from "@/lib/queries/alerts";
 import { AlertCard } from "@/components/feed/AlertBanner";
 import { HomeOverview } from "@/components/home/HomeOverview";
@@ -20,11 +20,12 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
   await io(); // cards render relative times
   const user = await getCurrentUser();
   const active = hasActiveFilters(filters);
-  const [options, feed, alerts, tips, home] = await Promise.all([
+  const [options, feed, alerts, tips, places, home] = await Promise.all([
     getFilterOptions(),
     getFeed(filters, user?.id ?? null),
     getActiveAlerts({ limit: 5 }),
     db.safetyTip.findMany({ where: { categoryId: null }, orderBy: { sortOrder: "asc" }, take: 2, select: { id: true, title: true, body: true } }),
+    getMatchingAreas(filters.q),
     active
       ? null
       : getConcernThresholds().then(async (t) => {
@@ -67,6 +68,16 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
             </p>
           </div>
         </div>
+        {feed.partial && <p className="font-semibold text-ink">No post has all of these words. These posts have some of them.</p>}
+        {places.length > 0 && (
+          <nav aria-label="Matching areas" className="flex flex-wrap gap-2">
+            {places.map((a) => (
+              <Link key={a.slug} href={`/areas/${a.slug}`} className="btn tone-fill tone-blue">
+                <MapPin aria-hidden className="size-4" /> {a.name}
+              </Link>
+            ))}
+          </nav>
+        )}
         <FeedDisclaimer />
 
         {feed.posts.length === 0 ? (

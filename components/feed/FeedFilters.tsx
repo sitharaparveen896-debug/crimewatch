@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Select, type SelectOption } from "@/components/ui/Select";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { LoaderCircle, Search, SlidersHorizontal, X } from "lucide-react";
+import { useFeedSearch } from "@/components/feed/useFeedSearch";
 import { CONCERN_LEVELS, CONCERN_META } from "@/lib/constants";
 
 interface Option {
@@ -28,12 +29,15 @@ interface Current {
 export function FeedFilters({ categories, areas, current, activeCount }: { categories: Option[]; areas: Option[]; current: Current; activeCount: number }) {
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const { search, searching } = useFeedSearch();
   const submit = () => form.current?.requestSubmit();
 
   return (
     <form
       ref={form}
       action="/"
+      onSubmit={search}
+      aria-busy={searching}
       method="get"
       role="search"
       aria-label="Filter awareness posts"
@@ -47,7 +51,7 @@ export function FeedFilters({ categories, areas, current, activeCount }: { categ
           <div className="relative">
             <input id="f-q" name="q" type="search" defaultValue={current.q} placeholder="Search posts" key={current.q} className="input min-h-12 pr-14 pl-4" />
             <button type="submit" aria-label="Search" className="tone-fill absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-md">
-              <Search aria-hidden className="size-[18px]" />
+              {searching ? <LoaderCircle aria-hidden className="size-[18px] animate-spin" /> : <Search aria-hidden className="size-[18px]" />}
             </button>
           </div>
         </div>
@@ -105,7 +109,7 @@ export function FeedFilters({ categories, areas, current, activeCount }: { categ
         />
         <div className="flex gap-2 pt-1 min-[360px]:col-span-2">
           <button type="submit" className="btn btn-primary flex-1">
-            Apply
+            {searching ? "Searching…" : "Apply"}
           </button>
           {activeCount > 0 && (
             <Link href="/" className="btn btn-secondary">

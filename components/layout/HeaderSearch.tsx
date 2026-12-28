@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Search, X } from "lucide-react";
+import { useFeedSearch } from "@/components/feed/useFeedSearch";
 
 /**
  * Keyword search that submits to the feed (/?q=…). On phones it collapses
@@ -11,13 +12,21 @@ export function HeaderSearch() {
   const [open, setOpen] = useState(false);
   const mobileInput = useRef<HTMLInputElement>(null);
 
+  const { search, searching } = useFeedSearch();
+
+  function submit(e: FormEvent<HTMLFormElement>) {
+    search(e);
+    e.currentTarget.reset(); // the results page shows the words in its own search box
+    setOpen(false);
+  }
+
   useEffect(() => {
     if (open) mobileInput.current?.focus();
   }, [open]);
 
   return (
     <>
-      <form action="/" role="search" className="hidden max-w-xs min-w-40 flex-1 xl:block">
+      <form action="/" role="search" onSubmit={submit} aria-busy={searching} className="hidden max-w-xs min-w-40 flex-1 xl:block">
         <label htmlFor="header-search" className="sr-only">
           Search awareness posts
         </label>
@@ -38,7 +47,7 @@ export function HeaderSearch() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="mobile-search"
-        className="hidden size-11 place-items-center rounded-full text-ink hover:bg-tint min-[440px]:grid xl:hidden"
+        className="grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-tint xl:hidden"
         aria-label={open ? "Close search" : "Open search"}
       >
         {open ? <X aria-hidden className="size-5" /> : <Search aria-hidden className="size-5" />}
@@ -49,7 +58,7 @@ export function HeaderSearch() {
           id="mobile-search"
           action="/"
           role="search"
-          onSubmit={() => setOpen(false)}
+          onSubmit={submit}
           className="absolute inset-x-0 top-full flex gap-2 border-y border-edge bg-surface px-3 py-3 shadow-card xl:hidden"
         >
           <label htmlFor="mobile-search-input" className="sr-only">
