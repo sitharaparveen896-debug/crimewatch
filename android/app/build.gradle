@@ -1,0 +1,43 @@
+plugins { id "com.android.application" }
+
+// The app opens this site full screen. app/src/main/res/values/strings.xml must name the same host.
+def siteHost = "crimewatch-two.vercel.app"
+
+android {
+    namespace "app.vercel.crimewatch_two.twa"
+    compileSdk 36
+    defaultConfig {
+        applicationId "app.vercel.crimewatch_two.twa" // never change after publishing
+        minSdk 26
+        targetSdk 36
+        versionCode 1 // raise by 1 for every new app version
+        versionName "1.0.0"
+        manifestPlaceholders = [siteHost: siteHost]
+    }
+    // The key and its password come from the build script, never from this public folder.
+    def keyFile = System.getenv("CW_KEYSTORE")
+    signingConfigs {
+        release {
+            if (keyFile) {
+                storeFile file(keyFile)
+                storePassword System.getenv("CW_KEY_PASSWORD")
+                keyAlias "crimewatch"
+                keyPassword System.getenv("CW_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (keyFile) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.6.2" }

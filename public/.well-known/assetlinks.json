@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.crimewatch_two.twa",
+      "sha256_cert_fingerprints": [
+        "E2:C5:4D:85:B9:F7:C2:19:9D:9C:06:F0:66:E9:3E:63:6E:39:43:EA:87:3B:84:5A:6D:20:8C:0A:75:79:75:6B"
+      ]
+    }
+  }
+]

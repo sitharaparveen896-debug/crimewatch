@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#0F665C</color>
+    <color name="status_bar">#A81522</color>
+    <color name="navigation_bar">#FFFFFF</color>
+</resources>
