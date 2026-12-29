@@ -153,9 +153,9 @@ export async function getMapPins(filters: MapFilters): Promise<MapPin[]> {
     },
     orderBy: { publishedAt: "desc" },
     take: 200,
-    select: { id: true, title: true, pinLat: true, pinLng: true, category: { select: { name: true, colour: true } } },
+    select: { id: true, title: true, pinLat: true, pinLng: true, isDemo: true, category: { select: { name: true, colour: true } } },
   });
-  return rows.flatMap((r) => (r.pinLat === null || r.pinLng === null ? [] : [{ id: r.id, title: r.title, category: r.category.name, colour: r.category.colour, lat: r.pinLat, lng: r.pinLng }]));
+  return rows.flatMap((r) => (r.pinLat === null || r.pinLng === null ? [] : [{ id: r.id, title: r.title, category: r.isDemo ? `Demo content, ${r.category.name}` : r.category.name, colour: r.category.colour, lat: r.pinLat, lng: r.pinLng }]));
 }
 
 /** One area with its alerts, tips and approved AI insight (FR-26, FR-39). Accepts an id or a slug. */

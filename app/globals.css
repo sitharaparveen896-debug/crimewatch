@@ -136,6 +136,19 @@ h3 {
   outline: none;
 }
 
+/* Hand pointer on everything that can be clicked. Tailwind 4 leaves buttons with the arrow. */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label:has(input:is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled)),
+  input:is([type="checkbox"], [type="radio"], [type="file"], [type="submit"], [type="button"], [type="range"]):not(:disabled),
+  :is([role="button"], [role="option"], [role="tab"], [role="menuitem"], [role="switch"]):not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 /* Reusable primitives. Every interactive control is at least 44px tall (NFR-02). */
 @layer components {
   .info-prose p,

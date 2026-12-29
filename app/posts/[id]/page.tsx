@@ -59,12 +59,12 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
                 <time dateTime={post.publishedAt}>{relativeTime(post.publishedAt)}</time>
               </Fact>
               <Fact tone="tone-teal" Icon={ShieldCheck} label="Status">
-                Reviewed
+                {post.isDemo ? "Demo" : "Reviewed"}
               </Fact>
             </ul>
 
             <div className="rounded-2xl bg-brand/[0.07] p-3.5">
-              <p className="text-xs font-semibold text-brand">Summary · reviewed by a moderator</p>
+              <p className="text-xs font-semibold text-brand">{post.isDemo ? "Summary · demo content" : "Summary · reviewed by a moderator"}</p>
               <p className="mt-1 text-ink">{post.summary}</p>
             </div>
 
@@ -74,8 +74,9 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
             </div>
 
             <FeedDisclaimer>
-              This is a community concern shared for awareness and reviewed by a moderator. It is not a verified fact or an
-              official finding. For emergencies call 112.
+              {post.isDemo
+                ? "This is a made-up example that shows how the site works. It did not happen, and the photo is a stock picture, not the place described. For emergencies call 112."
+                : "This is a community concern shared for awareness and reviewed by a moderator. It is not a verified fact or an official finding. For emergencies call 112."}
             </FeedDisclaimer>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-4">

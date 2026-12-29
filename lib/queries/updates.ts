@@ -24,11 +24,11 @@ export async function getLiveUpdates(): Promise<LiveUpdate[]> {
       where: publicReportWhere,
       orderBy: { publishedAt: "desc" },
       take: 8,
-      select: { id: true, title: true, publishedAt: true, createdAt: true, area: { select: { name: true } } },
+      select: { id: true, title: true, isDemo: true, publishedAt: true, createdAt: true, area: { select: { name: true } } },
     }),
   ]);
   return [
     ...alerts.map((a) => ({ id: a.id, kind: "alert" as const, place: a.area?.name ?? "All Kochi", title: a.title, when: relativeTime(a.startsAt), href: "/alerts" })),
-    ...reports.map((r) => ({ id: r.id, kind: "report" as const, place: r.area.name, title: r.title, when: relativeTime(r.publishedAt ?? r.createdAt), href: `/posts/${r.id}` })),
+    ...reports.map((r) => ({ id: r.id, kind: "report" as const, place: r.area.name, title: r.isDemo ? `Demo: ${r.title}` : r.title, when: relativeTime(r.publishedAt ?? r.createdAt), href: `/posts/${r.id}` })),
   ];
 }
