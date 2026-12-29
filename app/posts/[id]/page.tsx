@@ -41,7 +41,7 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
               <CategoryChip name={post.category.name} colour={post.category.colour} icon={post.category.icon} />
               {post.isDemo && <DemoBadge />}
             </div>
-            <h1 id="post-title" className="detail-title text-ink">
+            <h1 id="post-title" data-i18n="exact" className="detail-title text-ink">
               {post.title}
             </h1>
             <p className="text-xs text-muted">
@@ -65,12 +65,12 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
 
             <div className="rounded-2xl bg-brand/[0.07] p-3.5">
               <p className="text-xs font-semibold text-brand">{post.isDemo ? "Summary · demo content" : "Summary · reviewed by a moderator"}</p>
-              <p className="mt-1 text-ink">{post.summary}</p>
+              <p data-i18n="exact" className="mt-1 text-ink">{post.summary}</p>
             </div>
 
             <div>
               <h2 className="sr-only">Full report</h2>
-              <p className="leading-relaxed break-words whitespace-pre-line text-ink">{post.description}</p>
+              <p data-i18n="exact" className="leading-relaxed break-words whitespace-pre-line text-ink">{post.description}</p>
             </div>
 
             <FeedDisclaimer>

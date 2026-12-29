@@ -4,12 +4,14 @@ import { io } from "next/cache";
 import { db } from "@/lib/db";
 import { CONCERN_LEVELS, FEED_PAGE_SIZE, PUBLIC_STATUSES, REACTION_TYPES, type ConcernLevel, type ReactionType } from "@/lib/constants";
 import { getAreaConcerns } from "@/lib/concern";
+import { search, searchTerms, type SearchField } from "@/lib/search";
+import { translationsOf } from "@/lib/i18n/server";
 
 /* ---------- Filters (mirrored in the URL query string, FR-22) ---------- */
 
 export const DATE_RANGES = { "7": 7, "30": 30, "90": 90 } as const;
 export type DateRange = keyof typeof DATE_RANGES | "all";
-export type FeedSort = "newest" | "reacted";
+export type FeedSort = "relevance" | "newest" | "reacted";
 
 export interface FeedFilters {
   q: string;
@@ -31,13 +33,15 @@ export function parseFeedFilters(sp: RawParams): FeedFilters {
   const concern = first(sp.concern).toUpperCase();
   const range = first(sp.range);
   const page = Number.parseInt(first(sp.page), 10);
+  const q = first(sp.q).slice(0, 100);
+  const sort = first(sp.sort);
   return {
-    q: first(sp.q).slice(0, 100),
+    q,
     category: first(sp.category).slice(0, 60),
     area: first(sp.area).slice(0, 60),
     concern: (CONCERN_LEVELS as readonly string[]).includes(concern) ? (concern as ConcernLevel) : "",
     range: range in DATE_RANGES ? (range as DateRange) : "all",
-    sort: first(sp.sort) === "reacted" ? "reacted" : "newest",
+    sort: sort === "reacted" ? "reacted" : q && sort !== "newest" ? "relevance" : "newest",
     page: Number.isFinite(page) && page > 0 ? Math.min(page, 50) : 1,
   };
 }
@@ -53,7 +57,7 @@ export function filtersToQuery(f: Partial<FeedFilters>): string {
   if (f.area) p.set("area", f.area);
   if (f.concern) p.set("concern", f.concern.toLowerCase());
   if (f.range && f.range !== "all") p.set("range", f.range);
-  if (f.sort && f.sort !== "newest") p.set("sort", f.sort);
+  if (f.sort === "reacted" || (f.sort === "newest" && f.q)) p.set("sort", f.sort);
   if (f.page && f.page > 1) p.set("page", String(f.page));
   const s = p.toString();
   return s ? `?${s}` : "";
@@ -137,45 +141,70 @@ function toCard(r: CardRow, counts: Map<string, ReactionCounts>, mine: Map<strin
 /** Base filter every public query uses: reviewed and not deleted (Section 9). */
 export const publicReportWhere = { status: { in: PUBLIC_STATUSES }, deletedAt: null } satisfies Prisma.ReportWhereInput;
 
-/** Words that say nothing about a post. */
-const SKIP_WORDS = new Set(["a", "an", "and", "at", "for", "from", "in", "near", "of", "on", "or", "the", "to", "with"]);
+type Indexed = { title: string; publishedSummary: string | null; description: string; category: { name: string }; area: { name: string } };
 
-/** "Phones near Kaloor" -> ["Phone", "Kaloor"]. Plural endings go, because matching is by part of a word. */
-export function searchTerms(q: string): string[] {
-  const words = q.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
-  const useful = words.filter((w) => !SKIP_WORDS.has(w.toLowerCase()));
-  return [...new Set((useful.length ? useful : words).map((w) => (w.length > 4 ? w.replace(/ies$/i, "").replace(/([^s])s$/i, "$1") : w)))].slice(0, 8);
+const isEnglish = (q: string) => !/[^\p{Script=Latin}\p{N}\p{P}\p{Z}\p{S}]/u.test(q);
+
+/** What a post is searched by. Translations are added when the search is in an Indian script. */
+function fieldsOf(r: Indexed, english: boolean): SearchField[] {
+  const text = (s: string) => (english ? s : `${s} ${translationsOf(s)}`);
+  return [
+    { text: text(r.title), weight: 4 },
+    { text: text(r.category.name), weight: 3 },
+    { text: text(r.area.name), weight: 3 },
+    { text: text(r.publishedSummary ?? ""), weight: 2 },
+    { text: text(r.description), weight: 1 },
+  ];
 }
 
-function matchesTerm(term: string): Prisma.ReportWhereInput {
-  return {
-    OR: [
-      { title: { contains: term, mode: "insensitive" } },
-      { publishedSummary: { contains: term, mode: "insensitive" } },
-      { description: { contains: term, mode: "insensitive" } },
-      { category: { name: { contains: term, mode: "insensitive" } } },
-      { area: { name: { contains: term, mode: "insensitive" } } },
-    ],
-  };
-}
+/** Newest posts a search looks through; enough for years of reports in one city. */
+const SEARCH_LIMIT = 2000;
 
 /** Areas named in a search, so a place without posts still leads somewhere. */
 export async function getMatchingAreas(q: string) {
   const terms = searchTerms(q).filter((t) => t.length > 2);
   if (!terms.length) return [];
-  return db.area.findMany({
-    where: { isActive: true, OR: terms.map((t) => ({ name: { contains: t, mode: "insensitive" } })) },
-    orderBy: { name: "asc" },
-    select: { slug: true, name: true },
-    take: 6,
-  });
+  const areas = await db.area.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { slug: true, name: true } });
+  return findByName(q, areas).slice(0, 6);
+}
+
+function findByName<T extends { name: string }>(q: string, list: T[]): T[] {
+  const english = isEnglish(q);
+  return search(q, list.map((item) => ({ item, fields: [{ text: english ? item.name : `${item.name} ${translationsOf(item.name)}`, weight: 1 }] }))).hits.map((h) => h.item);
+}
+
+export interface Suggestions {
+  items: { kind: "post" | "area" | "category"; title: string; note: string; href: string }[];
+  corrected: string | null;
+}
+
+/** Areas, topics and posts for the list under the search field. */
+export async function getSuggestions(q: string): Promise<Suggestions> {
+  if (q.length < 2) return { items: [], corrected: null };
+  const [options, rows] = await Promise.all([
+    getFilterOptions(),
+    db.report.findMany({
+      where: publicReportWhere,
+      orderBy: { publishedAt: "desc" },
+      take: SEARCH_LIMIT,
+      select: { id: true, title: true, publishedSummary: true, description: true, category: { select: { name: true } }, area: { select: { name: true } } },
+    }),
+  ]);
+  const english = isEnglish(q);
+  const found = search(q, rows.map((item) => ({ item, fields: fieldsOf(item, english) })));
+  return {
+    items: [
+      ...findByName(q, options.areas).slice(0, 2).map((a) => ({ kind: "area" as const, title: a.name, note: "Area", href: `/areas/${a.slug}` })),
+      ...findByName(q, options.categories).slice(0, 2).map((c) => ({ kind: "category" as const, title: c.name, note: "Category", href: `/?category=${c.slug}` })),
+      ...found.hits.slice(0, 5).map(({ item }) => ({ kind: "post" as const, title: item.title, note: item.area.name, href: `/posts/${item.id}` })),
+    ],
+    corrected: found.corrected,
+  };
 }
 
 export async function getFeed(f: FeedFilters, userId: string | null) {
   await io(); // date-range filter reads the current time
-  const where: Prisma.ReportWhereInput = { ...publicReportWhere };
   const and: Prisma.ReportWhereInput[] = [];
-
   if (f.category) and.push({ category: { slug: f.category } });
   if (f.area) and.push({ area: { slug: f.area } });
   if (f.range !== "all") and.push({ publishedAt: { gte: new Date(Date.now() - DATE_RANGES[f.range] * 86_400_000) } });
@@ -184,27 +213,31 @@ export async function getFeed(f: FeedFilters, userId: string | null) {
     const ids = [...areas.values()].filter((a) => a.level === f.concern).map((a) => a.areaId);
     and.push({ areaId: { in: ids } });
   }
-
-  // Every word has to match somewhere. If no post has them all, posts with any of the words are shown.
-  const words = searchTerms(f.q).map(matchesTerm);
-  if (f.q && !words.length) and.push({ id: { in: [] } }); // only punctuation
-  where.AND = [...and, ...words];
-  let total = await db.report.count({ where });
-  const partial = total === 0 && words.length > 1;
-  if (partial) {
-    where.AND = [...and, { OR: words }];
-    total = await db.report.count({ where });
-  }
-
+  const where: Prisma.ReportWhereInput = { ...publicReportWhere, AND: and };
   const take = f.page * FEED_PAGE_SIZE;
   const orderBy: Prisma.ReportOrderByWithRelationInput[] =
     f.sort === "reacted" ? [{ reactions: { _count: "desc" } }, { publishedAt: "desc" }] : [{ publishedAt: "desc" }, { id: "desc" }];
 
-  const rows = total ? await db.report.findMany({ where, orderBy, take, select: cardSelect }) : [];
+  let rows: CardRow[];
+  let total: number;
+  let partial = false;
+  let corrected: string | null = null;
+  if (f.q) {
+    const all = await db.report.findMany({ where, orderBy, take: SEARCH_LIMIT, select: cardSelect });
+    const english = isEnglish(f.q);
+    const found = search(f.q, all.map((item) => ({ item, fields: fieldsOf(item, english) })));
+    ({ partial, corrected } = found);
+    const hits = new Set(found.hits.map((h) => h.item));
+    total = hits.size;
+    // "Best match" keeps the ranking; the other orders come from the database.
+    rows = (f.sort === "relevance" ? [...hits] : all.filter((r) => hits.has(r))).slice(0, take);
+  } else {
+    total = await db.report.count({ where });
+    rows = total ? await db.report.findMany({ where, orderBy, take, select: cardSelect }) : [];
+  }
   const { counts, mineMap } = await reactionSummary(rows.map((r) => r.id), userId);
-  return { posts: rows.map((r) => toCard(r, counts, mineMap)), total, hasMore: total > take, partial: partial && total > 0 };
+  return { posts: rows.map((r) => toCard(r, counts, mineMap)), total, hasMore: total > take, partial, corrected };
 }
-
 export async function getPublicPost(id: string, userId: string | null) {
   if (!/^[a-z0-9]{10,40}$/i.test(id)) return null;
   const row = await db.report.findFirst({

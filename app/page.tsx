@@ -62,12 +62,17 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
               {filters.q && (
                 <>
                   {" "}
-                  matching “<span className="font-medium text-ink">{filters.q}</span>”
+                  matching “<span data-i18n="raw" className="font-medium text-ink">{filters.q}</span>”
                 </>
               )}
             </p>
           </div>
         </div>
+        {feed.corrected && (
+          <p className="text-base text-ink">
+            Showing results for <strong data-i18n="raw">{feed.corrected}</strong>
+          </p>
+        )}
         {feed.partial && <p className="font-semibold text-ink">No post has all of these words. These posts have some of them.</p>}
         {places.length > 0 && (
           <nav aria-label="Matching areas" className="flex flex-wrap gap-2">

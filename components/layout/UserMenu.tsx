@@ -64,8 +64,8 @@ export function UserMenu({ alias, role, picture }: { alias: string; role: Role; 
         className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-ink hover:bg-tint"
       >
         <Avatar alias={alias} picture={picture} />
-        <span className="hidden text-left text-sm leading-tight whitespace-nowrap sm:block lg:hidden 2xl:block">
-          <span className="block font-semibold">{alias}</span>
+        <span className="site-alias hidden text-left text-sm leading-tight whitespace-nowrap sm:block lg:hidden 2xl:block">
+          <span data-i18n="raw" className="block font-semibold">{alias}</span>
           <span className="block text-xs text-faint">{ROLE_LABEL[role]}</span>
         </span>
         <span className="sr-only sm:hidden lg:inline 2xl:hidden">Account menu for {alias}</span>
@@ -75,7 +75,7 @@ export function UserMenu({ alias, role, picture }: { alias: string; role: Role; 
       {open && (
         <div id={menuId} className="absolute right-0 z-[1050] mt-2 w-64 rounded-2xl bg-surface p-2 shadow-xl ring-1 ring-edge">
           <p className="px-3 py-2 text-xs text-muted">
-            Signed in as <strong className="text-ink">{alias}</strong> · {ROLE_LABEL[role]}
+            Signed in as <strong data-i18n="raw" className="text-ink">{alias}</strong> · {ROLE_LABEL[role]}
           </p>
           <Link href="/profile" className={itemCls} onClick={() => setOpen(false)}>
             <User aria-hidden className="size-4" /> Account and my reports

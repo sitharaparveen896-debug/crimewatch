@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Marker, Popup } from "maplibre-gl";
 import { useBaseMap } from "@/components/map/BaseMap";
+import { useT } from "@/lib/i18n/client";
 import type { Pin } from "@/lib/pin";
 
 const pinSvg = (colour: string) =>
@@ -21,6 +22,7 @@ export function PinMarker({ lat, lng, label, colour = "#d3222f", popup }: PinMar
   const map = useBaseMap()?.map;
   const router = useRouter();
   const { title, note, href, linkText } = popup ?? {};
+  const t = useT();
 
   useEffect(() => {
     if (!map) return;
@@ -28,17 +30,17 @@ export function PinMarker({ lat, lng, label, colour = "#d3222f", popup }: PinMar
     el.className = "map-pin";
     el.innerHTML = pinSvg(colour);
     const marker = new Marker({ element: el, anchor: "bottom" }).setLngLat([lng, lat]).addTo(map);
-    el.setAttribute("aria-label", label);
+    el.setAttribute("aria-label", t(label));
     if (title && href) {
       // Built from text nodes: titles come from reports and must never be read as HTML.
       const card = document.createElement("div");
       const strong = document.createElement("strong");
-      strong.textContent = title;
+      strong.textContent = t(title, true);
       const p = document.createElement("p");
-      p.textContent = note ?? "";
+      p.textContent = t(note ?? "");
       const a = document.createElement("a");
       a.href = href;
-      a.textContent = linkText ?? "Open";
+      a.textContent = t(linkText ?? "Open");
       a.onclick = (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
@@ -48,7 +50,7 @@ export function PinMarker({ lat, lng, label, colour = "#d3222f", popup }: PinMar
       marker.setPopup(new Popup({ offset: 46, maxWidth: "240px" }).setDOMContent(card));
     }
     return () => void marker.remove();
-  }, [map, lat, lng, label, colour, title, note, href, linkText, router]);
+  }, [map, lat, lng, label, colour, title, note, href, linkText, router, t]);
   return null;
 }
 
@@ -62,6 +64,7 @@ const STEP = 0.001;
 export function DraftPin({ pin, start, onPick }: { pin: Pin | null; start?: Pin; onPick: (pin: Pin) => void }) {
   const map = useBaseMap()?.map;
   const marker = useRef<Marker | null>(null);
+  const t = useT();
   const at = pin ?? start;
   const lat = at?.lat;
   const lng = at?.lng;
@@ -78,10 +81,11 @@ export function DraftPin({ pin, start, onPick }: { pin: Pin | null; start?: Pin;
     const el = document.createElement("div");
     el.className = "map-pin map-pin-draft";
     el.tabIndex = 0;
-    el.innerHTML = `<span class="map-pin-body">${pinSvg("#cf1f6f")}</span><span class="map-pin-hint">Drag me</span>`;
+    el.innerHTML = `<span class="map-pin-body">${pinSvg("#cf1f6f")}</span><span class="map-pin-hint"></span>`;
     const mk = new Marker({ element: el, anchor: "bottom", draggable: true }).setLngLat(map.getCenter()).addTo(map);
     el.setAttribute("role", "button");
-    el.setAttribute("aria-label", "Your pin. Drag it, or move it with the arrow keys.");
+    el.setAttribute("aria-label", t("Your pin. Drag it, or move it with the arrow keys."));
+    el.querySelector(".map-pin-hint")!.textContent = t("Drag me");
     marker.current = mk;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -109,14 +113,14 @@ export function DraftPin({ pin, start, onPick }: { pin: Pin | null; start?: Pin;
       mk.remove();
       marker.current = null;
     };
-  }, [map]);
+  }, [map, t]);
 
   useEffect(() => {
     const mk = marker.current;
     if (!mk) return;
     if (lat !== undefined && lng !== undefined) mk.setLngLat([lng, lat]);
     mk.getElement().dataset.placed = String(placed);
-  }, [map, lat, lng, placed]);
+  }, [map, lat, lng, placed, t]);
 
   return null;
 }

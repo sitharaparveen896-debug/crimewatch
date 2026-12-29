@@ -5,6 +5,7 @@ import { Marker, Popup } from "maplibre-gl";
 import { CONCERN_META, type ConcernLevel } from "@/lib/constants";
 import { AreaCircles, BaseMap, CIRCLE_LAYER, useBaseMap } from "@/components/map/BaseMap";
 import { DraftPin, PinMarker } from "@/components/map/PinMarker";
+import { useT } from "@/lib/i18n/client";
 import type { Pin } from "@/lib/pin";
 
 export interface MapArea {
@@ -48,12 +49,13 @@ function FlyToSelected({ area }: { area: MapArea | undefined }) {
 /** Opens an area when its circle is tapped, and names it on hover. */
 function CircleEvents({ areas, placing, onSelect }: Pick<SafetyMapInnerProps, "areas" | "placing" | "onSelect">) {
   const map = useBaseMap()?.map;
+  const t = useT();
   const tapped = useEffectEvent((id: unknown) => {
     if (!placing && typeof id === "string") onSelect(id);
   });
   const nameOf = useEffectEvent((id: unknown) => {
     const area = placing ? undefined : areas.find((a) => a.slug === id);
-    return area ? describe(area) : null;
+    return area ? t(describe(area)) : null;
   });
   useEffect(() => {
     if (!map) return;
@@ -86,7 +88,8 @@ function CircleEvents({ areas, placing, onSelect }: Pick<SafetyMapInnerProps, "a
 function CountMarker({ area, onSelect }: { area: MapArea; onSelect: (slug: string) => void }) {
   const map = useBaseMap()?.map;
   const { slug, lat, lng, count, level } = area;
-  const label = describe(area);
+  const t = useT();
+  const label = t(describe(area));
   const open = useEffectEvent(() => onSelect(slug));
   useEffect(() => {
     if (!map) return;

@@ -490,6 +490,98 @@ div.maplibregl-map {
   }
 }
 
+/* Another language is chosen: wait for its text instead of flashing English. Always ends by itself. */
+.lang-wait body > *:not(.preloader) {
+  animation: lang-wait 2.5s step-end;
+}
+@keyframes lang-wait {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+/* Indian scripts are wider and taller than Latin, and have no Bebas Neue or tight tracking. */
+:is(:lang(ml), :lang(ta), :lang(hi)) :is(h1, h2, h3, p, a, button, span) {
+  letter-spacing: 0;
+}
+:is(:lang(ml), :lang(ta)) {
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0313rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 1.875rem;
+}
+/* Malayalam and Tamil words are long. The top bar drops what is also in the bottom bar, the footer or on the login page. */
+@media (max-width: 109.99rem) {
+  :is(:lang(ml), :lang(ta)) :is(.site-join, .site-search, .site-alias) {
+    display: none;
+  }
+  :is(:lang(ml), :lang(ta)) .site-search-button {
+    display: grid;
+  }
+  :is(:lang(ml), :lang(ta)) .site-search-row {
+    display: flex;
+  }
+}
+@media (min-width: 64rem) and (max-width: 95.99rem) {
+  :is(:lang(ml), :lang(ta)) .site-city {
+    display: none;
+  }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  :is(:lang(ml), :lang(ta), :lang(hi)) .site-nav li:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (max-width: 47.99rem) {
+  :is(:lang(ml), :lang(ta)) .site-login {
+    display: none;
+  }
+}
+@media (max-width: 27.49rem) {
+  :is(:lang(ml), :lang(ta)) .site-city {
+    display: none;
+  }
+}
+@media (max-width: 23.43rem) {
+  :is(:lang(ml), :lang(ta)) .site-name {
+    font-size: 0.875rem;
+  }
+  :is(:lang(ml), :lang(ta)) .site-tab.site-tab {
+    font-size: 0.625rem;
+  }
+}
+/* All three emergency numbers stay in view on a phone. */
+@media (max-width: 24.99rem) {
+  :is(.site-lang-short, .site-lang-arrow, .site-strip svg) {
+    display: none;
+  }
+  .site-strip {
+    column-gap: 0.5rem;
+  }
+}
+@media (max-width: 39.99rem) {
+  :is(:lang(ml), :lang(ta)) .site-strip {
+    column-gap: 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 22.49rem) {
+  :is(:lang(ml), :lang(ta)) .site-strip {
+    column-gap: 0.375rem;
+    font-size: 0.71875rem;
+  }
+}
+:is(:lang(ml), :lang(ta)) .site-tab {
+  font-size: 0.6875rem;
+}
+:is(:lang(ml), :lang(ta), :lang(hi)) .font-banner\! {
+  font-size: 1.875rem;
+  line-height: 1.35;
+}
+
 /* First-visit preloader. CSS only, so it always clears itself even if scripts fail. */
 .preloader {
   position: fixed;

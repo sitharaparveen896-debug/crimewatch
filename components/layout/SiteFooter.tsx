@@ -78,16 +78,16 @@ export function SiteFooter() {
 
       <div className="mx-3 flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-white/25 py-4 text-sm text-[#e3f6f2] sm:mx-5">
         <p>© CrimeWatch Kochi. This site does not replace reporting to the police.</p>
-        <p>Map by OpenFreeMap, data © OpenStreetMap contributors</p>
+        <p className="font-semibold text-white">Designed and developed by Sithara Parveen</p>
       </div>
 
       {/* Watermark: 16 letters of Bebas Neue are about 5.9 em wide, so 16.4vw fills the width. */}
-      <p aria-hidden className="watermark -mb-[1.6vw] text-center font-banner text-[16.4vw] leading-[0.82] whitespace-nowrap select-none">
+      <p aria-hidden data-i18n="raw" className="watermark -mb-[1.6vw] text-center font-banner text-[16.4vw] leading-[0.82] whitespace-nowrap select-none">
         {[..."CrimeWatch Kochi"].map((letter, i) =>
           letter === " " ? (
             " "
           ) : (
-            <span key={i} data-letter={letter} style={{ animationDelay: `${i * 0.16}s` }}>
+            <span key={i} data-i18n="raw" data-letter={letter} style={{ animationDelay: `${i * 0.16}s` }}>
               {letter}
             </span>
           ),

@@ -17,8 +17,8 @@ export function Logo() {
   return (
     <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg pr-1" aria-label="CrimeWatch Kochi home">
       <LogoMark className="size-8 sm:size-9" />
-      <span className="font-display text-[1.125rem] leading-none font-extrabold tracking-tight whitespace-nowrap text-ink min-[440px]:text-[1.375rem]">
-        CrimeWatch <span className="hidden text-brand min-[375px]:inline">Kochi</span>
+      <span className="site-name font-display text-[1.125rem] leading-none font-extrabold tracking-tight whitespace-nowrap text-ink min-[440px]:text-[1.375rem]">
+        CrimeWatch <span className="site-city hidden text-brand min-[375px]:inline">Kochi</span>
       </span>
     </Link>
   );

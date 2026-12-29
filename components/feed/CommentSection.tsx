@@ -75,12 +75,12 @@ export function CommentSection({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm">
-                  <span className="font-semibold text-ink">{c.alias}</span>{" "}
+                  <span data-i18n="exact" className="font-semibold text-ink">{c.alias}</span>{" "}
                   <time dateTime={c.createdAt} className="text-xs text-faint" suppressHydrationWarning>
                     {relativeTime(c.createdAt)}
                   </time>
                 </p>
-                <p className="mt-0.5 text-sm break-words whitespace-pre-line text-ink">{c.body}</p>
+                <p data-i18n="exact" className="mt-0.5 text-sm break-words whitespace-pre-line text-ink">{c.body}</p>
               </div>
               <FlagButton targetType="COMMENT" targetId={c.id} compact />
             </li>

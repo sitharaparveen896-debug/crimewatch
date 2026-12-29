@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { LoaderCircle, Search, SlidersHorizontal, X } from "lucide-react";
+import { SearchBox } from "@/components/feed/SearchBox";
 import { useFeedSearch } from "@/components/feed/useFeedSearch";
 import { CONCERN_LEVELS, CONCERN_META } from "@/lib/constants";
 
@@ -49,7 +50,7 @@ export function FeedFilters({ categories, areas, current, activeCount }: { categ
             Keyword
           </label>
           <div className="relative">
-            <input id="f-q" name="q" type="search" defaultValue={current.q} placeholder="Search posts" key={current.q} className="input min-h-12 pr-14 pl-4" />
+            <SearchBox id="f-q" name="q" defaultValue={current.q} placeholder="Search posts" key={current.q} className="input min-h-12 pr-14 pl-4" />
             <button type="submit" aria-label="Search" className="tone-fill absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-md">
               {searching ? <LoaderCircle aria-hidden className="size-[18px] animate-spin" /> : <Search aria-hidden className="size-[18px]" />}
             </button>
@@ -103,6 +104,7 @@ export function FeedFilters({ categories, areas, current, activeCount }: { categ
           value={current.sort}
           onChange={submit}
           options={[
+            ...(current.q ? [{ value: "relevance", label: "Best match" }] : []),
             { value: "newest", label: "Newest first" },
             { value: "reacted", label: "Most reacted" },
           ]}

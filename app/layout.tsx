@@ -13,6 +13,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { LiveTicker, LiveTickerSkeleton } from "@/components/layout/LiveTicker";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { LanguageBoot, LanguageEffects } from "@/components/layout/LanguageSwitcher";
 
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
+        <LanguageBoot />
         <Preloader />
         <a
           href="#main"
@@ -57,6 +59,9 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
           {modal}
           <SiteFooter />
           <BottomNav />
+          <Suspense fallback={null}>
+            <LanguageEffects />
+          </Suspense>
           </ToastProvider>
         </MotionProvider>
       </body>

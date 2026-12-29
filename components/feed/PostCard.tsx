@@ -23,7 +23,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
           {post.alias.charAt(0)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-base font-semibold">{post.alias}</p>
+          <p data-i18n="exact" className="truncate text-base font-semibold">{post.alias}</p>
           <p className="flex flex-wrap items-center gap-x-1 text-sm">
             <MapPin aria-hidden className="size-3 shrink-0" />
             <Link href={`/areas/${post.area.slug}`} className="hover:underline">
@@ -59,11 +59,11 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
           <CategoryChip name={post.category.name} colour={post.category.colour} icon={post.category.icon} />
         </div>
         <h3 id={`post-${post.id}-title`} className="name-title text-ink">
-          <Link href={`/posts/${post.id}`} className="hover:underline">
+          <Link href={`/posts/${post.id}`} data-i18n="exact" className="hover:underline">
             {post.title}
           </Link>
         </h3>
-        <p className="line-clamp-3 text-base text-muted">{post.summary}</p>
+        <p data-i18n="exact" className="line-clamp-3 text-base text-muted">{post.summary}</p>
         <div className="mt-auto pt-2">
           <ReactionBar reportId={post.id} initialCounts={post.reactions} initialMine={post.myReaction} />
         </div>

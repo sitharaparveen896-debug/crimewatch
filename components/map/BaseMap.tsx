@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
 import { Map as MapLibreMap, NavigationControl, setWorkerUrl, type GeoJSONSource, type MapOptions } from "maplibre-gl";
 import type { Pin } from "@/lib/pin";
+import { useT } from "@/lib/i18n/client";
 
 // MapLibre cannot find its worker file once bundled, so point it at the emitted asset.
 setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -15,6 +16,14 @@ const OFFLINE_STYLE: NonNullable<MapOptions["style"]> = { version: 8, sources: {
 /** `styled` goes up each time a style finishes loading, which is when layers must be added again. */
 const MapContext = createContext<{ map: MapLibreMap; styled: number } | null>(null);
 export const useBaseMap = () => use(MapContext);
+
+/** MapLibre writes these itself, so they are translated in place. */
+const CONTROL_TEXTS: [selector: string, english: string][] = [
+  [".maplibregl-canvas", "Map"],
+  [".maplibregl-ctrl-zoom-in", "Zoom in"],
+  [".maplibregl-ctrl-zoom-out", "Zoom out"],
+  [".maplibregl-ctrl-attrib-button", "Toggle attribution"],
+];
 
 interface Props {
   /** Starting view: a centre and zoom, or bounds as [west, south, east, north]. Later changes are ignored. */
@@ -83,6 +92,18 @@ export function BaseMap({ centre, zoom, bounds, label, offlineNote, className = 
       map.remove();
     };
   }, []);
+
+  const t = useT();
+  useEffect(() => {
+    for (const [selector, english] of CONTROL_TEXTS) {
+      const el = box.current?.querySelector(selector);
+      if (!el) continue;
+      el.setAttribute("aria-label", t(english));
+      if (el.hasAttribute("title")) el.setAttribute("title", t(english));
+    }
+    const help = box.current?.querySelector(".maplibregl-cooperative-gesture-screen .maplibregl-mobile-message");
+    if (help) help.textContent = t("Use two fingers to move the map");
+  }, [ctx, t]);
 
   return (
     <div className={`relative h-full w-full ${className}`} role="region" aria-label={label} data-map={ready || failed ? "ready" : "loading"}>

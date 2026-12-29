@@ -72,7 +72,9 @@ async function main() {
   check("admin publishes it with the pin", pub.status === 200, pub.status);
   check("published pin is on the public map", await onMap());
   check("citizen is notified that it was published", has(await bell(citizen), `mine-${row.id}-PUBLISHED`));
-  check("published post page does not give the pin", !(await call(`/posts/${row.id}`)).text.includes(`${row.pinLat}`));
+  const postHtml = (await call(`/posts/${row.id}`)).text;
+  const pinAt = postHtml.search(new RegExp(`(?<![\\d.])${String(row.pinLat).replace(".", "\\.")}`));
+  check("published post page does not give the pin", pinAt < 0, postHtml.slice(Math.max(0, pinAt - 80), pinAt + 40));
 
   const ref = await call(`/api/admin/reports/${row.id}/refer`, { method: "POST", cookie: admin, json: { note: "Please check the street lighting here." } });
   const referral = await db.referral.findFirstOrThrow({ where: { reportId: row.id } });

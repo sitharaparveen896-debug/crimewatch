@@ -61,7 +61,7 @@ function BottomNavView({ pathname }: { pathname: string | null }) {
                 ) : (
                   <Icon aria-hidden className="relative size-[22px]" strokeWidth={2} />
                 )}
-                <span className={primary ? "-mt-0.5" : "relative"}>{label}</span>
+                <span className={`site-tab whitespace-nowrap ${primary ? "-mt-0.5" : "relative"}`}>{label}</span>
               </Link>
             </li>
           );
