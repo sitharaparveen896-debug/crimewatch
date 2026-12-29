@@ -1,9 +1,10 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { auditOp } from "@/lib/audit";
 import { staffGuard } from "@/lib/admin/route";
 import { jsonError, parseJson } from "@/lib/http";
 import { alertSchema } from "@/lib/validation-admin";
+import { pushDueAlerts } from "@/lib/push";
 
 /** Edit an alert. Setting expiresAt in the past ends it immediately (FR-29). */
 export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/admin/alerts/[id]">) {
@@ -24,6 +25,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/admin/aler
     }),
     auditOp({ actorId: auth.id, action: "ALERT_UPDATED", targetType: "ALERT", targetId: id, details: { severity: v.severity, expiresAt: v.expiresAt } }),
   ]);
+  after(pushDueAlerts);
   return NextResponse.json({ ok: true, message: "Alert updated." });
 }
 

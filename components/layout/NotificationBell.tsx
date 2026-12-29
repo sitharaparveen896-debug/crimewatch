@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 import { Bell } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { relativeTime } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/client";
+import { PushToggle } from "@/components/push/PushToggle";
+import { syncPush } from "@/components/push/push-client";
 import type { NotificationItem } from "@/lib/queries/notifications";
 
 interface Feed {
@@ -33,6 +36,13 @@ export function NotificationBell() {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const locale = useLocale();
+  const scope = feed?.scope;
+
+  // Keeps this device's login and language right for push notifications.
+  useEffect(() => {
+    if (scope) void syncPush(scope);
+  }, [scope, locale]);
 
   const load = useCallback(async () => {
     const res = await apiFetch<Feed>("/api/notifications");
@@ -119,6 +129,7 @@ export function NotificationBell() {
           className="absolute inset-x-2 top-full z-[1050] mt-2 max-h-[70vh] overflow-y-auto rounded-2xl bg-surface p-2 shadow-xl ring-1 ring-edge sm:left-auto sm:w-96"
         >
           <h2 className="card-title px-3 py-2 text-ink">Notifications</h2>
+          <PushToggle className="mb-1" />
           {items.length === 0 ? (
             <p className="px-3 pb-3 text-sm text-muted">{failed ? "Could not load notifications. Please try again." : feed ? "You are all caught up." : "Loading…"}</p>
           ) : (

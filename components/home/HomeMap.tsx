@@ -25,7 +25,7 @@ export function HomeMap({ areas, pins, children }: { areas: MapArea[]; pins: Saf
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
       <div className="-mx-2 min-w-0 overflow-hidden bg-surface shadow-card sm:mx-0 sm:rounded-2xl">
-        <div ref={box} className="relative h-[calc(100svh-29.5rem)] min-h-72 scroll-mt-20 lg:h-[34rem]">
+        <div ref={box} className="relative h-[calc(100svh-34.25rem)] min-h-72 scroll-mt-20 lg:h-[34rem]">
           <MapBoundary>
             <SafetyMapInner areas={areas} pins={pins} selected={selected} onSelect={setSelected} placing={pin.placing} draft={pin.draft} onPlace={pin.place} pageScrolls />
           </MapBoundary>

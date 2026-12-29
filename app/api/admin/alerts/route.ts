@@ -1,8 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { staffGuard } from "@/lib/admin/route";
 import { jsonError, parseJson } from "@/lib/http";
 import { alertSchema } from "@/lib/validation-admin";
+import { pushDueAlerts } from "@/lib/push";
 
 /** All alerts, including scheduled and expired ones (admin view). */
 export async function GET(req: NextRequest) {
@@ -30,6 +31,7 @@ export async function POST(req: NextRequest) {
     await tx.auditLog.create({ data: { actorId: auth.id, action: "ALERT_CREATED", targetType: "ALERT", targetId: a.id, details: JSON.stringify({ severity: v.severity, area: v.area || "city-wide" }) } });
     return [a];
   });
+  after(pushDueAlerts);
   const active = startsAt <= new Date() && alert.expiresAt > new Date();
   return NextResponse.json(
     { id: alert.id, active, message: active ? "Alert published. It shows on the home page, map and area pages until it expires." : "Alert saved. It is not active now (check the start and expiry times)." },

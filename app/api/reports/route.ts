@@ -11,6 +11,7 @@ import { generateTrackingCode } from "@/lib/ids";
 import { analyzeReportSafely } from "@/lib/ai/analyze";
 import { ANONYMOUS_ALIAS, MAX_UPLOAD_BYTES } from "@/lib/constants";
 import { distanceKm, MAX_PIN_KM } from "@/lib/pin";
+import { pushNewReport } from "@/lib/push";
 
 /** Published feed with search and filters: ?q=&category=&area=&concern=&range=&sort=&page= */
 export async function GET(req: NextRequest) {
@@ -143,6 +144,7 @@ export async function POST(req: NextRequest) {
 
   const reportId = report.id;
   after(() => analyzeReportSafely(reportId));
+  after(() => pushNewReport(reportId));
 
   return NextResponse.json(
     {

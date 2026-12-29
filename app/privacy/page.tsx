@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy notice"
-      updated="28 December 2026"
+      updated="29 December 2026"
       intro={<p>We collect as little as we need to run a moderated awareness platform, and we never show your identity publicly.</p>}
     >
       <InfoSection id="collect" title="What we collect">
@@ -22,7 +22,15 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Reports:</strong> title, description, category, the area you choose, the time you observed it (optional) and a tracking code. If you add a map
-            pin, it is rounded to about 100 metres before it is saved. We never read your device&apos;s location.
+            pin, it is rounded to about 100 metres before it is saved.
+          </li>
+          <li>
+            <strong>Area scan (optional):</strong> if you allow it, your browser uses your location to find the nearest area. This happens on your device. Only the name of the area is sent to
+            us, never your location.
+          </li>
+          <li>
+            <strong>Phone notifications (optional):</strong> if you turn them on, we store the address your browser gives us for sending them, and your language. They pass encrypted through your browser&apos;s
+            push service, such as Google, Apple, Mozilla or Microsoft. Turning them off deletes the address.
           </li>
           <li>
             <strong>Images (optional):</strong> re-encoded on our server. All metadata, including camera location (EXIF/GPS), is removed before the image is saved.

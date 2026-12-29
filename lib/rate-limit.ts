@@ -38,6 +38,8 @@ export const RATE_RULES = {
   account: { limit: 10, windowMs: 15 * 60 * 1000 },
   nickname: { limit: 10, windowMs: 60 * 60 * 1000 },
   picture: { limit: 20, windowMs: 60 * 60 * 1000 },
+  push: { limit: 30, windowMs: 60 * 60 * 1000 },
+  pushGlobal: { limit: 1000, windowMs: 60 * 60 * 1000 },
   resubmit: { limit: 5, windowMs: 60 * 60 * 1000 },
 } satisfies Record<string, RateRule>;
 

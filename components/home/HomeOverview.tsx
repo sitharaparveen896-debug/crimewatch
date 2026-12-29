@@ -4,6 +4,7 @@ import type { AreasOverview, MapPin } from "@/lib/queries/areas";
 import { CONCERN_LEVELS, CONCERN_META } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { HomeMap } from "@/components/home/HomeMap";
+import { ScanButton } from "@/components/scan/ScanButton";
 
 const SEVERITY_LABEL: Record<string, string> = { CRITICAL: "Critical alert", WARNING: "Warning", INFO: "Advisory" };
 
@@ -18,13 +19,14 @@ export function HomeOverview({ overview, pins }: { overview: AreasOverview; pins
 
   return (
     <div className="mb-8">
-      <div className="hero-card tone-blue -mx-2 -mt-4 space-y-3 px-3 py-4 text-white sm:mx-0 sm:mt-0 sm:mb-3 sm:rounded-2xl sm:px-5 lg:flex lg:items-end lg:justify-between lg:gap-6 lg:space-y-0">
+      <div className="hero-card tone-blue -mx-2 -mt-4 space-y-3 px-3 py-4 text-white sm:mx-0 sm:mt-0 sm:mb-3 sm:rounded-2xl sm:px-5 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-6 lg:space-y-0">
         <div>
           <h1 className="font-banner! text-[3rem] leading-[0.95] tracking-normal! lg:text-[3.5rem]">
             {reports === 0 ? "No" : reports} concern{reports === 1 ? "" : "s"} reported in Kochi
           </h1>
           <p className="mt-1.5 text-base">Last {filters.windowDays} days, reviewed by moderators</p>
         </div>
+        <ScanButton areas={sorted} pins={pins} days={filters.windowDays} />
         <ul aria-label="Concern levels on the map" className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold min-[360px]:gap-x-4">
           {CONCERN_LEVELS.map((l) => (
             <li key={l} className="flex items-center gap-1.5">

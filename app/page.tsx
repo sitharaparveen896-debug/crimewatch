@@ -159,7 +159,7 @@ function FeedSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-5" aria-busy="true" aria-label="Loading feed">
       <div className="h-16 w-64 rounded-xl bg-tint-hover lg:col-span-2" />
-      <div className="-mx-2 h-[calc(100svh-29.5rem)] min-h-72 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:col-span-2 lg:h-[30rem]" />
+      <div className="-mx-2 h-[calc(100svh-34.25rem)] min-h-72 bg-tint-hover sm:mx-0 sm:rounded-2xl lg:col-span-2 lg:h-[30rem]" />
       <div className="hidden h-96 animate-pulse rounded-2xl bg-tint lg:block" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
