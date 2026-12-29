@@ -49,7 +49,7 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
               {post.observedAt && <> · Observed around {formatDate(post.observedAt)}</>}
             </p>
 
-            <ul className="grid grid-cols-3 gap-2">
+            <ul className="flex flex-wrap gap-2">
               <Fact tone="tone-blue" Icon={MapPin} label="Area">
                 <Link href={`/areas/${post.area.slug}`} className="underline-offset-2 hover:underline">
                   {post.area.name}
@@ -138,7 +138,7 @@ async function PostDetail({ params }: { params: PageProps<"/posts/[id]">["params
 
 function Fact({ tone, Icon, label, children }: { tone: string; Icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <li className={`tile ${tone} flex min-w-0 flex-col items-center gap-1 px-1.5 py-3 text-center`}>
+    <li className={`tile ${tone} flex min-w-min flex-1 flex-col items-center gap-1 px-1.5 py-3 text-center`}>
       <Icon aria-hidden className="tone-ink size-5" />
       <span className="text-xs leading-tight text-muted">{label}</span>
       <span className="max-w-full text-xs leading-tight font-semibold break-words text-ink">{children}</span>

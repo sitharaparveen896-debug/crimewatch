@@ -356,7 +356,7 @@ function SafetyNotice() {
     <div id="report-safety" className="rounded-2xl bg-danger/[0.07] p-4 text-sm text-muted ring-1 ring-danger/45">
       <p className="flex items-start gap-2">
         <AlertTriangle aria-hidden className="size-5 shrink-0 text-danger-ink" />
-        <span>
+        <span className="min-w-0">
           <strong className="text-danger-ink">In an emergency, call 112 now.</strong> This form is not monitored live. Do not name individuals.
         </span>
       </p>

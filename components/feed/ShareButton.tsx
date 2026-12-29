@@ -89,7 +89,7 @@ export function ShareButton({ postId, title, compact = false }: { postId: string
         ref={button}
         type="button"
         popoverTarget={menuId}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted hover:bg-tint ${compact ? "min-w-11 justify-center" : ""}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-muted hover:bg-tint ${compact ? "min-w-11 justify-center" : ""}`}
         aria-label={`Share: ${title}`}
       >
         <Share2 aria-hidden className="size-5" />

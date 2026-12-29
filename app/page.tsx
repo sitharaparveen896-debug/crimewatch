@@ -98,7 +98,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
           </EmptyState>
         ) : (
           <>
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1800px]:grid-cols-3">
               {feed.posts.map((post, i) => (
                 <li key={post.id} className="flex min-w-0">
                   <div className="w-full">
@@ -133,6 +133,8 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
             All alerts &amp; tips
           </Link>
         </div>
+        {/* Follows the page, so this column is not empty beside a long feed. */}
+        <div className="sticky top-24 space-y-4">
         <div className="card space-y-3 p-3">
           <h2 className="card-title text-ink">Seen something concerning?</h2>
           <p className="text-sm text-muted">Share it anonymously. A moderator reviews every report before anything is published.</p>
@@ -146,6 +148,7 @@ async function FeedSection({ searchParams }: { searchParams: PageProps<"/">["sea
             <p className="mt-1 text-sm text-muted">{t.body}</p>
           </div>
         ))}
+        </div>
       </aside>
     </div>
     </>

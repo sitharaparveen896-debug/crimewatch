@@ -49,7 +49,7 @@ function BottomNavView({ pathname }: { pathname: string | null }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`${tone} relative flex min-h-[3.25rem] w-full max-w-16 flex-col items-center justify-center gap-1 rounded-2xl text-[0.8125rem] font-semibold transition-colors ${
+                className={`${tone} relative flex min-h-[3.25rem] w-full max-w-20 flex-col items-center justify-center gap-1 rounded-2xl text-[0.8125rem] font-semibold transition-colors ${
                   primary || !active ? "tone-ink" : "text-white"
                 }`}
               >

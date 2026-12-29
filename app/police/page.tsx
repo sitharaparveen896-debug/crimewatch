@@ -37,9 +37,9 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
         </p>
       )}
       <nav aria-label="Filter referrals">
-        <ul className="grid grid-cols-3 gap-2 sm:flex">
+        <ul className="flex flex-wrap gap-2">
           {(["open", "CLOSED", "all"] as const).map((f) => (
-            <li key={f} className="flex">
+            <li key={f} className="flex min-w-min flex-1 sm:flex-none">
               <Link
                 href={`/police?status=${f}`}
                 aria-current={f === filter ? "page" : undefined}

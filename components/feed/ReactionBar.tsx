@@ -53,7 +53,7 @@ export function ReactionBar({ reportId, initialCounts, initialMine }: Props) {
   }
 
   return (
-    <div role="group" aria-label="Reactions" className="grid max-w-md grid-cols-3 gap-1.5">
+    <div role="group" aria-label="Reactions" className="flex max-w-md flex-wrap gap-1.5">
       {REACTION_TYPES.map((t) => {
         const Icon = ICON[t];
         const active = mine === t;
@@ -64,7 +64,7 @@ export function ReactionBar({ reportId, initialCounts, initialMine }: Props) {
             onClick={() => react(t)}
             aria-pressed={active}
             aria-label={`${REACTION_LABEL[t]}: ${counts[t]}${active ? " (your reaction)" : ""}`}
-            className={`${TONE[t]} grid min-h-14 content-center justify-items-center gap-0.5 rounded-xl px-1 py-1.5 text-xs leading-tight font-semibold transition-colors ${
+            className={`${TONE[t]} grid min-h-14 min-w-min flex-1 content-center justify-items-center gap-0.5 rounded-xl px-1 py-1.5 text-xs leading-tight font-semibold transition-colors ${
               active ? "tone-fill" : "tile tone-ink"
             }`}
           >

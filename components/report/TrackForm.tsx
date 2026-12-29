@@ -193,12 +193,12 @@ function Steps({ status }: { status: string }) {
   const at = decided ? 3 : status === "PENDING" ? 1 : 2;
   const steps = ["Received", status === "CHANGES_REQUESTED" ? "Changes needed" : "Moderator review", !decided ? "Decision" : status === "REJECTED" ? "Not published" : "Published"];
   return (
-    <ol aria-label="Progress" className="mt-4 grid grid-cols-3 gap-2">
+    <ol aria-label="Progress" className="mt-4 flex flex-wrap gap-2">
       {steps.map((label, i) => {
         const past = i < at;
         const current = i === at && !decided;
         return (
-          <li key={i} aria-current={current ? "step" : undefined} className={`border-t-4 pt-2 ${past || current ? "border-(--tone)" : "border-(--tone)/25"}`}>
+          <li key={i} aria-current={current ? "step" : undefined} className={`min-w-min flex-1 border-t-4 pt-2 ${past || current ? "border-(--tone)" : "border-(--tone)/25"}`}>
             <span className={`flex items-start gap-1.5 text-sm leading-snug font-semibold ${past || current ? "text-ink" : "text-muted"}`}>
               {past && <Check aria-hidden className="mt-0.5 size-4 shrink-0 tone-ink" strokeWidth={3} />}
               <span className="min-w-0">

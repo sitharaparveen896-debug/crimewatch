@@ -7,7 +7,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
       <div className="hero-card flex flex-col justify-center gap-5 rounded-3xl p-4 text-white sm:p-8 lg:p-12">
         <div className="flex items-center gap-4">
           <LogoMark light className="size-16 shrink-0 sm:size-24" />
-          <p className="font-display text-2xl font-extrabold tracking-tight sm:text-5xl">CrimeWatch Kochi</p>
+          <p className="site-big-name min-w-0 font-display text-2xl font-extrabold tracking-tight sm:text-5xl lg:text-[2.5rem] xl:text-5xl">CrimeWatch Kochi</p>
         </div>
         <ul className="hidden list-disc space-y-2 pl-5 text-lg sm:block">
           <li>Your name and email are never shown to anyone.</li>

@@ -133,7 +133,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
             {feed.posts.length === 0 ? (
               <EmptyState title="No published posts yet">Reviewed community posts from {area.name} will appear here.</EmptyState>
             ) : (
-              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[1800px]:grid-cols-3">
                 {feed.posts.slice(0, 4).map((p) => (
                   <li key={p.id} className="flex min-w-0">
                     <div className="w-full">

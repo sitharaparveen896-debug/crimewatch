@@ -47,9 +47,9 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/queu
       </div>
 
       <nav aria-label="Report lists">
-        <ul className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-2">
+        <ul className="flex flex-wrap gap-1.5 sm:gap-2">
           {VIEWS.map((v) => (
-            <li key={v.view} className="flex">
+            <li key={v.view} className="flex min-w-min flex-1 sm:flex-none">
               <Link
                 href={qs(v.view)}
                 aria-current={f.view === v.view ? "page" : undefined}

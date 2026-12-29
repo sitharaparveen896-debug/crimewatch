@@ -33,15 +33,15 @@ export function AdminNav() {
   return (
     <nav aria-label="Admin sections" className="border-b border-edge bg-surface">
       <div className="w-full px-2 py-2 sm:px-3">
-        <ul className="grid grid-cols-4 gap-1 lg:flex">
+        <ul className="flex flex-wrap gap-1">
           {MAIN.map((l) => (
-            <li key={l.href}>
+            <li key={l.href} className="min-w-min flex-1 lg:flex-none">
               <Link href={l.href} aria-current={isActive(l) ? "page" : undefined} className={cls(isActive(l))}>
                 {l.label}
               </Link>
             </li>
           ))}
-          <li>
+          <li className="min-w-min flex-1 lg:flex-none">
             <button type="button" onClick={() => setOpenOn(open ? null : pathname)} aria-expanded={open} aria-controls="admin-more" className={cls(Boolean(current))}>
               More <ChevronDown aria-hidden className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
             </button>

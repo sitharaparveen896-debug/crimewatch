@@ -45,7 +45,7 @@ async function ReportsToReview() {
   const { items, total } = await getQueue({ view: "open", category: "", area: "", q: "" });
   return (
     <section aria-labelledby="to-review" className="card space-y-3 p-3 sm:p-5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
         <h2 id="to-review" className="card-title text-ink">
           Reports to review <span className="text-sm font-normal text-faint">({total})</span>
         </h2>
@@ -59,10 +59,10 @@ async function ReportsToReview() {
         <ul className="-mx-2 divide-y divide-edge sm:-mx-3">
           {items.slice(0, 5).map((r) => (
             <li key={r.id}>
-              <Link href={`/admin/queue/${r.id}`} className="flex items-center justify-between gap-3 rounded-xl px-2 py-3 hover:bg-tint sm:px-3">
-                <span className="min-w-0">
+              <Link href={`/admin/queue/${r.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl px-2 py-3 hover:bg-tint sm:px-3">
+                <span className="min-w-3/5 flex-1">
                   <span className="block text-base font-semibold text-ink [overflow-wrap:anywhere] line-clamp-2">{r.title}</span>
-                  <span className="mt-0.5 block text-sm text-muted">
+                  <span className="mt-0.5 block text-sm [overflow-wrap:anywhere] text-muted">
                     {r.category.name}, {r.area.name}. {r.anonymous ? "Anonymous" : "Linked account"}, {relativeTime(r.createdAt)}. {REPORT_STATUS_LABEL[r.status as ReportStatus]}
                   </span>
                 </span>
@@ -135,7 +135,7 @@ async function RecentActivity() {
   const recent = await getAuditLog({ page: 1, action: "", targetType: "" });
   return (
       <section aria-labelledby="recent" className="card space-y-3 p-3 sm:p-5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
           <h2 id="recent" className="card-title text-ink">
             Recent activity
           </h2>

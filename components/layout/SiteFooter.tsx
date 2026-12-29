@@ -36,7 +36,7 @@ export function SiteFooter() {
         <div>
           <Link href="/" aria-label="CrimeWatch Kochi home" className="inline-flex items-center gap-3 rounded-2xl sm:gap-4">
             <LogoMark light className="size-20 shrink-0 sm:size-28" />
-            <span className="font-display text-[2rem] leading-[1.02] font-extrabold tracking-tight sm:text-5xl">
+            <span className="site-big-name font-display text-[2rem] leading-[1.02] font-extrabold tracking-tight sm:text-5xl lg:text-[2.5rem] xl:text-5xl">
               CrimeWatch
               <span className="block text-[#8fe3d3]">Kochi</span>
             </span>
@@ -46,7 +46,7 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {GROUPS.map((g) => (
             <nav key={g.title} aria-label={g.title}>
               <p className="font-display text-lg font-bold">{g.title}</p>
@@ -66,8 +66,8 @@ export function SiteFooter() {
             <ul className="mt-1">
               {EMERGENCY_NUMBERS.map((n) => (
                 <li key={n.number}>
-                  <a href={`tel:${n.number}`} className="inline-flex min-h-11 items-center gap-2 text-base text-[#e3f6f2] underline-offset-4 hover:text-white hover:underline">
-                    <strong className="min-w-13 text-lg whitespace-nowrap text-[#ffe08a] tabular-nums">{n.number}</strong> {n.short}
+                  <a href={`tel:${n.number}`} className="inline-flex min-h-11 items-center gap-1.5 text-base text-[#e3f6f2] underline-offset-4 hover:text-white hover:underline">
+                    <strong className="min-w-11 text-lg whitespace-nowrap text-[#ffe08a] tabular-nums">{n.number}</strong> {n.short}
                   </a>
                 </li>
               ))}

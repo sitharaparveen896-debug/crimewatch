@@ -9,7 +9,7 @@ import { ShareButton } from "@/components/feed/ShareButton";
 
 export function DemoBadge() {
   return (
-    <span className="shrink-0 rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-ink ring-1 ring-edge" title="Generic example content created for demonstration">
+    <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-ink ring-1 ring-edge" title="Generic example content created for demonstration">
       Demo content
     </span>
   );
@@ -23,19 +23,20 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
           {post.alias.charAt(0)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p data-i18n="exact" className="truncate text-base font-semibold">{post.alias}</p>
-          <p className="flex flex-wrap items-center gap-x-1 text-sm">
-            <MapPin aria-hidden className="size-3 shrink-0" />
-            <Link href={`/areas/${post.area.slug}`} className="hover:underline">
-              {post.area.name}
-            </Link>
-            <span aria-hidden>·</span>
-            <time dateTime={post.publishedAt} title={formatDate(post.publishedAt, true)} className="whitespace-nowrap">
+          {/* Always two lines, so photos in a row line up. */}
+          <p className="flex items-baseline justify-between gap-2">
+            <span data-i18n="exact" className="min-w-0 truncate text-base font-semibold">{post.alias}</span>
+            <time dateTime={post.publishedAt} title={formatDate(post.publishedAt, true)} className="shrink-0 text-sm whitespace-nowrap">
               {relativeTime(post.publishedAt)}
             </time>
           </p>
+          <p className="flex items-center gap-1 text-sm">
+            <MapPin aria-hidden className="size-3 shrink-0" />
+            <Link href={`/areas/${post.area.slug}`} className="min-w-0 truncate hover:underline">
+              {post.area.name}
+            </Link>
+          </p>
         </div>
-        {post.isDemo && <DemoBadge />}
       </header>
 
       {post.imagePath && (
@@ -55,8 +56,9 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
       )}
 
       <div className="flex flex-1 flex-col gap-2 px-3 pt-3 pb-1">
-        <div>
+        <div className="flex flex-wrap items-center gap-1.5">
           <CategoryChip name={post.category.name} colour={post.category.colour} icon={post.category.icon} />
+          {post.isDemo && <DemoBadge />}
         </div>
         <h3 id={`post-${post.id}-title`} className="name-title text-ink">
           <Link href={`/posts/${post.id}`} data-i18n="exact" className="hover:underline">
@@ -67,10 +69,10 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
         <div className="mt-auto pt-2">
           <ReactionBar reportId={post.id} initialCounts={post.reactions} initialMine={post.myReaction} />
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-edge pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-edge pt-1">
           <Link
             href={`/posts/${post.id}#comments`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm font-semibold text-muted hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm whitespace-nowrap font-semibold text-muted hover:text-ink"
           >
             <MessageSquare aria-hidden className="size-4" />
             {post.commentCount} comment{post.commentCount === 1 ? "" : "s"}

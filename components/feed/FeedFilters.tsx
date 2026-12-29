@@ -109,7 +109,7 @@ export function FeedFilters({ categories, areas, current, activeCount }: { categ
             { value: "reacted", label: "Most reacted" },
           ]}
         />
-        <div className="flex gap-2 pt-1 min-[360px]:col-span-2">
+        <div className="flex flex-wrap gap-2 pt-1 min-[360px]:col-span-2">
           <button type="submit" className="btn btn-primary flex-1">
             {searching ? "Searching…" : "Apply"}
           </button>
