@@ -9,7 +9,7 @@ import { OPEN_EVENT, type OpenDetail } from "@/components/assistant/open";
 const AssistantPanel = dynamic(() => import("@/components/assistant/AssistantPanel"), { ssr: false });
 
 /** Pages with a form or a staff task: the button would only be in the way. */
-const HIDDEN = /^\/(report|admin|police|login|register)(\/|$)/;
+const HIDDEN = /^\/(report|admin|police|login|register|walk)(\/|$)/;
 
 /** The round chat button on every public page. The chat itself loads when it is first opened. */
 export function Assistant() {

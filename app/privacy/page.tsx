@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy notice"
-      updated="29 December 2026"
+      updated="30 December 2026"
       intro={<p>We collect as little as we need to run a moderated awareness platform, and we never show your identity publicly.</p>}
     >
       <InfoSection id="collect" title="What we collect">
@@ -33,6 +33,12 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Emergency SOS (optional):</strong> your location and your trusted contacts stay on your device and are never sent to us. When you share your location, it goes through WhatsApp or SMS to the people you choose.
+          </li>
+          <li>
+            <strong>Walk With Me (optional):</strong> to find the way, your starting point and destination pass through our server to the FOSSGIS route service, without your name or IP address. We do not save them.
+          </li>
+          <li>
+            <strong>Walk With Me, live sharing (optional):</strong> only if you share a walk, your phone encrypts your location, route and timer and sends them to us. The key is only in the link you send, so we cannot read them. Everyone with the link can. When you stop, your location is replaced by a short note. The link stops working after 1 hour, or 6 hours after the last update, and the entry is deleted later.
           </li>
           <li>
             <strong>Safety assistant (optional):</strong> we use your question and the area you choose to answer you, and we do not save them. If you use your location, the nearest area is found on your device and only its name is sent to us.

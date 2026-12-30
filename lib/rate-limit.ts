@@ -48,6 +48,11 @@ export const RATE_RULES = {
   safetyText: { limit: 1, windowMs: 30 * 60 * 1000 },
   safetyTextDay: { limit: 100, windowMs: 24 * 60 * 60 * 1000 },
   resubmit: { limit: 5, windowMs: 60 * 60 * 1000 },
+  /** Walk With Me: sharing a walk, and looking up a walking route. */
+  walk: { limit: 20, windowMs: 60 * 60 * 1000 },
+  walkGlobal: { limit: 1000, windowMs: 60 * 60 * 1000 },
+  directions: { limit: 40, windowMs: 10 * 60 * 1000 },
+  directionsGlobal: { limit: 400, windowMs: 10 * 60 * 1000 },
 } satisfies Record<string, RateRule>;
 
 /** Applies several limits; every bucket is counted, the first one over its limit answers. */

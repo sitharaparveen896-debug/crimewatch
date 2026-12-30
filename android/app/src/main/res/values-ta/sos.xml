@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_title">அவசர SOS</string>
+    <string name="sos_text">உதவிக்கு SOS-ஐ அழுத்தவும். நீங்கள் உறுதி செய்யும் வரை அழைப்போ செய்தியோ செல்லாது.</string>
+    <string name="sos_call">112-ஐ அழை</string>
+    <string name="sos_walk">என்னுடன் நடங்கள்</string>
+    <string name="sos_channel">SOS பொத்தான்</string>
+    <string name="sos_channel_about">SOS பொத்தானை அறிவிப்புப் பட்டியில் வைத்திருக்கும்.</string>
+</resources>

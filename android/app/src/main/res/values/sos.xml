@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_label" translatable="false">SOS</string>
+    <string name="sos_title">Emergency SOS</string>
+    <string name="sos_text">Tap SOS for help. Nothing is called or sent until you confirm it.</string>
+    <string name="sos_call">Call 112</string>
+    <string name="sos_walk">Walk With Me</string>
+    <string name="sos_channel">SOS button</string>
+    <string name="sos_channel_about">Keeps the SOS button in the notification bar.</string>
+</resources>

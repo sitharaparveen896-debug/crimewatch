@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { BookUser, Check, ExternalLink, LocateFixed, MapPin, MessageSquare, Phone, Send, Trash2, UserPlus, X } from "lucide-react";
+import { sosUsed } from "@/components/sos/open";
+import { getWalk, liveLink } from "@/components/walk/walk-store";
 import { useT } from "@/lib/i18n/client";
+import { showTime } from "@/lib/walk";
 import { cleanPhone, mapsLink, MAX_CONTACTS, readContacts, saveContacts, showPhone, smsLink, whatsappLink, type TrustedContact } from "@/lib/sos";
 
 interface Spot {
@@ -15,6 +18,14 @@ type Where = { state: "ask" | "searching" } | { state: "found"; spot: Spot } | {
 
 /** Contact picker of Chrome on Android; other browsers do not have it. */
 type Picker = { select(what: string[], options: { multiple: boolean }): Promise<{ name?: string[]; tel?: string[] }[]> };
+/** During a walk the location is known already: no waiting in an emergency. */
+function walkSpot(): Where {
+  const walk = getWalk();
+  const pos = walk && !walk.ended ? walk.pos : null;
+  if (!pos || Date.now() - pos.time > 3 * 60_000) return { state: "ask" };
+  return { state: "found", spot: { lat: pos.lat, lng: pos.lng, metres: pos.acc, time: showTime(pos.time) } };
+}
+
 const picker = () => (navigator as Navigator & { contacts?: Picker }).contacts;
 
 /**
@@ -27,7 +38,7 @@ export default function SosDialog({ onClose }: { onClose: () => void }) {
   const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const watch = useRef<number | null>(null);
-  const [where, setWhere] = useState<Where>({ state: "ask" });
+  const [where, setWhere] = useState<Where>(walkSpot);
   const [contacts, setContacts] = useState<TrustedContact[]>(readContacts);
   const [opened, setOpened] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
@@ -43,13 +54,13 @@ export default function SosDialog({ onClose }: { onClose: () => void }) {
   const locate = useCallback(() => {
     stop();
     if (!("geolocation" in navigator)) return setWhere({ state: "failed", why: "This browser cannot share a location." });
-    setWhere({ state: "searching" });
+    setWhere((now) => (now.state === "found" ? now : { state: "searching" }));
     // Follows the phone while the screen is open: the first fix is often rough and gets better.
     watch.current = navigator.geolocation.watchPosition(
       (p) =>
         setWhere({
           state: "found",
-          spot: { lat: p.coords.latitude, lng: p.coords.longitude, metres: Math.max(1, Math.round(p.coords.accuracy)), time: new Date(p.timestamp).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) },
+          spot: { lat: p.coords.latitude, lng: p.coords.longitude, metres: Math.max(1, Math.round(p.coords.accuracy)), time: showTime(p.timestamp) },
         }),
       (e) =>
         setWhere((now) =>
@@ -81,9 +92,12 @@ export default function SosDialog({ onClose }: { onClose: () => void }) {
   }, [locate, stop]);
 
   const spot = where.state === "found" ? where.spot : null;
+  const live = liveLink();
   const message = [
     t("EMERGENCY. I need help. Please call me now."),
     ...(spot ? [`${t("My location:")} ${mapsLink(spot.lat, spot.lng)}`, t(`Accurate to about ${spot.metres} metres, at ${spot.time}.`)] : [t("I could not get my location.")]),
+    // A shared walk goes on showing where the person is.
+    ...(live ? [`${t("Follow me live:")} ${live}`] : []),
   ].join("\n");
   /** Not before the location is there, or it is clear that there will be none. */
   const ready = where.state === "found" || where.state === "failed";
@@ -141,7 +155,7 @@ export default function SosDialog({ onClose }: { onClose: () => void }) {
 
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <section className="space-y-1.5">
-          <a href="tel:112" className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-[#d3121f] px-4 py-3 text-center font-display text-2xl leading-tight font-extrabold text-white hover:bg-[#a50d18]">
+          <a href="tel:112" onClick={sosUsed} className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-[#d3121f] px-4 py-3 text-center font-display text-2xl leading-tight font-extrabold text-white hover:bg-[#a50d18]">
             <Phone aria-hidden className="size-7 shrink-0" /> Call 112
           </a>
           <p className="text-sm text-muted">Opens your phone with 112 filled in. Press call there.</p>
@@ -211,10 +225,13 @@ export default function SosDialog({ onClose }: { onClose: () => void }) {
                   </div>
                   {ready && (
                     <div className="flex flex-wrap gap-2">
-                      <a href={whatsappLink(message, c.phone)} target="_blank" rel="noopener noreferrer" onClick={() => setOpened((o) => [...o, c.id])} className="btn min-w-min flex-[2] bg-[#0b7a4b] text-white hover:bg-[#075c38]">
+                      <a href={whatsappLink(message, c.phone)} target="_blank" rel="noopener noreferrer" onClick={() => {
+                          sosUsed();
+                          setOpened((o) => [...o, c.id]);
+                        }} className="btn min-w-min flex-[2] bg-[#0b7a4b] text-white hover:bg-[#075c38]">
                         {opened.includes(c.id) ? <Check aria-hidden className="size-[18px]" /> : <Send aria-hidden className="size-[18px]" />} {opened.includes(c.id) ? "Open again" : <span data-i18n="raw">WhatsApp</span>}
                       </a>
-                      <a href={smsLink(message, c.phone)} className="btn btn-secondary min-w-min flex-1">
+                      <a href={smsLink(message, c.phone)} onClick={sosUsed} className="btn btn-secondary min-w-min flex-1">
                         <MessageSquare aria-hidden className="size-[18px]" /> <span data-i18n="raw">SMS</span>
                       </a>
                     </div>
@@ -225,7 +242,7 @@ export default function SosDialog({ onClose }: { onClose: () => void }) {
           )}
 
           {ready && (
-            <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary w-full">
+            <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" onClick={sosUsed} className="btn btn-secondary w-full">
               <Send aria-hidden className="size-[18px]" /> Choose people in WhatsApp
             </a>
           )}

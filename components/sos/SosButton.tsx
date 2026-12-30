@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Suspense, useCallback, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { OPEN_SOS } from "@/components/sos/open";
 
 const SosDialog = dynamic(() => import("@/components/sos/SosDialog"), { ssr: false });
 
@@ -26,20 +27,42 @@ function Launcher() {
     setOpen(false);
     setTimeout(() => button.current?.focus(), 0);
   }, []);
-  if (HIDDEN.test(pathname)) return null;
+
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_SOS, show);
+    // The SOS button in the notification bar of the Android app opens the site with ?sos=1.
+    const url = new URL(window.location.href);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (url.searchParams.has("sos")) {
+      timer = setTimeout(() => {
+        const now = new URL(window.location.href);
+        now.searchParams.delete("sos"); // so that a reload does not open it again
+        window.history.replaceState(window.history.state, "", now);
+        show();
+      }, 0);
+    }
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(OPEN_SOS, show);
+    };
+  }, []);
+
   return (
     <>
-      <button
-        ref={button}
-        type="button"
-        onClick={() => setOpen(true)}
-        onPointerEnter={() => void import("@/components/sos/SosDialog")}
-        aria-label="Emergency SOS"
-        aria-haspopup="dialog"
-        className="sos-button fixed right-3 bottom-[calc(10.25rem+env(safe-area-inset-bottom))] z-[990] grid size-14 place-items-center rounded-full bg-[#d3121f] font-display text-lg font-extrabold text-white shadow-lg ring-2 ring-white hover:bg-[#a50d18] lg:right-5 lg:bottom-[5.25rem]"
-      >
-        <span data-i18n="raw">SOS</span>
-      </button>
+      {!HIDDEN.test(pathname) && (
+        <button
+          ref={button}
+          type="button"
+          onClick={() => setOpen(true)}
+          onPointerEnter={() => void import("@/components/sos/SosDialog")}
+          aria-label="Emergency SOS"
+          aria-haspopup="dialog"
+          className="sos-button fixed right-1 bottom-[calc(10.25rem+env(safe-area-inset-bottom))] z-[990] grid size-[4.5rem] place-items-center rounded-full bg-[#d3121f] font-display text-[1.6875rem] font-extrabold text-white shadow-lg ring-4 ring-white hover:bg-[#a50d18] lg:right-5 lg:bottom-[5.25rem]"
+        >
+          <span data-i18n="raw">SOS</span>
+        </button>
+      )}
       {open && <SosDialog onClose={close} />}
     </>
   );

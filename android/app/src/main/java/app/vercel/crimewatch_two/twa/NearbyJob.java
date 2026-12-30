@@ -7,6 +7,7 @@ import android.app.job.JobService;
 public final class NearbyJob extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
+        SosNotice.show(getApplicationContext());
         Nearby.run(() -> {
             try {
                 Nearby.refresh(getApplicationContext());

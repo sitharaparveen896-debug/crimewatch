@@ -11,9 +11,10 @@ import com.google.android.gms.location.GeofencingEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Woken when the phone enters an area, and after a restart or app update to watch the areas again. */
+/** Woken when the phone enters an area, when the SOS button is swiped away, and after a restart or app update. */
 public final class NearbyReceiver extends BroadcastReceiver {
     static final String ENTERED = "app.vercel.crimewatch_two.twa.ENTERED";
+    static final String SOS_SWIPED = "app.vercel.crimewatch_two.twa.SOS_SWIPED";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -27,7 +28,10 @@ public final class NearbyReceiver extends BroadcastReceiver {
             Location at = event.getTriggeringLocation();
             if (at == null) return;
             later(() -> Nearby.tell(c, slugs, at.getLatitude(), at.getLongitude()));
+        } else if (SOS_SWIPED.equals(action)) {
+            SosNotice.show(c);
         } else if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            SosNotice.show(c);
             later(() -> Nearby.refresh(c));
         }
     }

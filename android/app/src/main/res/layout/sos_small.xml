@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folded: text on the left, SOS on the right, both on one line. The button is as tall as Android allows. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        style="@android:style/TextAppearance.Material.Notification.Title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/sos_title" />
+
+    <TextView
+        android:id="@+id/sos"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:background="@drawable/sos_button"
+        android:contentDescription="@string/sos_title"
+        android:gravity="center"
+        android:minWidth="128dp"
+        android:text="@string/sos_label"
+        android:textColor="@android:color/white"
+        android:textSize="26dp"
+        android:textStyle="bold" />
+</LinearLayout>

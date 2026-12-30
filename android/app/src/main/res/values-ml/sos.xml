@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_title">അടിയന്തര SOS</string>
+    <string name="sos_text">സഹായത്തിന് SOS അമർത്തുക. നിങ്ങൾ സ്ഥിരീകരിക്കാതെ വിളിക്കുകയോ അയയ്ക്കുകയോ ഇല്ല.</string>
+    <string name="sos_call">112 വിളിക്കുക</string>
+    <string name="sos_walk">എനിക്കൊപ്പം നടക്കൂ</string>
+    <string name="sos_channel">SOS ബട്ടൺ</string>
+    <string name="sos_channel_about">SOS ബട്ടൺ അറിയിപ്പ് ബാറിൽ നിലനിർത്തുന്നു.</string>
+</resources>

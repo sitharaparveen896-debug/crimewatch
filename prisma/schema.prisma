@@ -344,3 +344,18 @@ model RateLimit {
 
   @@index([resetAt])
 }
+
+/// A walk that is being shared (lib/live-walk.ts). The data is encrypted on the phone
+/// and the key is only in the shared link, so it cannot be read here. Not linked to an account.
+model LiveWalk {
+  id        String   @id
+  /// Keyed hash of the token that lets the phone change it
+  tokenHash String
+  data      String
+  ended     Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+}

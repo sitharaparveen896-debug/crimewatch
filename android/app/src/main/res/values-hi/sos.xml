@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_title">आपातकालीन SOS</string>
+    <string name="sos_text">मदद के लिए SOS दबाएँ। आपकी पुष्टि के बिना न कॉल होगी, न कुछ भेजा जाएगा।</string>
+    <string name="sos_call">112 पर कॉल करें</string>
+    <string name="sos_walk">मेरे साथ चलें</string>
+    <string name="sos_channel">SOS बटन</string>
+    <string name="sos_channel_about">SOS बटन को सूचना पट्टी में रखता है।</string>
+</resources>

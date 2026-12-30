@@ -437,6 +437,14 @@ div.maplibregl-map {
 .map-pin-draft[data-placed="true"] .map-pin-hint {
   display: none;
 }
+.walk-me {
+  width: 26px;
+  height: 26px;
+  border: 4px solid #fff;
+  border-radius: 999px;
+  background: #1b63c4;
+  box-shadow: 0 2px 8px rgb(13 34 48 / 0.5);
+}
 .map-count {
   display: grid;
   min-width: 32px;
