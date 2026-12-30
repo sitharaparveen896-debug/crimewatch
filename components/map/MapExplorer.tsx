@@ -11,6 +11,7 @@ import { ConcernBadge } from "@/components/map/ConcernBadge";
 import type { SafetyMapInnerProps } from "@/components/map/SafetyMapInner";
 import { MapBoundary } from "@/components/map/MapBoundary";
 import { AreaPeek } from "@/components/map/AreaPeek";
+import { BAND_META, type SafetyBand } from "@/lib/safety-score";
 import { usePinDrop } from "@/components/map/usePinDrop";
 
 const SafetyMapInner = dynamic<SafetyMapInnerProps>(() => import("@/components/map/SafetyMapInner"), {
@@ -28,6 +29,8 @@ export interface ExplorerArea {
   level: ConcernLevel;
   score: number;
   count: number;
+  /** Always from the last 90 days, whatever the filters say. */
+  safety: { score: number; band: SafetyBand } | null;
   topCategories: { slug: string; name: string; colour: string; icon: string; count: number }[];
   alerts: { id: string; title: string; severity: string }[];
   /** Safety instructions for the area's most common categories (or general tips). */
@@ -168,9 +171,10 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
                   <ConcernBadge level={a.level} />
                 </div>
                 <p className="text-sm text-muted">
-                  {a.count} reviewed report{a.count === 1 ? "" : "s"} · score {a.score}
+                  {a.count} reviewed report{a.count === 1 ? "" : "s"}
                   {a.alerts.length > 0 && ` · ${a.alerts.length} active alert${a.alerts.length === 1 ? "" : "s"}`}
                 </p>
+                {a.safety && <SafetyLine {...a.safety} />}
                 {a.topCategories.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {a.topCategories.map((c) => (
@@ -188,6 +192,15 @@ export function MapExplorer({ areas, pins, cityWideAlerts, windowDays, categoryN
         </div>
       )}
     </div>
+  );
+}
+
+function SafetyLine({ score, band }: { score: number; band: SafetyBand }) {
+  return (
+    <p className="flex items-center gap-2 text-base font-semibold text-ink">
+      <span aria-hidden className="size-3.5 shrink-0 rounded-full" style={{ backgroundColor: BAND_META[band].colour }} />
+      <span>{`Safety score ${score}, ${BAND_META[band].label.toLowerCase()}`}</span>
+    </p>
   );
 }
 
@@ -222,6 +235,7 @@ function AreaPanel({ area, scope, windowDays, onClose }: { area: ExplorerArea; s
           <X aria-hidden className="size-5" />
         </button>
       </div>
+      {area.safety && <SafetyLine {...area.safety} />}
       <p className="text-sm text-muted">
         <strong className="text-ink">{area.count}</strong> {scope.replace("reviewed reports", `reviewed report${area.count === 1 ? "" : "s"}`)}.
       </p>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Gauge } from "lucide-react";
 import type { AreasOverview, MapPin } from "@/lib/queries/areas";
 import { CONCERN_LEVELS, CONCERN_META } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
@@ -54,6 +54,9 @@ export function HomeOverview({ overview, pins }: { overview: AreasOverview; pins
           </Link>
         )}
         <nav aria-label="More" className="grid grid-cols-2 gap-2">
+          <Link href="/safety" className="btn tone-fill tone-blue col-span-2 px-2">
+            <Gauge aria-hidden className="size-5" /> Safety score of every area
+          </Link>
           <Link href="/track" className="btn tone-fill tone-violet px-2">
             Track a report
           </Link>

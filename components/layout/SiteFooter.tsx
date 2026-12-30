@@ -7,6 +7,7 @@ const GROUPS = [
     title: "Explore",
     links: [
       ["/map", "Safety map"],
+      ["/safety", "Safety scores"],
       ["/alerts", "Alerts"],
       ["/tips", "Safety tips"],
     ],

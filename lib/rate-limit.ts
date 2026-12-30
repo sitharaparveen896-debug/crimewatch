@@ -44,6 +44,9 @@ export const RATE_RULES = {
   assistantGlobal: { limit: 2000, windowMs: 10 * 60 * 1000 },
   /** Caps what the assistant can cost per day when a Claude key is set. */
   assistantClaude: { limit: 500, windowMs: 24 * 60 * 60 * 1000 },
+  /** One AI text per area and state of its reports; a failed one is tried again later. */
+  safetyText: { limit: 1, windowMs: 30 * 60 * 1000 },
+  safetyTextDay: { limit: 100, windowMs: 24 * 60 * 60 * 1000 },
   resubmit: { limit: 5, windowMs: 60 * 60 * 1000 },
 } satisfies Record<string, RateRule>;
 

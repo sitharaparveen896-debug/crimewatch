@@ -93,6 +93,9 @@ export default function PrivacyPage() {
             <strong>Safety assistant:</strong> if Claude is set up, your question, the last few messages of the chat and the reviewed information about the area are sent to it. Phone numbers, email addresses and house numbers that we recognise are removed first. Otherwise you get prepared answers from this website.
           </li>
           <li>
+            <strong>Safety score:</strong> if Claude is set up, the published summaries of an area&apos;s checked reports are sent to it, so it can explain the score. They are already public.
+          </li>
+          <li>
             <strong>Never sent:</strong> account names, emails, passwords, contact details, IP addresses, tracking codes or images.
           </li>
           <li>

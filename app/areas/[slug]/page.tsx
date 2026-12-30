@@ -4,10 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BellRing, ShieldCheck, Sparkles } from "lucide-react";
 import { io } from "next/cache";
+import { after } from "next/server";
+import { readSafetyText, refreshSafetyText } from "@/lib/ai/safety";
+import { claudeConfigured } from "@/lib/ai/claude";
 import { getCurrentUser } from "@/lib/auth";
 import { getConcernThresholds } from "@/lib/concern";
 import { getAreaDetail, MAP_WINDOWS, parseMapFilters } from "@/lib/queries/areas";
 import { getFeed, parseFeedFilters } from "@/lib/queries/feed";
+import { getSafetyScores } from "@/lib/queries/safety";
 import { CONCERN_META } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { AskAboutArea } from "@/components/assistant/AskAboutArea";
@@ -16,6 +20,9 @@ import { ConcernBadge, ConcernLegend } from "@/components/map/ConcernBadge";
 import { CategoryIcon } from "@/components/feed/CategoryIcon";
 import { AlertCard } from "@/components/feed/AlertBanner";
 import { PostCard } from "@/components/feed/PostCard";
+import { SafetyScoreCard } from "@/components/safety/SafetyScoreCard";
+import { ScoreRules } from "@/components/safety/ScoreRules";
+import { AutoRefresh } from "@/components/ui/AutoRefresh";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "Area safety overview" };
@@ -29,11 +36,15 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
   const { area, filters } = detail;
   const user = await getCurrentUser();
   const feed = await getFeed(parseFeedFilters({ area: area.slug }), user?.id ?? null);
+  const safety = (await getSafetyScores()).find((s) => s.slug === area.slug);
+  const ai = safety ? await readSafetyText(safety) : null;
+  // Nobody waits for the AI text: it is there when the page refreshes itself.
+  if (safety && !ai && claudeConfigured()) after(() => refreshSafetyText(safety));
   const max = Math.max(1, ...area.categoryCounts.map((c) => c.count));
-  const instructions = detail.categoryTips.filter((t) => t.tip);
 
   return (
     <div className="space-y-5">
+      <AutoRefresh />
       <header className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="hero-card tone-blue min-w-0 space-y-3 rounded-3xl p-4 text-white shadow-card sm:p-6">
           <h1 className="detail-title">{area.name}</h1>
@@ -43,7 +54,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
               <ConcernBadge level={area.level} size="md" />
             </span>
             <span className="text-sm">
-              {area.count} reviewed report{area.count === 1 ? "" : "s"} in the last {filters.windowDays} days · score {area.score}
+              {area.count} reviewed report{area.count === 1 ? "" : "s"} in the last {filters.windowDays} days
             </span>
           </div>
           <nav aria-label="Time period" className="flex flex-wrap gap-2 pt-1">
@@ -65,6 +76,8 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
           <AreaMiniMap lat={area.lat} lng={area.lng} radius={area.radius} label={area.name} colour={CONCERN_META[area.level].colour} />
         </div>
       </header>
+
+      {safety && <SafetyScoreCard safety={safety} ai={ai} general={detail.generalTips.slice(0, 3).map((t) => t.body)} />}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
@@ -164,19 +177,13 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
               <ShieldCheck aria-hidden className="size-4 text-brand" /> Safety instructions
             </h2>
             <ul className="space-y-2">
-              {instructions.map((t) => (
-                <li key={t.slug} className="tile p-3 text-sm">
-                  <p className="font-semibold text-ink">{t.category}</p>
-                  <p className="mt-0.5 text-muted">{t.tip}</p>
-                </li>
-              ))}
               {detail.tips.map((t) => (
                 <li key={t.id} className="tile p-3 text-sm">
                   <p className="font-semibold text-ink">{t.title}</p>
                   <p className="mt-0.5 text-muted">{t.body}</p>
                 </li>
               ))}
-              {instructions.length === 0 &&
+              {detail.tips.length === 0 &&
                 detail.generalTips.slice(0, 3).map((t) => (
                   <li key={t.id} className="tile p-3 text-sm">
                     <p className="font-semibold text-ink">{t.title}</p>
@@ -190,6 +197,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
             </Link>
           </section>
 
+          <ScoreRules />
           <details className="card p-3">
             <summary className="cursor-pointer text-sm font-semibold text-ink">How the concern level is calculated</summary>
             <div className="mt-3">

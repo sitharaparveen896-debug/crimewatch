@@ -63,6 +63,17 @@ export default function AboutPage() {
         </p>
       </InfoSection>
 
+      <InfoSection id="score" title="About the safety score">
+        <p>
+          Each area gets a score from 0 to 100 from the reports that moderators checked in the last 90 days. It is a fixed calculation that anyone can follow, not an official rating. A high score does not mean there is no risk.
+        </p>
+        <p>
+          <Link href="/safety" className="font-semibold text-brand underline">
+            See all safety scores
+          </Link>
+        </p>
+      </InfoSection>
+
       <InfoSection id="police" title="Police referrals">
         <p>
           Moderators may refer a reviewed post to authorised police personnel for awareness. Police viewers see the moderator-edited report only. They never see who submitted it

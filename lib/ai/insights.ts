@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { claudeConfigured, claudeModel, fallbackOptions } from "@/lib/ai/claude";
 import { localModerate, redactPersonalData } from "@/lib/ai/local";
 import { PUBLIC_STATUSES } from "@/lib/constants";
+import { hourInKochi } from "@/lib/safety-score";
 
 /**
  * Area-wise insights and safety recommendations for admins (FR-39).
@@ -52,7 +53,7 @@ async function loadSource(areaId: string): Promise<InsightSource | null> {
     reports: rows.map((r) => ({
       category: r.category.name,
       summary: redactPersonalData(r.publishedSummary ?? r.title),
-      observedHour: r.observedAt ? r.observedAt.getHours() : null,
+      observedHour: r.observedAt ? hourInKochi(r.observedAt) : null,
       publishedAt: r.publishedAt ?? new Date(),
     })),
     previousCount,

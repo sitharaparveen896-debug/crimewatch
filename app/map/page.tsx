@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getConcernThresholds } from "@/lib/concern";
 import { getAreasOverview, getMapPins, MAP_WINDOWS, parseMapFilters, type AreasOverview } from "@/lib/queries/areas";
+import { getSafetyScores, type AreaSafety } from "@/lib/queries/safety";
 import { ConcernLegend } from "@/components/map/ConcernBadge";
 import { MapFilters } from "@/components/map/MapFilters";
 import { MapExplorer, type ExplorerArea } from "@/components/map/MapExplorer";
@@ -26,7 +27,8 @@ function instructionsFor(o: AreasOverview, top: ExplorerArea["topCategories"]) {
   return out;
 }
 
-function toExplorer(o: AreasOverview): ExplorerArea[] {
+function toExplorer(o: AreasOverview, scores: AreaSafety[]): ExplorerArea[] {
+  const safety = new Map(scores.map((s) => [s.slug, { score: s.score, band: s.band }]));
   const alertById = new Map(o.alerts.map((a) => [a.id, a]));
   return o.areas.map((a) => ({
     slug: a.slug,
@@ -38,6 +40,7 @@ function toExplorer(o: AreasOverview): ExplorerArea[] {
     level: a.level,
     score: a.score,
     count: a.count,
+    safety: safety.get(a.slug) ?? null,
     topCategories: a.topCategories,
     alerts: a.alertIds.flatMap((id) => {
       const al = alertById.get(id);
@@ -51,7 +54,7 @@ async function MapSection({ searchParams }: { searchParams: PageProps<"/map">["s
   const sp = await searchParams;
   const { windowDays: defaultWindow } = await getConcernThresholds();
   const filters = parseMapFilters(sp, defaultWindow);
-  const [o, pins] = await Promise.all([getAreasOverview(filters), getMapPins(filters)]);
+  const [o, pins, scores] = await Promise.all([getAreasOverview(filters), getMapPins(filters), getSafetyScores()]);
   const category = o.categories.find((c) => c.slug === o.filters.category) ?? null;
   const view = sp.view === "list" ? "list" : "map";
 
@@ -67,7 +70,7 @@ async function MapSection({ searchParams }: { searchParams: PageProps<"/map">["s
 
       <MapExplorer
         key={`${o.filters.windowDays}-${o.filters.category}`}
-        areas={toExplorer(o)}
+        areas={toExplorer(o, scores)}
         pins={pins}
         cityWideAlerts={o.alerts.filter((a) => !a.area).map((a) => ({ id: a.id, title: a.title, severity: a.severity }))}
         windowDays={o.filters.windowDays}

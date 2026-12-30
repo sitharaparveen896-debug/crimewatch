@@ -18,7 +18,7 @@ export function ConcernBadge({ level, size = "sm" }: { level: ConcernLevel; size
 /** Explains how levels are calculated (FR-25, SRS 3.6). */
 export function ConcernLegend({ thresholds, windowDays }: { thresholds: ConcernThresholds; windowDays: number }) {
   const ranges: Record<ConcernLevel, string> = {
-    LOW: `score below ${thresholds.moderate}`,
+    LOW: `below ${thresholds.moderate} points`,
     MODERATE: `${thresholds.moderate} to ${thresholds.high - 0.1}`,
     HIGH: `${thresholds.high} to ${thresholds.critical - 0.1}`,
     CRITICAL: `${thresholds.critical} or more`,
@@ -37,7 +37,7 @@ export function ConcernLegend({ thresholds, windowDays }: { thresholds: ConcernT
         ))}
       </ul>
       <p className="text-xs text-muted">
-        Score = reviewed reports in the last {windowDays} days, weighted by category severity (for example, drug or human trafficking counts 3, traffic safety counts 1).
+        Points = reviewed reports in the last {windowDays} days, weighted by category severity (for example, drug or human trafficking counts 3, traffic safety counts 1).
         Pending and rejected reports never count.
       </p>
     </div>
