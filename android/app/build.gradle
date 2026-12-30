@@ -10,9 +10,10 @@ android {
         applicationId "app.vercel.crimewatch_two.twa" // never change after publishing
         minSdk 26
         targetSdk 36
-        versionCode 2 // raise by 1 for every new app version
-        versionName "1.1.0"
+        versionCode 3 // raise by 1 for every new app version
+        versionName "1.2.0"
         manifestPlaceholders = [siteHost: siteHost]
+        buildConfigField "String", "SITE_HOST", "\"${siteHost}\""
     }
     // The key and its password come from the build script, never from this public folder.
     def keyFile = System.getenv("CW_KEYSTORE")
@@ -26,6 +27,7 @@ android {
             }
         }
     }
+    buildFeatures { buildConfig true }
     buildTypes {
         release {
             minifyEnabled true
@@ -40,4 +42,8 @@ android {
     }
 }
 
-dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.6.2" }
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.6.2"
+    implementation "com.google.androidbrowserhelper:locationdelegation:1.1.2"
+    implementation "com.google.android.gms:play-services-location:21.3.0"
+}

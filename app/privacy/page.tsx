@@ -29,6 +29,9 @@ export default function PrivacyPage() {
             us, never your location.
           </li>
           <li>
+            <strong>Nearby alerts (Android app, optional):</strong> if you turn them on, your phone uses your location, also when the app is closed, to notice when you come near an area. This happens on your phone. We send it the texts for all areas and never receive your location. You can turn this off in the app at any time.
+          </li>
+          <li>
             <strong>Phone notifications (optional):</strong> if you turn them on, we store the address your browser gives us for sending them, and your language. They pass encrypted through your browser&apos;s
             push service, such as Google, Apple, Mozilla or Microsoft. Turning them off deletes the address.
           </li>

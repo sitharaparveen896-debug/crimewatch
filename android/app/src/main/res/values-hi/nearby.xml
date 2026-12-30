@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_title">आसपास के अलर्ट</string>
+    <string name="nearby_about">कोच्चि के जिस इलाके में जाँची हुई रिपोर्ट या सुरक्षा अलर्ट हों, उसके पास पहुँचने पर आवाज़ के साथ सूचना मिलेगी।</string>
+    <string name="nearby_location_use">इसके लिए CrimeWatch आपकी जगह का इस्तेमाल करता है, ऐप बंद होने या इस्तेमाल में न होने पर भी। आपकी जगह इसी फ़ोन में रहती है और हमें कभी नहीं भेजी जाती।</string>
+    <string name="nearby_on">आसपास के अलर्ट चालू हैं।</string>
+    <string name="nearby_off">आसपास के अलर्ट बंद हैं।</string>
+    <string name="nearby_turn_on">चालू करें</string>
+    <string name="nearby_turn_off">बंद करें</string>
+    <string name="nearby_test">आवाज़ जाँचें</string>
+    <string name="nearby_test_title">यह एक जाँच है</string>
+    <string name="nearby_test_text">आसपास के अलर्ट ऐसे ही दिखेंगे और सुनाई देंगे।</string>
+    <string name="nearby_not_now">अभी नहीं</string>
+    <string name="nearby_open_app">CrimeWatch खोलें</string>
+    <string name="nearby_continue">आगे बढ़ें</string>
+    <string name="nearby_settings">फ़ोन की सेटिंग खोलें</string>
+    <string name="nearby_always_title">एक और कदम</string>
+    <string name="nearby_always_text">ऐप बंद होने पर अलर्ट देने के लिए Android को आपकी अनुमति चाहिए। अगली स्क्रीन पर \"हर समय अनुमति दें\" (Allow all the time) चुनें।</string>
+    <string name="nearby_no_location">सटीक जगह की अनुमति नहीं है। फ़ोन की सेटिंग में अनुमतियाँ (Permissions) में जाकर अनुमति दें।</string>
+    <string name="nearby_no_always">जगह की अनुमति सिर्फ़ ऐप खुला होने पर है। फ़ोन की सेटिंग में Permissions, Location, \"Allow all the time\" चुनें।</string>
+    <string name="nearby_no_notifications">सूचनाएँ रोकी गई हैं। फ़ोन की सेटिंग में इस ऐप के लिए अनुमति दें।</string>
+    <string name="nearby_no_network">CrimeWatch से कनेक्शन नहीं है। इंटरनेट जाँचें और फिर कोशिश करें।</string>
+    <string name="nearby_location_off">फ़ोन में Location और Google Location Accuracy चालू करें और फिर कोशिश करें।</string>
+    <string name="nearby_failed">आसपास के अलर्ट चालू नहीं हो सके। हो सकता है इस फ़ोन में Google Play services न हो।</string>
+    <string name="nearby_wait">कृपया रुकें…</string>
+    <string name="nearby_channel">रिपोर्ट या अलर्ट वाले इलाके के पास पहुँचने पर</string>
+</resources>

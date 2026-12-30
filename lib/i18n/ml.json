@@ -1402,5 +1402,15 @@
  "Landmark": "പ്രധാന സ്ഥലം",
  "Place of worship": "ആരാധനാലയം",
  "Road": "റോഡ്",
- "Bus stop": "ബസ് സ്റ്റോപ്പ്"
+ "Bus stop": "ബസ് സ്റ്റോപ്പ്",
+ "Nearby alerts": "സമീപ മുന്നറിയിപ്പുകൾ",
+ "On. You are told, with a sound, when you come near an area with reports or alerts.": "ഓണാണ്. റിപ്പോർട്ടുകളോ മുന്നറിയിപ്പുകളോ ഉള്ള പ്രദേശത്തിനടുത്ത് എത്തുമ്പോൾ ശബ്ദത്തോടെ അറിയിക്കും.",
+ "Get a notification with a sound when you come near an area with reports or alerts.": "റിപ്പോർട്ടുകളോ മുന്നറിയിപ്പുകളോ ഉള്ള പ്രദേശത്തിനടുത്ത് എത്തുമ്പോൾ ശബ്ദത്തോടെ അറിയിപ്പ് ലഭിക്കും.",
+ "Change": "മാറ്റുക",
+ "See posts and safety advice": "പോസ്റ്റുകളും സുരക്ഷാ നിർദേശങ്ങളും കാണുക",
+ "You are near {}": "നിങ്ങൾ {} സമീപത്താണ്",
+ "Concern level: {}": "ആശങ്കാ നില: {}",
+ "includes demo posts": "ഡെമോ പോസ്റ്റുകൾ ഉൾപ്പെടെ",
+ "Nearby alerts (Android app, optional):": "സമീപ മുന്നറിയിപ്പുകൾ (Android ആപ്പ്, ഐച്ഛികം):",
+ "if you turn them on, your phone uses your location, also when the app is closed, to notice when you come near an area. This happens on your phone. We send it the texts for all areas and never receive your location. You can turn this off in the app at any time.": "ഇത് ഓണാക്കിയാൽ, നിങ്ങൾ ഒരു പ്രദേശത്തിനടുത്ത് എത്തുന്നത് അറിയാൻ ഫോൺ നിങ്ങളുടെ സ്ഥാനം ഉപയോഗിക്കും, ആപ്പ് അടച്ചിരിക്കുമ്പോഴും. ഇത് നിങ്ങളുടെ ഫോണിൽ തന്നെയാണ് നടക്കുന്നത്. എല്ലാ പ്രദേശങ്ങളുടെയും വിവരങ്ങൾ ഞങ്ങൾ ഫോണിലേക്ക് അയയ്ക്കുന്നു, നിങ്ങളുടെ സ്ഥാനം ഞങ്ങൾക്ക് ഒരിക്കലും ലഭിക്കില്ല. ആപ്പിൽ എപ്പോൾ വേണമെങ്കിലും ഇത് ഓഫാക്കാം."
 }

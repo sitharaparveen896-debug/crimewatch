@@ -1402,5 +1402,15 @@
  "Landmark": "जानी-मानी जगह",
  "Place of worship": "पूजा स्थल",
  "Road": "सड़क",
- "Bus stop": "बस स्टॉप"
+ "Bus stop": "बस स्टॉप",
+ "Nearby alerts": "आसपास के अलर्ट",
+ "On. You are told, with a sound, when you come near an area with reports or alerts.": "चालू है। रिपोर्ट या अलर्ट वाले इलाके के पास पहुँचने पर आवाज़ के साथ बताया जाएगा।",
+ "Get a notification with a sound when you come near an area with reports or alerts.": "रिपोर्ट या अलर्ट वाले इलाके के पास पहुँचने पर आवाज़ के साथ सूचना मिलेगी।",
+ "Change": "बदलें",
+ "See posts and safety advice": "पोस्ट और सुरक्षा सलाह देखें",
+ "You are near {}": "आप {} के पास हैं",
+ "Concern level: {}": "चिंता का स्तर: {}",
+ "includes demo posts": "डेमो पोस्ट सहित",
+ "Nearby alerts (Android app, optional):": "आसपास के अलर्ट (Android ऐप, वैकल्पिक):",
+ "if you turn them on, your phone uses your location, also when the app is closed, to notice when you come near an area. This happens on your phone. We send it the texts for all areas and never receive your location. You can turn this off in the app at any time.": "इसे चालू करने पर, आप किसी इलाके के पास पहुँचे हैं यह जानने के लिए फ़ोन आपकी जगह का इस्तेमाल करता है, ऐप बंद होने पर भी। यह आपके फ़ोन में ही होता है। हम सभी इलाकों की जानकारी फ़ोन पर भेजते हैं और आपकी जगह हमें कभी नहीं मिलती। आप ऐप में इसे कभी भी बंद कर सकते हैं।"
 }

@@ -11,6 +11,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { AlertCard } from "@/components/feed/AlertBanner";
 import { CategoryChip } from "@/components/feed/CategoryChip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { NearbyToggle } from "@/components/nearby/NearbyToggle";
 import { PushToggle } from "@/components/push/PushToggle";
 
 export const metadata: Metadata = {
@@ -154,6 +155,7 @@ export default function AlertsPage({ searchParams }: PageProps<"/alerts">) {
         </Suspense>
         <aside aria-label="Help and tips" className="min-w-0 space-y-4">
           <PushToggle />
+          <NearbyToggle />
           <Emergency />
           <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-tint" />}>
             <TipsPreview />

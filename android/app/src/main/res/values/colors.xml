@@ -3,4 +3,6 @@
     <color name="brand">#0F665C</color>
     <color name="status_bar">#A81522</color>
     <color name="navigation_bar">#FFFFFF</color>
+    <color name="ink">#10212B</color>
+    <color name="tint">#E8F0FB</color>
 </resources>

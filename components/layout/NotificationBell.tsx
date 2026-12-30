@@ -7,6 +7,7 @@ import { Bell } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { relativeTime } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/client";
+import { NearbyToggle } from "@/components/nearby/NearbyToggle";
 import { PushToggle } from "@/components/push/PushToggle";
 import { syncPush } from "@/components/push/push-client";
 import type { NotificationItem } from "@/lib/queries/notifications";
@@ -130,6 +131,7 @@ export function NotificationBell() {
         >
           <h2 className="card-title px-3 py-2 text-ink">Notifications</h2>
           <PushToggle className="mb-1" />
+          <NearbyToggle className="mb-1" />
           {items.length === 0 ? (
             <p className="px-3 pb-3 text-sm text-muted">{failed ? "Could not load notifications. Please try again." : feed ? "You are all caught up." : "Loading…"}</p>
           ) : (

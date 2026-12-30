@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_title">സമീപ മുന്നറിയിപ്പുകൾ</string>
+    <string name="nearby_about">പരിശോധിച്ച റിപ്പോർട്ടുകളോ സുരക്ഷാ മുന്നറിയിപ്പുകളോ ഉള്ള കൊച്ചിയിലെ ഒരു പ്രദേശത്തിനടുത്ത് എത്തുമ്പോൾ ശബ്ദത്തോടെ അറിയിപ്പ് ലഭിക്കും.</string>
+    <string name="nearby_location_use">ഇതിനായി CrimeWatch നിങ്ങളുടെ സ്ഥാനം ഉപയോഗിക്കുന്നു, ആപ്പ് അടച്ചിരിക്കുമ്പോഴും ഉപയോഗിക്കാത്തപ്പോഴും. നിങ്ങളുടെ സ്ഥാനം ഈ ഫോണിൽ തന്നെ തുടരും, ഞങ്ങൾക്ക് അയയ്ക്കില്ല.</string>
+    <string name="nearby_on">സമീപ മുന്നറിയിപ്പുകൾ ഓണാണ്.</string>
+    <string name="nearby_off">സമീപ മുന്നറിയിപ്പുകൾ ഓഫാണ്.</string>
+    <string name="nearby_turn_on">ഓണാക്കുക</string>
+    <string name="nearby_turn_off">ഓഫാക്കുക</string>
+    <string name="nearby_test">ശബ്ദം പരീക്ഷിക്കുക</string>
+    <string name="nearby_test_title">ഇതൊരു പരീക്ഷണമാണ്</string>
+    <string name="nearby_test_text">സമീപ മുന്നറിയിപ്പുകൾ ഇങ്ങനെ കാണുകയും കേൾക്കുകയും ചെയ്യും.</string>
+    <string name="nearby_not_now">ഇപ്പോൾ വേണ്ട</string>
+    <string name="nearby_open_app">CrimeWatch തുറക്കുക</string>
+    <string name="nearby_continue">തുടരുക</string>
+    <string name="nearby_settings">ഫോൺ ക്രമീകരണം തുറക്കുക</string>
+    <string name="nearby_always_title">ഒരു ഘട്ടം കൂടി</string>
+    <string name="nearby_always_text">ആപ്പ് അടച്ചിരിക്കുമ്പോൾ മുന്നറിയിപ്പ് നൽകാൻ Android-ന് നിങ്ങളുടെ അനുമതി വേണം. അടുത്ത സ്ക്രീനിൽ \"എല്ലായ്പ്പോഴും അനുവദിക്കുക\" (Allow all the time) തിരഞ്ഞെടുക്കുക.</string>
+    <string name="nearby_no_location">കൃത്യമായ സ്ഥാനം അനുവദിച്ചിട്ടില്ല. ഫോൺ ക്രമീകരണത്തിലെ അനുമതികളിൽ (Permissions) അനുവദിക്കുക.</string>
+    <string name="nearby_no_always">ആപ്പ് തുറന്നിരിക്കുമ്പോൾ മാത്രമാണ് സ്ഥാനം അനുവദിച്ചിരിക്കുന്നത്. ഫോൺ ക്രമീകരണത്തിൽ Permissions, Location, \"Allow all the time\" തിരഞ്ഞെടുക്കുക.</string>
+    <string name="nearby_no_notifications">അറിയിപ്പുകൾ തടഞ്ഞിരിക്കുന്നു. ഫോൺ ക്രമീകരണത്തിൽ ഈ ആപ്പിന് അനുവദിക്കുക.</string>
+    <string name="nearby_no_network">CrimeWatch-ലേക്ക് കണക്ഷനില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="nearby_location_off">ഫോണിൽ Location, Google Location Accuracy എന്നിവ ഓണാക്കി വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="nearby_failed">സമീപ മുന്നറിയിപ്പുകൾ ഓണാക്കാനായില്ല. ഈ ഫോണിൽ Google Play സേവനങ്ങൾ ഇല്ലായിരിക്കാം.</string>
+    <string name="nearby_wait">കാത്തിരിക്കുക…</string>
+    <string name="nearby_channel">റിപ്പോർട്ടുകളോ മുന്നറിയിപ്പുകളോ ഉള്ള പ്രദേശത്തിനടുത്ത് എത്തുമ്പോൾ</string>
+</resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CrimeWatch Kochi</string>
-    <string name="launcher_name">CrimeWatch</string>
+    <string name="app_name" translatable="false">CrimeWatch Kochi</string>
+    <string name="launcher_name" translatable="false">CrimeWatch</string>
     <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://crimewatch-two.vercel.app\"}}]</string>
 </resources>

@@ -1402,5 +1402,15 @@
  "Landmark": "முக்கிய இடம்",
  "Place of worship": "வழிபாட்டுத் தலம்",
  "Road": "சாலை",
- "Bus stop": "பேருந்து நிறுத்தம்"
+ "Bus stop": "பேருந்து நிறுத்தம்",
+ "Nearby alerts": "அருகிலுள்ள எச்சரிக்கைகள்",
+ "On. You are told, with a sound, when you come near an area with reports or alerts.": "இயக்கத்தில் உள்ளது. புகார்கள் அல்லது எச்சரிக்கைகள் உள்ள பகுதிக்கு அருகில் வரும்போது ஒலியுடன் தெரிவிக்கப்படும்.",
+ "Get a notification with a sound when you come near an area with reports or alerts.": "புகார்கள் அல்லது எச்சரிக்கைகள் உள்ள பகுதிக்கு அருகில் வரும்போது ஒலியுடன் அறிவிப்பு கிடைக்கும்.",
+ "Change": "மாற்று",
+ "See posts and safety advice": "பதிவுகளையும் பாதுகாப்பு ஆலோசனைகளையும் பார்",
+ "You are near {}": "நீங்கள் {} அருகில் இருக்கிறீர்கள்",
+ "Concern level: {}": "கவலை நிலை: {}",
+ "includes demo posts": "மாதிரிப் பதிவுகள் உட்பட",
+ "Nearby alerts (Android app, optional):": "அருகிலுள்ள எச்சரிக்கைகள் (Android செயலி, விருப்பத்தேர்வு):",
+ "if you turn them on, your phone uses your location, also when the app is closed, to notice when you come near an area. This happens on your phone. We send it the texts for all areas and never receive your location. You can turn this off in the app at any time.": "இதை இயக்கினால், நீங்கள் ஒரு பகுதிக்கு அருகில் வருவதை அறிய மொபைல் உங்கள் இருப்பிடத்தைப் பயன்படுத்தும், செயலி மூடியிருக்கும்போதும். இது உங்கள் மொபைலிலேயே நடக்கிறது. எல்லாப் பகுதிகளின் தகவல்களையும் மொபைலுக்கு அனுப்புகிறோம், உங்கள் இருப்பிடம் எங்களுக்கு ஒருபோதும் கிடைக்காது. செயலியில் எப்போது வேண்டுமானாலும் இதை நிறுத்தலாம்."
 }

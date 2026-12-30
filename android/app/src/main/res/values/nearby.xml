@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_title">Nearby alerts</string>
+    <string name="nearby_about">Get a notification with a sound when you come near an area in Kochi that has reviewed reports or safety alerts.</string>
+    <string name="nearby_location_use">CrimeWatch uses your location to do this, even when the app is closed or not in use. Your location stays on this phone and is never sent to us.</string>
+    <string name="nearby_on">Nearby alerts are on.</string>
+    <string name="nearby_off">Nearby alerts are off.</string>
+    <string name="nearby_turn_on">Turn on</string>
+    <string name="nearby_turn_off">Turn off</string>
+    <string name="nearby_test">Try the sound</string>
+    <string name="nearby_test_title">This is a test</string>
+    <string name="nearby_test_text">Nearby alerts will look and sound like this.</string>
+    <string name="nearby_not_now">Not now</string>
+    <string name="nearby_open_app">Open CrimeWatch</string>
+    <string name="nearby_continue">Continue</string>
+    <string name="nearby_settings">Open phone settings</string>
+    <string name="nearby_always_title">One more step</string>
+    <string name="nearby_always_text">To alert you while the app is closed, Android needs your permission. On the next screen, choose \"Allow all the time\".</string>
+    <string name="nearby_no_location">Precise location is not allowed. Allow it in the phone settings under Permissions.</string>
+    <string name="nearby_no_always">Location is allowed only while the app is open. In the phone settings, choose Permissions, Location, \"Allow all the time\".</string>
+    <string name="nearby_no_notifications">Notifications are blocked. Allow them for this app in the phone settings.</string>
+    <string name="nearby_no_network">No connection to CrimeWatch. Check your internet and try again.</string>
+    <string name="nearby_location_off">Turn on Location in your phone, including Google Location Accuracy, and try again.</string>
+    <string name="nearby_failed">Nearby alerts could not be turned on. This phone may not have Google Play services.</string>
+    <string name="nearby_wait">Please wait…</string>
+    <string name="nearby_channel">When you come near an area with reports or safety alerts</string>
+</resources>
