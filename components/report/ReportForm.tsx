@@ -11,6 +11,7 @@ import { shrinkImage } from "@/lib/shrink-image";
 import { FormField } from "@/components/ui/FormField";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { TrackingCode } from "@/components/ui/TrackingCode";
+import { LocationField, type ChosenPlace } from "@/components/report/LocationField";
 import { PinPicker } from "@/components/map/PinPicker";
 import { formatPin, nearestArea, parsePin, PIN_HANDOFF_KEY, roundPin, type Pin } from "@/lib/pin";
 
@@ -58,6 +59,8 @@ export function ReportForm({ categories, areas, user }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [pin, setPin] = useState<Pin | null>(null);
+  /** Name of a place typed and chosen in the location field; its pin goes with it. */
+  const [place, setPlace] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -86,7 +89,22 @@ export function ReportForm({ categories, areas, user }: Props) {
       return;
     }
     setPin(p);
+    setPlace(null);
     setValues((s) => ({ ...s, area: area.slug }));
+    setErrors((s) => omit(omit(s, "pin"), "area"));
+  }
+
+  function chooseArea(slug: string) {
+    if (place) setPin(null);
+    setPlace(null);
+    setValues((s) => ({ ...s, area: slug }));
+    setErrors((s) => omit(omit(s, "pin"), "area"));
+  }
+
+  function choosePlace(p: ChosenPlace) {
+    setPin(roundPin(p));
+    setPlace(p.name);
+    setValues((s) => ({ ...s, area: p.area }));
     setErrors((s) => omit(omit(s, "pin"), "area"));
   }
 
@@ -121,7 +139,7 @@ export function ReportForm({ categories, areas, user }: Props) {
     if (errors[k]) setErrors((s) => omit(s, k));
   };
 
-  const pick = (k: "category" | "area") => (v: string) => {
+  const pick = (k: "category") => (v: string) => {
     setValues((s) => ({ ...s, [k]: v }));
     if (errors[k]) setErrors((s) => omit(s, k));
   };
@@ -192,6 +210,7 @@ export function ReportForm({ categories, areas, user }: Props) {
     setValues(EMPTY);
     clearImage();
     setPin(null);
+    setPlace(null);
     setMapOpen(false);
     setErrors({});
     setFormError(null);
@@ -212,15 +231,7 @@ export function ReportForm({ categories, areas, user }: Props) {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <SelectField id="category" label="Type of concern" value={values.category} onChange={pick("category")} error={errors.category} options={categories.map((c) => ({ value: c.slug, label: c.name, colour: c.colour }))} placeholder="Choose a type" />
-        <SelectField
-          id="area"
-          label="Area"
-          value={values.area}
-          onChange={pick("area")}
-          error={errors.area}
-          options={areas.map((a) => ({ value: a.slug, label: a.name }))}
-          placeholder="Choose an area"
-        />
+        <LocationField id="area" label="Location" areas={areas} area={values.area} place={place} error={errors.area} onArea={chooseArea} onPlace={choosePlace} onClear={() => chooseArea("")} />
       </div>
 
       <div className="space-y-2">
@@ -239,7 +250,7 @@ export function ReportForm({ categories, areas, user }: Props) {
               It is rounded to about 100 m and shows on the public map if your report is published. Do not pin a home.
             </p>
             {pin && (
-              <button type="button" onClick={() => setPin(null)} className="min-h-11 shrink-0 px-2 font-semibold text-danger-ink">
+              <button type="button" onClick={() => (setPin(null), setPlace(null))} className="min-h-11 shrink-0 px-2 font-semibold text-danger-ink">
                 Remove
               </button>
             )}

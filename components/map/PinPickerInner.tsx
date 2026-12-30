@@ -21,6 +21,15 @@ function Recentre({ lat, lng }: Pin) {
   return null;
 }
 
+/** Moves the map to a pin that was set outside it, by choosing a place in the form. */
+function KeepInView({ lat, lng }: Pin) {
+  const map = useBaseMap()?.map;
+  useEffect(() => {
+    if (map && !map.getBounds().contains([lng, lat])) map.jumpTo({ center: [lng, lat] });
+  }, [map, lat, lng]);
+  return null;
+}
+
 export default function PinPickerInner({ pin, centre, onPick }: PinPickerProps) {
   return (
     <BaseMap
@@ -30,6 +39,7 @@ export default function PinPickerInner({ pin, centre, onPick }: PinPickerProps) 
       offlineNote="The map background could not be loaded (offline?). You can choose an area in the form instead."
     >
       {!pin && <Recentre lat={centre.lat} lng={centre.lng} />}
+      {pin && <KeepInView lat={pin.lat} lng={pin.lng} />}
       <DraftPin pin={pin} start={centre} onPick={onPick} />
     </BaseMap>
   );

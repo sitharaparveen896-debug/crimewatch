@@ -103,10 +103,18 @@ function fuzzy(term: string, word: string): number {
   return 0;
 }
 
+/** Lists that stay the same between searches are split into words once. */
+const split = new WeakMap<SearchField, string[]>();
+function wordsOf(f: SearchField): string[] {
+  let w = split.get(f);
+  if (!w) split.set(f, (w = words(f.text)));
+  return w;
+}
+
 export function search<T>(q: string, items: { item: T; fields: SearchField[] }[]): SearchResult<T> {
   const terms = searchTerms(q);
   if (!terms.length || !items.length) return { hits: [], partial: false, corrected: null };
-  const docs = items.map(({ item, fields }) => ({ item, fields: fields.map((f) => ({ weight: f.weight, words: words(f.text) })) }));
+  const docs = items.map(({ item, fields }) => ({ item, fields: fields.map((f) => ({ weight: f.weight, words: wordsOf(f) })) }));
   const vocabulary = new Set(docs.flatMap((d) => d.fields.flatMap((f) => f.words)));
 
   const fixes = new Map<string, string>();
