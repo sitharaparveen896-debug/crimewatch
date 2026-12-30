@@ -69,7 +69,8 @@ export function BaseMap({ centre, zoom, bounds, label, offlineNote, className = 
     }
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
-    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    // On phones on the left, because the SOS and assistant buttons float on the right.
+      map.addControl(new NavigationControl({ showCompass: false }), window.matchMedia("(max-width: 1023px)").matches ? "top-left" : "top-right");
 
     let loaded = false;
     map.on("style.load", () => {

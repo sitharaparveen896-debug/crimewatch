@@ -7,7 +7,7 @@
     <string name="nearby_off">Nearby alerts are off.</string>
     <string name="nearby_turn_on">Turn on</string>
     <string name="nearby_turn_off">Turn off</string>
-    <string name="nearby_test">Try the sound</string>
+    <string name="nearby_test">Try the sounds</string>
     <string name="nearby_test_title">This is a test</string>
     <string name="nearby_test_text">Nearby alerts will look and sound like this.</string>
     <string name="nearby_not_now">Not now</string>
@@ -24,4 +24,8 @@
     <string name="nearby_failed">Nearby alerts could not be turned on. This phone may not have Google Play services.</string>
     <string name="nearby_wait">Please wait…</string>
     <string name="nearby_channel">When you come near an area with reports or safety alerts</string>
+    <string name="nearby_level_low">Low concern</string>
+    <string name="nearby_level_moderate">Moderate concern</string>
+    <string name="nearby_level_high">High concern</string>
+    <string name="nearby_level_critical">Critical concern</string>
 </resources>

@@ -7,7 +7,7 @@
     <string name="nearby_off">அருகிலுள்ள எச்சரிக்கைகள் நிறுத்தப்பட்டுள்ளன.</string>
     <string name="nearby_turn_on">இயக்கு</string>
     <string name="nearby_turn_off">நிறுத்து</string>
-    <string name="nearby_test">ஒலியைச் சோதி</string>
+    <string name="nearby_test">ஒலிகளைச் சோதித்துப் பார்</string>
     <string name="nearby_test_title">இது ஒரு சோதனை</string>
     <string name="nearby_test_text">அருகிலுள்ள எச்சரிக்கைகள் இப்படித்தான் தோன்றும், ஒலிக்கும்.</string>
     <string name="nearby_not_now">இப்போது வேண்டாம்</string>
@@ -24,4 +24,8 @@
     <string name="nearby_failed">அருகிலுள்ள எச்சரிக்கைகளை இயக்க முடியவில்லை. இந்த மொபைலில் Google Play சேவைகள் இல்லாமல் இருக்கலாம்.</string>
     <string name="nearby_wait">காத்திருக்கவும்…</string>
     <string name="nearby_channel">புகார்கள் அல்லது எச்சரிக்கைகள் உள்ள பகுதிக்கு அருகில் வரும்போது</string>
+    <string name="nearby_level_low">கவலை: குறைவு</string>
+    <string name="nearby_level_moderate">கவலை: மிதம்</string>
+    <string name="nearby_level_high">கவலை: அதிகம்</string>
+    <string name="nearby_level_critical">கவலை: தீவிரம்</string>
 </resources>

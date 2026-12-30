@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { getConcernThresholds } from "@/lib/concern";
-import { CONCERN_META, PUBLIC_STATUSES } from "@/lib/constants";
+import { CONCERN_META, PUBLIC_STATUSES, type ConcernLevel } from "@/lib/constants";
 import { translatorFor } from "@/lib/i18n/server";
 import { getAreasOverview } from "@/lib/queries/areas";
 
@@ -17,6 +17,8 @@ export interface NearbyArea {
   radius: number;
   /** False when there is nothing to tell: no reviewed report and no alert. */
   worth: boolean;
+  /** Decides the colour and the sound. */
+  level: ConcernLevel;
   /** Changes when a new alert starts, so that one is told even if the area was mentioned recently. */
   mark: string;
   title: string;
@@ -54,6 +56,7 @@ export async function getNearby(lang: string): Promise<NearbyArea[]> {
       lng: a.lng,
       radius: a.radius + MARGIN_METRES,
       worth: a.count > 0 || alerts.length > 0,
+      level: a.level,
       mark: [...a.alertIds].sort().join(","),
       title: t(`You are near ${a.name}`),
       text: lines.join("\n"),

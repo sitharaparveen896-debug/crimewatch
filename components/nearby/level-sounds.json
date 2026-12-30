@@ -1,0 +1,6 @@
+{
+  "LOW": { "wave": "triangle", "gain": 0.5, "gap": 0.24, "length": 0.5, "notes": [523, 659] },
+  "MODERATE": { "wave": "triangle", "gain": 0.6, "gap": 0.18, "length": 0.42, "notes": [659, 988, 659, 988] },
+  "HIGH": { "wave": "square", "gain": 0.3, "gap": 0.15, "length": 0.2, "notes": [988, 1319, 988, 1319, 988, 1319] },
+  "CRITICAL": { "wave": "square", "gain": 0.35, "gap": 0.26, "length": 0.27, "notes": [1245, 831, 1245, 831, 1245, 831, 1245, 831] }
+}

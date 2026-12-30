@@ -47,7 +47,15 @@ public final class NearbyActivity extends Activity {
             if (Nearby.isLanguage(lang)) Nearby.prefs(this).edit().putString("lang", lang).apply();
         }
         test.setOnClickListener(v -> {
-            if (!Nearby.show(this, "test", getString(R.string.nearby_test_title), getString(R.string.nearby_test_text), Nearby.HOST + "/alerts")) say(R.string.nearby_no_notifications);
+            NearbyRules.Level[] levels = NearbyRules.Level.values();
+            CharSequence[] names = new CharSequence[levels.length];
+            for (int i = 0; i < levels.length; i++) names[i] = getString(Nearby.name(levels[i]));
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.nearby_test)
+                    .setItems(names, (d, i) -> {
+                        if (!Nearby.show(this, levels[i], "test", getString(R.string.nearby_test_title), getString(R.string.nearby_test_text), Nearby.HOST + "/alerts")) say(R.string.nearby_no_notifications);
+                    })
+                    .show();
         });
         close.setOnClickListener(v -> leave());
         draw();

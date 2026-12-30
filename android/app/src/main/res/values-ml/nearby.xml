@@ -7,7 +7,7 @@
     <string name="nearby_off">സമീപ മുന്നറിയിപ്പുകൾ ഓഫാണ്.</string>
     <string name="nearby_turn_on">ഓണാക്കുക</string>
     <string name="nearby_turn_off">ഓഫാക്കുക</string>
-    <string name="nearby_test">ശബ്ദം പരീക്ഷിക്കുക</string>
+    <string name="nearby_test">ശബ്ദങ്ങൾ പരീക്ഷിക്കുക</string>
     <string name="nearby_test_title">ഇതൊരു പരീക്ഷണമാണ്</string>
     <string name="nearby_test_text">സമീപ മുന്നറിയിപ്പുകൾ ഇങ്ങനെ കാണുകയും കേൾക്കുകയും ചെയ്യും.</string>
     <string name="nearby_not_now">ഇപ്പോൾ വേണ്ട</string>
@@ -24,4 +24,8 @@
     <string name="nearby_failed">സമീപ മുന്നറിയിപ്പുകൾ ഓണാക്കാനായില്ല. ഈ ഫോണിൽ Google Play സേവനങ്ങൾ ഇല്ലായിരിക്കാം.</string>
     <string name="nearby_wait">കാത്തിരിക്കുക…</string>
     <string name="nearby_channel">റിപ്പോർട്ടുകളോ മുന്നറിയിപ്പുകളോ ഉള്ള പ്രദേശത്തിനടുത്ത് എത്തുമ്പോൾ</string>
+    <string name="nearby_level_low">ആശങ്ക: കുറവ്</string>
+    <string name="nearby_level_moderate">ആശങ്ക: മിതം</string>
+    <string name="nearby_level_high">ആശങ്ക: ഉയർന്നത്</string>
+    <string name="nearby_level_critical">ആശങ്ക: ഗുരുതരം</string>
 </resources>

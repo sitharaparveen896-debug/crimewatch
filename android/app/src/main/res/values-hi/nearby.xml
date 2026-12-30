@@ -7,7 +7,7 @@
     <string name="nearby_off">आसपास के अलर्ट बंद हैं।</string>
     <string name="nearby_turn_on">चालू करें</string>
     <string name="nearby_turn_off">बंद करें</string>
-    <string name="nearby_test">आवाज़ जाँचें</string>
+    <string name="nearby_test">आवाज़ें आज़माएँ</string>
     <string name="nearby_test_title">यह एक जाँच है</string>
     <string name="nearby_test_text">आसपास के अलर्ट ऐसे ही दिखेंगे और सुनाई देंगे।</string>
     <string name="nearby_not_now">अभी नहीं</string>
@@ -24,4 +24,8 @@
     <string name="nearby_failed">आसपास के अलर्ट चालू नहीं हो सके। हो सकता है इस फ़ोन में Google Play services न हो।</string>
     <string name="nearby_wait">कृपया रुकें…</string>
     <string name="nearby_channel">रिपोर्ट या अलर्ट वाले इलाके के पास पहुँचने पर</string>
+    <string name="nearby_level_low">चिंता: कम</string>
+    <string name="nearby_level_moderate">चिंता: मध्यम</string>
+    <string name="nearby_level_high">चिंता: अधिक</string>
+    <string name="nearby_level_critical">चिंता: गंभीर</string>
 </resources>

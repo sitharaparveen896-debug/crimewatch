@@ -9,6 +9,7 @@ type AppState = "browser" | "off" | "on";
 const KEY = "cw-app-nearby";
 const PACKAGE = "app.vercel.crimewatch_two.twa";
 const listeners = new Set<() => void>();
+const VERSION_KEY = "cw-app-version";
 let state: AppState | null = null;
 
 function read(): AppState {
@@ -29,6 +30,7 @@ export function readLaunch() {
   state = url.searchParams.get("nearby") === "1" ? "on" : "off";
   try {
     sessionStorage.setItem(KEY, state);
+    sessionStorage.setItem(VERSION_KEY, String(Number(url.searchParams.get("app")) || 0));
   } catch {
     /* storage blocked: it holds until the page is reloaded */
   }
@@ -36,6 +38,16 @@ export function readLaunch() {
   url.searchParams.delete("nearby");
   window.history.replaceState(window.history.state, "", url);
   listeners.forEach((l) => l());
+}
+
+/** From this version on, the app shows "near-…" notifications of the site in the colour and sound of the level. */
+const LEVELS_VERSION = 4;
+export function appShowsLevels(): boolean {
+  try {
+    return Number(sessionStorage.getItem(VERSION_KEY)) >= LEVELS_VERSION;
+  } catch {
+    return false;
+  }
 }
 
 const subscribe = (l: () => void) => {

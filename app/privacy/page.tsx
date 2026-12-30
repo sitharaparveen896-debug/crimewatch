@@ -32,6 +32,9 @@ export default function PrivacyPage() {
             <strong>Nearby alerts (Android app, optional):</strong> if you turn them on, your phone uses your location, also when the app is closed, to notice when you come near an area. This happens on your phone. We send it the texts for all areas and never receive your location. You can turn this off in the app at any time.
           </li>
           <li>
+            <strong>Emergency SOS (optional):</strong> your location and your trusted contacts stay on your device and are never sent to us. When you share your location, it goes through WhatsApp or SMS to the people you choose.
+          </li>
+          <li>
             <strong>Safety assistant (optional):</strong> we use your question and the area you choose to answer you, and we do not save them. If you use your location, the nearest area is found on your device and only its name is sent to us.
           </li>
           <li>

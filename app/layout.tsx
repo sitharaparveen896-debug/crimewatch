@@ -14,6 +14,7 @@ import { LiveTicker, LiveTickerSkeleton } from "@/components/layout/LiveTicker";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Assistant } from "@/components/assistant/Assistant";
+import { SosButton } from "@/components/sos/SosButton";
 import { NearbyWatcher } from "@/components/nearby/NearbyWatcher";
 import { LanguageBoot, LanguageEffects } from "@/components/layout/LanguageSwitcher";
 
@@ -62,6 +63,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
           <SiteFooter />
           <BottomNav />
           <Assistant />
+          <SosButton />
           <NearbyWatcher />
           <Suspense fallback={null}>
             <LanguageEffects />

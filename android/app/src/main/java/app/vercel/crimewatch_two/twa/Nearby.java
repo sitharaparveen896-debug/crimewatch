@@ -13,6 +13,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
@@ -52,7 +55,8 @@ import java.util.concurrent.TimeoutException;
 final class Nearby {
     static final String HOST = "https://" + BuildConfig.SITE_HOST;
     private static final String TAG = "Nearby";
-    private static final String CHANNEL = "nearby";
+    /** Up to version 1.2.0 there was one kind for all levels. */
+    private static final String OLD_CHANNEL = "nearby";
     private static final int JOB = 1;
     private static final int LIMIT_BYTES = 512 * 1024;
     /** One at a time, so turning on, turning off and refreshing never overlap. */
@@ -143,7 +147,7 @@ final class Nearby {
             String slug = a.getString("slug");
             float radius = (float) a.getDouble("radius");
             if (!slug.matches("[a-z0-9-]{1,60}") || radius <= 0) continue;
-            out.add(new NearbyRules.Area(slug, a.getDouble("lat"), a.getDouble("lng"), radius, a.getBoolean("worth"), a.getString("mark"), a.getString("title"), a.getString("text")));
+            out.add(new NearbyRules.Area(slug, a.getDouble("lat"), a.getDouble("lng"), radius, a.getBoolean("worth"), NearbyRules.Level.of(a.optString("level")), a.getString("mark"), a.getString("title"), a.getString("text")));
         }
         return out;
     }
@@ -239,38 +243,90 @@ final class Nearby {
         long now = System.currentTimeMillis();
         NearbyRules.Area a = NearbyRules.choose(areas, slugs, lat, lng, before, now);
         if (a == null) return;
-        if (show(c, a.slug, a.title, a.text, HOST + "/areas/" + a.slug)) told(c).edit().putString(a.slug, NearbyRules.told(a, now)).apply();
+        if (show(c, a.level, a.slug, a.title, a.text, HOST + "/areas/" + a.slug)) told(c).edit().putString(a.slug, NearbyRules.told(a, now)).apply();
     }
 
-    static void createChannel(Context c) {
-        NotificationChannel channel = new NotificationChannel(CHANNEL, c.getString(R.string.nearby_title), NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription(c.getString(R.string.nearby_channel));
-        channel.setSound(
-                // By name, because the number of a resource can change between versions.
-                Uri.parse("android.resource://" + c.getPackageName() + "/raw/nearby"),
-                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-        channel.enableVibration(true);
-        channel.setVibrationPattern(new long[] {0, 180, 120, 180});
-        c.getSystemService(NotificationManager.class).createNotificationChannel(channel);
+    /** The open site noticed an area. False when the notification is not about an area. */
+    static boolean tellFromSite(Context c, String tag) {
+        String slug = NearbyRules.areaOf(tag);
+        if (slug == null || !isOn(c)) return false;
+        for (NearbyRules.Area a : saved(c)) {
+            if (!a.slug.equals(slug)) continue;
+            run(() -> {
+                long now = System.currentTimeMillis();
+                if (NearbyRules.toldThisMoment(told(c).getString(slug, null), now)) return;
+                if (show(c, a.level, a.slug, a.title, a.text, HOST + "/areas/" + a.slug)) told(c).edit().putString(a.slug, NearbyRules.told(a, now)).apply();
+            });
+            return true;
+        }
+        return false;
     }
 
-    /** False when notifications are switched off, for the app or for this kind. */
-    static boolean maySend(Context c) {
-        createChannel(c);
+    static int name(NearbyRules.Level level) {
+        switch (level) {
+            case CRITICAL: return R.string.nearby_level_critical;
+            case HIGH: return R.string.nearby_level_high;
+            case MODERATE: return R.string.nearby_level_moderate;
+            default: return R.string.nearby_level_low;
+        }
+    }
+
+    /** One kind of notification for each level, because Android ties the sound to the kind. */
+    static void createChannels(Context c) {
         NotificationManager manager = c.getSystemService(NotificationManager.class);
-        NotificationChannel channel = manager.getNotificationChannel(CHANNEL);
-        return manager.areNotificationsEnabled() && channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
+        manager.deleteNotificationChannel(OLD_CHANNEL);
+        for (NearbyRules.Level level : NearbyRules.Level.values()) {
+            NotificationChannel channel = new NotificationChannel(level.id(), c.getString(R.string.nearby_title) + ": " + c.getString(name(level)), NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription(c.getString(R.string.nearby_channel));
+            channel.setSound(
+                    // By name, because the number of a resource can change between versions.
+                    Uri.parse("android.resource://" + c.getPackageName() + "/raw/" + level.id()),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            channel.enableVibration(true);
+            channel.setVibrationPattern(level.pattern());
+            channel.enableLights(true);
+            channel.setLightColor(level.colour);
+            manager.createNotificationChannel(channel);
+        }
     }
 
-    static boolean show(Context c, String tag, String title, String text, String url) {
+    /** False when notifications are switched off for the app. */
+    static boolean maySend(Context c) {
+        createChannels(c);
+        return c.getSystemService(NotificationManager.class).areNotificationsEnabled();
+    }
+
+    private static boolean maySend(Context c, NearbyRules.Level level) {
         if (!maySend(c)) return false;
+        NotificationChannel channel = c.getSystemService(NotificationManager.class).getNotificationChannel(level.id());
+        return channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
+    }
+
+    /** A round sign in the colour of the level, beside the text. */
+    private static Bitmap sign(NearbyRules.Level level) {
+        int size = 192;
+        Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(level.colour);
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, p);
+        p.setColor(0xFF06141D);
+        canvas.drawRoundRect(84, 40, 108, 116, 12, 12, p);
+        canvas.drawCircle(size / 2f, 142, 14, p);
+        return b;
+    }
+
+    static boolean show(Context c, NearbyRules.Level level, String tag, String title, String text, String url) {
+        if (!maySend(c, level)) return false;
         Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(url), c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        Notification n = new Notification.Builder(c, CHANNEL)
+        Notification n = new Notification.Builder(c, level.id())
                 .setSmallIcon(R.drawable.ic_notification)
-                .setColor(c.getColor(R.color.status_bar))
+                .setLargeIcon(sign(level))
+                .setColor(level.colour)
                 .setContentTitle(title)
                 .setContentText(text.replace("\n", " · "))
                 .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setSubText(c.getString(name(level)))
                 .setCategory(Notification.CATEGORY_RECOMMENDATION)
                 .setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(c, tag.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
