@@ -13,6 +13,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { LiveTicker, LiveTickerSkeleton } from "@/components/layout/LiveTicker";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { Assistant } from "@/components/assistant/Assistant";
 import { NearbyWatcher } from "@/components/nearby/NearbyWatcher";
 import { LanguageBoot, LanguageEffects } from "@/components/layout/LanguageSwitcher";
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
           {modal}
           <SiteFooter />
           <BottomNav />
+          <Assistant />
           <NearbyWatcher />
           <Suspense fallback={null}>
             <LanguageEffects />

@@ -11,6 +11,6 @@ const all = Object.values(byLocale);
 export const translatorFor = (locale: string): Translate => byLocale[locale] ?? ((s) => s);
 
 /** The known translations of a text, so a search in Malayalam, Tamil or Hindi finds English posts. */
-export function translationsOf(text: string): string {
-  return all.map((t) => t(text, true)).filter((s) => s !== text).join(" ");
+export function translationsOf(text: string, between = " "): string {
+  return all.map((t) => t(text, true)).filter((s) => s !== text).join(between);
 }

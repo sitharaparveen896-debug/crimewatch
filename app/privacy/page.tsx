@@ -32,6 +32,9 @@ export default function PrivacyPage() {
             <strong>Nearby alerts (Android app, optional):</strong> if you turn them on, your phone uses your location, also when the app is closed, to notice when you come near an area. This happens on your phone. We send it the texts for all areas and never receive your location. You can turn this off in the app at any time.
           </li>
           <li>
+            <strong>Safety assistant (optional):</strong> we use your question and the area you choose to answer you, and we do not save them. If you use your location, the nearest area is found on your device and only its name is sent to us.
+          </li>
+          <li>
             <strong>Phone notifications (optional):</strong> if you turn them on, we store the address your browser gives us for sending them, and your language. They pass encrypted through your browser&apos;s
             push service, such as Google, Apple, Mozilla or Microsoft. Turning them off deletes the address.
           </li>
@@ -82,6 +85,9 @@ export default function PrivacyPage() {
           <li>
             <strong>Sent to Claude:</strong> only the text needed for analysis. That means the report title and description with its category and area name, the text of a
             comment, and, for area insights, the already-reviewed public summaries.
+          </li>
+          <li>
+            <strong>Safety assistant:</strong> if Claude is set up, your question, the last few messages of the chat and the reviewed information about the area are sent to it. Phone numbers, email addresses and house numbers that we recognise are removed first. Otherwise you get prepared answers from this website.
           </li>
           <li>
             <strong>Never sent:</strong> account names, emails, passwords, contact details, IP addresses, tracking codes or images.

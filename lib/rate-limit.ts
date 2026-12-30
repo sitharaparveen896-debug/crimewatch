@@ -40,6 +40,10 @@ export const RATE_RULES = {
   picture: { limit: 20, windowMs: 60 * 60 * 1000 },
   push: { limit: 30, windowMs: 60 * 60 * 1000 },
   pushGlobal: { limit: 1000, windowMs: 60 * 60 * 1000 },
+  assistant: { limit: 30, windowMs: 10 * 60 * 1000 },
+  assistantGlobal: { limit: 2000, windowMs: 10 * 60 * 1000 },
+  /** Caps what the assistant can cost per day when a Claude key is set. */
+  assistantClaude: { limit: 500, windowMs: 24 * 60 * 60 * 1000 },
   resubmit: { limit: 5, windowMs: 60 * 60 * 1000 },
 } satisfies Record<string, RateRule>;
 

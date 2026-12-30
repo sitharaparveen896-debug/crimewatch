@@ -3,11 +3,12 @@
 import { FormAlert } from "@/components/ui/FormAlert";
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, Copy, ImagePlus, MapPin, ShieldAlert, X } from "lucide-react";
+import { AlertTriangle, Camera, Check, Copy, ImagePlus, MapPin, ShieldAlert, X } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { localModerate } from "@/lib/ai/local";
 import { ACCEPTED_IMAGE_EXT, ACCEPTED_IMAGE_TYPES, reportSchema } from "@/lib/validation-report";
 import { shrinkImage } from "@/lib/shrink-image";
+import { CameraDialog } from "@/components/report/CameraDialog";
 import { FormField } from "@/components/ui/FormField";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { TrackingCode } from "@/components/ui/TrackingCode";
@@ -63,7 +64,6 @@ export function ReportForm({ categories, areas, user }: Props) {
   const [place, setPlace] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
 
   // The preview object URL is created in the event handler and revoked when replaced or on unmount.
@@ -144,20 +144,16 @@ export function ReportForm({ categories, areas, user }: Props) {
     if (errors[k]) setErrors((s) => omit(s, k));
   };
 
-  async function onPickImage(e: ChangeEvent<HTMLInputElement>) {
-    const input = e.target;
-    const file = input.files?.[0] ?? null;
+  /** A photo from the gallery or the camera. */
+  async function onPickImage(file: File) {
     setErrors((s) => omit(s, "image"));
-    if (!file) return;
     if (!(ACCEPTED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
       setErrors((s) => ({ ...s, image: "Only JPG, PNG or WebP images are accepted." }));
-      input.value = "";
       return;
     }
     const ready = await shrinkImage(file);
     if (ready.size > MAX_SEND_BYTES) {
       setErrors((s) => ({ ...s, image: `This image is ${(ready.size / 1024 / 1024).toFixed(1)} MB. Please choose one under 4 MB.` }));
-      input.value = "";
       return;
     }
     showImage(ready);
@@ -165,7 +161,6 @@ export function ReportForm({ categories, areas, user }: Props) {
 
   function clearImage() {
     showImage(null);
-    if (fileInput.current) fileInput.current.value = "";
   }
 
   async function onSubmit(e: FormEvent) {
@@ -294,7 +289,7 @@ export function ReportForm({ categories, areas, user }: Props) {
         </div>
       )}
 
-      <ImagePicker inputRef={fileInput} file={image} preview={preview} error={errors.image} onPick={onPickImage} onClear={clearImage} />
+      <ImagePicker file={image} preview={preview} error={errors.image} onPick={onPickImage} onClear={clearImage} />
 
       <details className="rounded-2xl bg-tint p-4 ring-1 ring-edge" open={Boolean(errors.observedAt || errors.contact) || undefined}>
         <summary className="cursor-pointer text-sm font-semibold text-brand">Add more details (optional)</summary>
@@ -419,22 +414,32 @@ function SelectField({ id, label, error, ...rest }: { id: string; label: string;
   );
 }
 
+const PHOTO_BUTTON =
+  "flex min-h-24 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-edge-strong bg-surface p-3 text-center text-base leading-snug hover:border-brand/40 focus-within:border-brand/40 focus-within:ring-2 focus-within:ring-brand/40";
+
 function ImagePicker({
-  inputRef,
   file,
   preview,
   error,
   onPick,
   onClear,
 }: {
-  inputRef: React.RefObject<HTMLInputElement | null>;
   file: File | null;
   preview: string | null;
   error?: string;
-  onPick: (e: ChangeEvent<HTMLInputElement>) => void;
+  onPick: (file: File) => void;
   onClear: () => void;
 }) {
   const hintId = useId();
+  const camera = useRef<HTMLInputElement>(null);
+  const [filming, setFilming] = useState(false);
+  const picked = (e: ChangeEvent<HTMLInputElement>) => {
+    const chosen = e.target.files?.[0];
+    e.target.value = ""; // the same photo can be chosen again
+    if (chosen) onPick(chosen);
+  };
+  // Phones and tablets have a good camera app; computers get a small camera window.
+  const openCamera = () => (window.matchMedia("(pointer: coarse)").matches ? camera.current?.click() : setFilming(true));
   return (
     <div>
       <span className="label" id={`${hintId}-label`}>
@@ -453,23 +458,33 @@ function ImagePicker({
           </button>
         </div>
       ) : (
-        <label
-          className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-edge-strong bg-surface p-4 text-center text-sm text-muted hover:border-brand/40 focus-within:border-brand/40 focus-within:ring-2 focus-within:ring-brand/40"
-          aria-invalid={error ? true : undefined}
-        >
-          <ImagePlus aria-hidden className="size-6 text-faint" />
-          <span className="font-semibold text-ink">Add a photo</span>
-          <span className="text-xs text-muted">JPG, PNG or WebP. Large photos are made smaller.</span>
-          <input
-            ref={inputRef}
-            type="file"
-            accept={ACCEPTED_IMAGE_EXT}
-            onChange={onPick}
-            className="sr-only"
-            aria-labelledby={`${hintId}-label`}
-            aria-describedby={[`${hintId}-hint`, error ? `${hintId}-error` : null].filter(Boolean).join(" ")}
-          />
-        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={openCamera} className={PHOTO_BUTTON}>
+            <Camera aria-hidden className="size-6 shrink-0 text-[#cf1f6f]" />
+            <span className="font-semibold text-ink">Take a photo</span>
+          </button>
+          <label className={PHOTO_BUTTON}>
+            <ImagePlus aria-hidden className="size-6 shrink-0 text-[#cf1f6f]" />
+            <span className="font-semibold text-ink">Choose from gallery</span>
+            <input
+              type="file"
+              accept={ACCEPTED_IMAGE_EXT}
+              onChange={picked}
+              className="sr-only"
+              aria-describedby={[`${hintId}-hint`, error ? `${hintId}-error` : null].filter(Boolean).join(" ")}
+            />
+          </label>
+          <input ref={camera} type="file" accept="image/*" capture="environment" onChange={picked} className="hidden" aria-hidden tabIndex={-1} />
+          {filming && (
+            <CameraDialog
+              onClose={() => setFilming(false)}
+              onPhoto={(photo) => {
+                setFilming(false);
+                onPick(photo);
+              }}
+            />
+          )}
+        </div>
       )}
       <p id={`${hintId}-hint`} className="mt-1 text-xs text-muted">
         Photo metadata such as GPS location is removed when you upload. Avoid faces, number plates and house fronts.

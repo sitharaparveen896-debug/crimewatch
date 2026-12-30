@@ -10,6 +10,7 @@ import { getAreaDetail, MAP_WINDOWS, parseMapFilters } from "@/lib/queries/areas
 import { getFeed, parseFeedFilters } from "@/lib/queries/feed";
 import { CONCERN_META } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { AskAboutArea } from "@/components/assistant/AskAboutArea";
 import { AreaMiniMap } from "@/components/map/AreaMiniMap";
 import { ConcernBadge, ConcernLegend } from "@/components/map/ConcernBadge";
 import { CategoryIcon } from "@/components/feed/CategoryIcon";
@@ -183,6 +184,7 @@ async function AreaOverview({ params, searchParams }: { params: PageProps<"/area
                   </li>
                 ))}
             </ul>
+            <AskAboutArea slug={area.slug} />
             <Link href="/report" className="btn btn-secondary w-full">
               Report a concern in {area.name}
             </Link>
