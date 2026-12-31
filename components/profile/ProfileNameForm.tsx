@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
-import { nicknameSchema, profileSchema } from "@/lib/validation";
+import { nicknameSchema, phoneSchema, profileSchema } from "@/lib/validation";
 import { FormField } from "@/components/ui/FormField";
 import { useToast } from "@/components/ui/Toast";
 
@@ -19,7 +19,17 @@ const KINDS = {
     schema: nicknameSchema,
     done: "Nickname changed.",
   },
-  name: { label: "Name (private)", note: "Only you and the moderators see this.", hint: undefined, max: 60, url: "/api/me", method: "PATCH", schema: profileSchema, done: "Name changed." },
+  phone: {
+    label: "Phone number (optional)",
+    note: "Only sent with an SOS, so that the police, admins and your trusted contacts can call you.",
+    hint: "Leave it empty to remove it.",
+    max: 24,
+    url: "/api/me/phone",
+    method: "PUT",
+    schema: phoneSchema,
+    done: "Phone number saved.",
+  },
+  name: { label: "Name (private)", note: "Only you, the moderators and people you alert see this.", hint: undefined, max: 60, url: "/api/me", method: "PATCH", schema: profileSchema, done: "Name changed." },
 } as const;
 
 /** Shows the nickname or the private name, with an Edit button that opens the field. */

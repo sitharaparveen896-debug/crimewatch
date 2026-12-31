@@ -11,6 +11,7 @@ import android.widget.RemoteViews;
 
 /**
  * The SOS button that stays in the notification bar, also on the lock screen. It makes no sound.
+ * One press opens the site with ?sos=1, which sends the alert by itself after 3 seconds.
  * From Android 14 on a person can swipe any notification away; then it is put back at once. It can be
  * switched off in the phone's settings, under the notifications of this app.
  */

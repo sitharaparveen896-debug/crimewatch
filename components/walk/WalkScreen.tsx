@@ -1,14 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { BatteryWarning, Check, Copy, Footprints, Minus, Plus, Send, Share2, ShieldAlert, Siren, Timer } from "lucide-react";
+import { useRef, useState } from "react";
+import { BatteryWarning, Check, Copy, Footprints, LocateFixed, Minus, Plus, Send, Share2, ShieldAlert, Siren, Timer } from "lucide-react";
+import { sendWalkTo, useAccounts, type Accounts } from "@/components/contacts/contacts-client";
+import { PhoneContacts } from "@/components/contacts/PhoneContacts";
+import { TrustedAccounts } from "@/components/contacts/TrustedAccounts";
 import { LocationField } from "@/components/report/LocationField";
 import { openSos } from "@/components/sos/open";
+import { endSos } from "@/components/sos/sos-store";
 import { useToast } from "@/components/ui/Toast";
 import { findMe, findRoute, LOCATION_OFF } from "@/components/walk/directions";
 import { changeWalk, createShare, liveLink, sendView, setSignal, setWalk, TAB, useNow, useSignal, useWalk } from "@/components/walk/walk-store";
 import { WalkMap } from "@/components/walk/WalkMap";
 import type { WalkArea } from "@/components/walk/WalkMapInner";
+import { apiFetch } from "@/lib/api-client";
 import { CONCERN_META } from "@/lib/constants";
 import { useT } from "@/lib/i18n/client";
 import { nearestArea, type Pin } from "@/lib/pin";
@@ -26,57 +31,104 @@ export default function WalkScreen({ areas }: { areas: WalkArea[] }) {
 
 /* ---- Before the walk ---- */
 
+/** A place that was chosen. `place` is false for an area, whose name is translated. */
+interface Spot extends Pin {
+  name: string;
+  place: boolean;
+  area: string;
+}
+/** `fix` is set when the start is the phone's own location. */
+type Start = Spot & { fix?: Fix };
+const HERE = "My current location";
+
 function Plan({ areas }: { areas: WalkArea[] }) {
-  const [area, setArea] = useState("");
-  const [dest, setDest] = useState<(Pin & { name: string; place: boolean }) | null>(null);
-  const [me, setMe] = useState<Fix | null>(null);
+  const t = useT();
+  const [from, setFrom] = useState<Start | null>(null);
+  const [dest, setDest] = useState<Spot | null>(null);
+  /** What a tap on the map sets. */
+  const [target, setTarget] = useState<"from" | "to">("to");
+  /** Counts choices made outside the fields, so that half-typed text goes away. */
+  const [taps, setTaps] = useState(0);
   const [route, setRoute] = useState<WalkRoute | null>(null);
   const [minutes, setMinutes] = useState(30);
-  const [busy, setBusy] = useState<"location" | "route" | "start" | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [routing, setRouting] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string[] | null>(null);
   const toast = useToast();
   const now = useNow();
+  // The newest choice always counts: an older search that ends later is ignored.
+  const latest = useRef({ from: null as Start | null, dest: null as Spot | null, search: 0, route: 0 });
 
-  async function choose(next: Pin & { name: string; place: boolean }, slug: string) {
-    if (busy) return;
-    setArea(slug);
-    setDest(next);
+  async function plan() {
+    const { from, dest } = latest.current;
+    const mine = ++latest.current.route;
     setRoute(null);
+    if (!from || !dest) return setRouting(false);
     setError(null);
-    setBusy("location");
-    const found = await findMe();
-    if ("error" in found) {
-      setBusy(null);
-      return setError(found.error);
-    }
-    setMe(found.fix);
-    setBusy("route");
-    const way = await findRoute(found.fix, next);
-    setBusy(null);
+    setRouting(true);
+    const way = await findRoute(from, dest);
+    if (mine !== latest.current.route) return;
+    setRouting(false);
     if ("error" in way) return setError(way.error);
     setRoute(way.route);
     setMinutes(suggestMinutes(way.route.seconds));
   }
 
+  function chooseFrom(next: Start | null) {
+    latest.current.search++; // a search for the phone's location no longer matters
+    latest.current.from = next;
+    setLocating(false);
+    setError(null);
+    setFrom(next);
+    void plan();
+  }
+
+  async function locate() {
+    const mine = ++latest.current.search;
+    setLocating(true);
+    setError(null);
+    const found = await findMe();
+    if (mine !== latest.current.search) return;
+    if ("fix" in found) return chooseFrom({ ...found.fix, fix: found.fix, name: HERE, place: true, area: nearestArea(areas, found.fix)?.slug ?? "" });
+    setLocating(false);
+    setTarget("from");
+    setError(found.error);
+  }
+
+  function chooseDest(next: Spot | null) {
+    latest.current.dest = next;
+    setDest(next);
+    setError(null);
+    void plan();
+    if (next && !latest.current.from && !locating) void locate();
+  }
+
   function pickOnMap(p: Pin) {
     const near = nearestArea(areas, p);
     if (!near) return setError("Choose a place in or around Kochi.");
-    void choose({ ...p, name: PIN_NAME, place: true }, near.slug);
+    const spot: Spot = { lat: p.lat, lng: p.lng, name: PIN_NAME, place: true, area: near.slug };
+    setTaps((n) => n + 1);
+    if (target === "to") return chooseDest(spot);
+    chooseFrom(spot);
+    if (!latest.current.dest) setTarget("to");
   }
 
   async function start(shared: boolean) {
-    if (!dest || !route || !me || busy) return;
-    setBusy("start");
+    if (!dest || !route || !from || starting) return;
+    setStarting(true);
     const at = Date.now();
-    const near = areas.find((a) => a.slug === area);
+    const near = areas.find((a) => a.slug === dest.area);
     const walk: Walk = {
       to: dest.name === PIN_NAME && near ? near.name : dest.name,
       dest: { lat: dest.lat, lng: dest.lng },
       route,
       startedAt: at,
       eta: at + minutes * 60_000,
-      pos: me,
-      trail: [[me.lng, me.lat]],
+      // A typed start is not where the phone is: followers wait for the real location.
+      pos: from.fix ?? null,
+      trail: from.fix ? [[from.lng, from.lat]] : [],
       offSince: null,
       okUntil: 0,
       question: null,
@@ -89,58 +141,89 @@ function Plan({ areas }: { areas: WalkArea[] }) {
     };
     const made = shared ? await createShare(walk) : null;
     if (made && "error" in made) toast(made.error, "error");
+    if (made && "share" in made) {
+      const mine = chosen ? null : await apiFetch<Accounts>("/api/me/contacts", { cache: "no-store" });
+      const to = chosen ?? (mine?.ok ? mine.data.contacts.map((c) => c.id) : []);
+      if (to.length) {
+        const result = await sendWalkTo(to, `${made.share.id}.${made.share.key}`);
+        if ("error" in result) toast(result.error, "error");
+        else toast(`Your live link was sent to ${result.sent} trusted accounts.`);
+      }
+    }
     setSignal({ location: "ok", unsent: false });
     setWalk(made && "share" in made ? { ...walk, share: made.share } : walk);
     window.scrollTo({ top: 0 });
   }
 
   const risky = route ? areas.filter((a) => (a.level === "HIGH" || a.level === "CRITICAL") && alongRoute(a, route.points).off <= a.radius) : [];
+  const byArea = (slug: string): Spot | null => {
+    const a = areas.find((x) => x.slug === slug);
+    return a ? { lat: a.lat, lng: a.lng, name: a.name, place: false, area: slug } : null;
+  };
+  const shownName = (s: Spot | null) => (s?.place ? (s.name === HERE || s.name === PIN_NAME ? t(s.name) : s.name) : null);
+  const tab = "btn min-h-12 min-w-min flex-1";
   return (
     <div className={FRAME}>
-      <WalkMap areas={areas} dest={dest} route={route?.points} straight={route?.straight} me={me} meLabel="Your location" onPick={pickOnMap} />
+      <WalkMap areas={areas} dest={dest} route={route?.points} straight={route?.straight} me={from} meLabel={from?.fix ? "Your location" : "Starting point"} onPick={pickOnMap} />
       <div className="min-w-0 space-y-3">
         <section aria-labelledby="walk-plan" className="card space-y-4 p-3 sm:p-4">
           <h2 id="walk-plan" className="card-title text-ink">
             Where are you walking to?
           </h2>
-          <div>
+          <div onFocus={() => setTarget("to")}>
             <LocationField
+              key={`to-${taps}`}
               id="walk-to"
               label="Destination"
               areas={areas}
-              area={area}
-              place={dest?.place ? dest.name : null}
-              onArea={(slug) => {
-                const a = areas.find((x) => x.slug === slug);
-                if (a) void choose({ lat: a.lat, lng: a.lng, name: a.name, place: false }, slug);
-              }}
-              onPlace={(p) => void choose({ lat: p.lat, lng: p.lng, name: p.name, place: true }, p.area)}
-              onClear={() => {
-                setArea("");
-                setDest(null);
-                setRoute(null);
-              }}
+              area={dest?.area ?? ""}
+              place={shownName(dest)}
+              onArea={(slug) => chooseDest(byArea(slug))}
+              onPlace={(p) => chooseDest({ ...p, place: true })}
+              onClear={() => chooseDest(null)}
             />
-            <p className="mt-1.5 text-sm text-muted">Or tap the map. Your phone then asks for your location, to find the way.</p>
+          </div>
+          <div className="space-y-2">
+            <div onFocus={() => setTarget("from")}>
+              <LocationField
+                key={`from-${taps}`}
+                id="walk-from"
+                label="Starting point"
+                areas={areas}
+                area={from?.area ?? ""}
+                place={shownName(from)}
+                onArea={(slug) => chooseFrom(byArea(slug))}
+                onPlace={(p) => chooseFrom({ ...p, place: true })}
+                onClear={() => chooseFrom(null)}
+              />
+            </div>
+            {!from?.fix && (
+              <button type="button" onClick={() => void locate()} disabled={locating} className="btn btn-secondary w-full">
+                <LocateFixed aria-hidden className="size-5" /> {locating ? "Finding your location…" : "Use my current location"}
+              </button>
+            )}
+          </div>
+          <div role="group" aria-label="A tap on the map sets" className="space-y-1.5">
+            <p className="text-sm text-muted">Or tap the map. A tap sets:</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" data-target="to" aria-pressed={target === "to"} onClick={() => setTarget("to")} className={`${tab} ${target === "to" ? "btn-primary" : "btn-secondary"}`}>
+                Destination
+              </button>
+              <button type="button" data-target="from" aria-pressed={target === "from"} onClick={() => setTarget("from")} className={`${tab} ${target === "from" ? "btn-primary" : "btn-secondary"}`}>
+                Starting point
+              </button>
+            </div>
           </div>
 
-          <div role="status">
-            {busy === "location" && <p className="font-semibold">Finding your location…</p>}
-            {busy === "route" && <p className="font-semibold">Finding the walking route…</p>}
-          </div>
+          <div role="status">{routing && <p className="font-semibold">Finding the walking route…</p>}</div>
           {error && (
-            <div className="space-y-2">
+            <div className="space-y-1">
               <p role="alert" className="field-error">
                 {error}
               </p>
-              {dest && (
-                <button type="button" onClick={() => void choose(dest, area)} className="btn btn-secondary w-full">
-                  Try again
-                </button>
-              )}
+              {!from && <p className="text-base text-muted">You can also type your starting point, or tap it on the map.</p>}
             </div>
           )}
-
           {route && (
             <>
               <p className="tile tone-blue p-3 text-lg font-bold text-ink">{`${showDistance(route.metres)}, about ${Math.max(1, Math.round(route.seconds / 60))} minutes on foot`}</p>
@@ -177,16 +260,24 @@ function Plan({ areas }: { areas: WalkArea[] }) {
                 </div>
               </div>
               <div className="space-y-2">
-                <button type="button" onClick={() => void start(true)} disabled={busy !== null} className="btn btn-primary min-h-14 w-full text-lg">
+                <button type="button" onClick={() => void start(true)} disabled={starting} className="btn btn-primary min-h-14 w-full text-lg">
                   <Share2 aria-hidden className="size-5" /> Start and share my live location
                 </button>
-                <button type="button" onClick={() => void start(false)} disabled={busy !== null} className="btn btn-secondary w-full">
+                <button type="button" onClick={() => void start(false)} disabled={starting} className="btn btn-secondary w-full">
                   Start without sharing
                 </button>
-                <p className="text-sm text-muted">Sharing makes a private link. Only people you send it to can follow you. Your location is encrypted, so we cannot read it.</p>
+                <p className="text-sm text-muted">Sharing makes a private link. Only people you send it to can follow you.</p>
               </div>
             </>
           )}
+        </section>
+        <section aria-labelledby="walk-people" id="contacts" className="card space-y-3 p-3 sm:p-4">
+          <h2 id="walk-people" className="card-title text-ink">
+            Trusted contacts
+          </h2>
+          <TrustedAccounts next="/walk" chosen={chosen} onChosen={setChosen} />
+          <h3 className="font-semibold text-ink">Phone numbers for WhatsApp and SMS</h3>
+          <PhoneContacts />
         </section>
         <section aria-labelledby="walk-how" className="card p-3 sm:p-4">
           <h2 id="walk-how" className="card-title text-ink">
@@ -197,7 +288,7 @@ function Plan({ areas }: { areas: WalkArea[] }) {
             <li>You are asked if you arrived when the timer ends.</li>
             <li>If you do not answer within 60 seconds, your followers see a warning on the live page.</li>
             <li>Keep this page open and the screen on. With a locked phone your location stops updating.</li>
-            <li>Nobody is called or messaged automatically.</li>
+            <li>112 is never called automatically.</li>
           </ul>
         </section>
       </div>
@@ -223,6 +314,11 @@ function Active({ walk, areas }: { walk: Walk; areas: WalkArea[] }) {
   const left = walk.pos ? alongRoute(walk.pos, walk.route.points).left : walk.route.metres;
   const old = walk.pos === null || now - walk.pos.time > 60_000;
   const [sure, setSure] = useState(false);
+  const toast = useToast();
+  async function safe() {
+    if (await endSos()) changeWalk((w) => applyAnswer(w, "safe", Date.now()));
+    else toast("No connection. Please try again.", "error");
+  }
   const end = (how: "ARRIVED" | "STOPPED") => changeWalk((w) => ({ ...w, question: null, sos: false, ended: { how, at: Date.now(), told: false } }));
 
   return (
@@ -260,7 +356,7 @@ function Active({ walk, areas }: { walk: Walk; areas: WalkArea[] }) {
               )
             )}
             {walk.sos && (
-              <button type="button" onClick={() => changeWalk((w) => applyAnswer(w, "safe", Date.now()))} className="btn btn-primary min-h-14 w-full">
+              <button type="button" onClick={() => void safe()} className="btn btn-primary min-h-14 w-full">
                 I am safe now
               </button>
             )}
@@ -356,13 +452,14 @@ function Followers({ walk, unsent }: { walk: Walk; unsent: boolean }) {
         <h2 id="walk-share" className="card-title text-ink">
           Send your live link
         </h2>
-        <p className="text-base text-muted">Nobody sees it until you send it. Press send in WhatsApp or SMS.</p>
+        <p className="text-base text-muted">Only people you send it to can see it.</p>
       </div>
       {unsent && (
         <p role="alert" className="field-error">
           No connection. Your followers do not see your newest location.
         </p>
       )}
+      <SendToAccounts link={walk.share ? `${walk.share.id}.${walk.share.key}` : ""} />
       {contacts.length > 0 && (
         <ul className="space-y-2">
           {contacts.map((c) => (
@@ -401,8 +498,36 @@ function Followers({ walk, unsent }: { walk: Walk; unsent: boolean }) {
           Stop sharing
         </button>
       </div>
-      {contacts.length === 0 && <p className="text-sm text-muted">Add trusted contacts in Emergency SOS to send this with one tap.</p>}
+      {contacts.length === 0 && <p className="text-sm text-muted">Add phone numbers in your account to send this with one tap.</p>}
     </section>
+  );
+}
+
+/** The live link straight to the trusted CrimeWatch accounts. */
+function SendToAccounts({ link }: { link: string }) {
+  const { accounts } = useAccounts();
+  const toast = useToast();
+  const [state, setState] = useState<"ready" | "busy" | "sent">("ready");
+  if (!accounts || typeof accounts === "string" || accounts.contacts.length === 0) return null;
+  const { contacts } = accounts;
+
+  async function send() {
+    setState("busy");
+    const result = await sendWalkTo(contacts.map((c) => c.id), link);
+    setState("error" in result ? "ready" : "sent");
+    if ("error" in result) toast(result.error, "error");
+    else toast(`Your live link was sent to ${result.sent} trusted accounts.`);
+  }
+
+  return (
+    <div data-send-accounts className="space-y-2 rounded-2xl p-3 ring-1 ring-edge-strong">
+      <p data-i18n="raw" className="text-lg font-bold break-words">
+        {contacts.map((c) => c.label).join(", ")}
+      </p>
+      <button type="button" onClick={() => void send()} disabled={state === "busy"} className="btn btn-primary w-full">
+        {state === "sent" ? <Check aria-hidden className="size-[18px]" /> : <Send aria-hidden className="size-[18px]" />} {state === "sent" ? "Send again" : "Send to my trusted accounts"}
+      </button>
+    </div>
   );
 }
 

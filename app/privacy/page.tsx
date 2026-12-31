@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy notice"
-      updated="30 December 2026"
+      updated="31 December 2026"
       intro={<p>We collect as little as we need to run a moderated awareness platform, and we never show your identity publicly.</p>}
     >
       <InfoSection id="collect" title="What we collect">
@@ -32,7 +32,10 @@ export default function PrivacyPage() {
             <strong>Nearby alerts (Android app, optional):</strong> if you turn them on, your phone uses your location, also when the app is closed, to notice when you come near an area. This happens on your phone. We send it the texts for all areas and never receive your location. You can turn this off in the app at any time.
           </li>
           <li>
-            <strong>Emergency SOS (optional):</strong> your location and your trusted contacts stay on your device and are never sent to us. When you share your location, it goes through WhatsApp or SMS to the people you choose.
+            <strong>Emergency SOS (optional):</strong> when you press SOS, your location goes to us until you end it. With your name, email and phone number from your account, it is shown to our admin and police accounts. The accounts you chose as trusted contacts see it too, without your email. We delete SOS alerts after 30 days. Phone numbers you add for WhatsApp and SMS stay on your device.
+          </li>
+          <li>
+            <strong>Trusted contacts (optional):</strong> we store which accounts you choose. They are told your name, and can take themselves off your list. If you send a live walk to them, we keep its link for up to 12 hours, so in that case we could read it.
           </li>
           <li>
             <strong>Walk With Me (optional):</strong> to find the way, your starting point and destination pass through our server to the FOSSGIS route service, without your name or IP address. We do not save them.
@@ -80,7 +83,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Police viewers:</strong> only reports a moderator has referred, in their edited form, with the approximate pin if there is one. They also see how many reports are waiting, but not
-            what they say. Never your name, alias, email, contact details or tracking code.
+            what they say. Never your name, alias, email, contact details or tracking code. Only when you press SOS do they see who you are.
           </li>
         </ul>
       </InfoSection>

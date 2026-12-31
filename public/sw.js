@@ -14,6 +14,8 @@ self.addEventListener("push", (e) => {
       body: m.body || "",
       tag: m.tag || "crimewatch",
       renotify: true,
+      // An SOS stays on the screen until somebody looks at it.
+      ...(String(m.tag).startsWith("sos-") && { requireInteraction: true, vibrate: [600, 200, 600, 200, 600, 200, 1000] }),
       icon: "/icons/icon-192.png",
       badge: "/icons/badge-96.png",
       data: { url: m.url || "/" },

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cleanPhone } from "@/lib/sos";
 
 /** Shared zod schemas. Imported by both Route Handlers and client forms. */
 
@@ -36,6 +37,23 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export const profileSchema = z.object({
   name: nameSchema,
 });
+
+/** Empty, or a mobile number; becomes digits with the country code. */
+export const phoneSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .max(24)
+    .transform((v, ctx) => {
+      if (!v) return "";
+      const phone = cleanPhone(v);
+      if (!phone) ctx.addIssue({ code: "custom", message: "Enter a mobile number with 10 digits, or with the country code, such as +971." });
+      return phone ?? z.NEVER;
+    }),
+});
+
+/** Location of the phone, with its accuracy in metres. */
+export const spotSchema = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), acc: z.number().min(0).max(1_000_000) });
 
 export const nicknameSchema = z.object({
   nickname: z

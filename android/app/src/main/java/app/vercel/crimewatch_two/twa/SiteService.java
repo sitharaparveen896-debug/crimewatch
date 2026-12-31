@@ -12,12 +12,15 @@ public final class SiteService extends DelegationService {
     public void onCreate() {
         super.onCreate();
         registerExtraCommandHandler(new LocationDelegationExtraCommandHandler());
+        // Notifications may have been allowed on the site a moment ago.
+        SosNotice.show(getApplicationContext());
     }
 
-    /** Notifications about an area get the colour and sound of its concern level; all others stay as they are. */
+    /** An SOS gets a siren. Notifications about an area get the colour and sound of its concern level; all others stay as they are. */
     @SuppressLint("MissingPermission") // the library checks that notifications are allowed
     @Override
     public boolean onNotifyNotificationWithChannel(String platformTag, int platformId, Notification notification, String channelName) {
+        if (SosAlarm.isSos(platformTag) && SosAlarm.show(getApplicationContext(), platformTag, platformId, notification)) return true;
         return Nearby.tellFromSite(getApplicationContext(), platformTag) || super.onNotifyNotificationWithChannel(platformTag, platformId, notification, channelName);
     }
 }

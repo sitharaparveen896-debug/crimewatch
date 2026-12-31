@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sos_title">आपातकालीन SOS</string>
-    <string name="sos_text">मदद के लिए SOS दबाएँ। आपकी पुष्टि के बिना न कॉल होगी, न कुछ भेजा जाएगा।</string>
+    <string name="sos_text">SOS दबाते ही पुलिस और एडमिन को आपका स्थान भेजा जाएगा।</string>
     <string name="sos_call">112 पर कॉल करें</string>
     <string name="sos_walk">मेरे साथ चलें</string>
     <string name="sos_channel">SOS बटन</string>
     <string name="sos_channel_about">SOS बटन को सूचना पट्टी में रखता है।</string>
+    <string name="sos_alarm">दूसरों के SOS</string>
+    <string name="sos_alarm_about">किसी के SOS दबाने पर सायरन</string>
+    <string name="sos_allow">सूचना पट्टी में SOS बटन रखने के लिए अगली स्क्रीन पर CrimeWatch की सूचनाओं की अनुमति दें।</string>
 </resources>

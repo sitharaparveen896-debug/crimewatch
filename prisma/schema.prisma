@@ -41,6 +41,70 @@ model User {
   referrals Referral[] @relation("ReferredBy")
   auditLogs AuditLog[]
   picture   ProfilePicture?
+  /// Optional. Shown only to staff and trusted contacts, and only with an SOS alert.
+  phone     String?
+
+  contacts    TrustedContact[] @relation("ContactOwner")
+  contactOf   TrustedContact[] @relation("ContactPerson")
+  sosAlerts   SosAlert[]       @relation("SosSender")
+  sosHandled  SosAlert[]       @relation("SosHandler")
+  walkNotices WalkNotice[]
+}
+
+/// An account somebody chose as a trusted contact (lib/contacts.ts). The label is what the
+/// owner typed or picked, so an email address never reveals the nickname behind it.
+model TrustedContact {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation("ContactOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  contactId String
+  contact   User     @relation("ContactPerson", fields: [contactId], references: [id], onDelete: Cascade)
+  label     String
+  /// The chosen person took themselves off the list; they cannot be added again.
+  blocked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([ownerId, label])
+  @@index([contactId])
+}
+
+/// One press of the SOS button (lib/sos-alerts.ts). Deleted after 30 days.
+model SosAlert {
+  id          String    @id
+  /// Keyed hash of the token that lets the phone send its location or cancel
+  tokenHash   String
+  /// Null when nobody was signed in
+  userId      String?
+  user        User?     @relation("SosSender", fields: [userId], references: [id], onDelete: SetNull)
+  lat         Float?
+  lng         Float?
+  accuracy    Int?
+  locatedAt   DateTime?
+  /// OPEN | RESPONDING | CLOSED | CANCELLED
+  status      String    @default("OPEN")
+  handledById String?
+  handledBy   User?     @relation("SosHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  notifiedAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+/// A live walk link sent to a trusted contact's account. Rows expire.
+model WalkNotice {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromName  String
+  /// "id.key" of the live link
+  link      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 /// Optional picture, shown only to the account holder (lib/profile-picture.ts).

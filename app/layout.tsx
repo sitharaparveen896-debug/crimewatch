@@ -15,6 +15,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Assistant } from "@/components/assistant/Assistant";
 import { SosButton } from "@/components/sos/SosButton";
+import { StaffWatch } from "@/components/sos/StaffWatch";
 import { WalkKeeper } from "@/components/walk/WalkKeeper";
 import { NearbyWatcher } from "@/components/nearby/NearbyWatcher";
 import { LanguageBoot, LanguageEffects } from "@/components/layout/LanguageSwitcher";
@@ -65,6 +66,9 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
           <BottomNav />
           <Assistant />
           <SosButton />
+          <Suspense fallback={null}>
+            <StaffWatch />
+          </Suspense>
           <WalkKeeper />
           <NearbyWatcher />
           <Suspense fallback={null}>

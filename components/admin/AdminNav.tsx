@@ -9,6 +9,7 @@ const MAIN = [
   { href: "/admin", label: "Home", exact: true },
   { href: "/admin/queue", label: "Reports" },
   { href: "/admin/flags", label: "Flags" },
+  { href: "/sos", label: "SOS alerts" },
 ];
 const MORE = [
   { href: "/admin/alerts", label: "Alerts" },

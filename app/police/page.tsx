@@ -31,6 +31,9 @@ export default async function PolicePage({ searchParams }: PageProps<"/police">)
           evidence.
         </p>
       </div>
+      <Link href="/sos" className="btn min-h-14 w-full bg-[#d3121f] text-lg text-white hover:bg-[#a50d18] sm:w-auto">
+        SOS alerts
+      </Link>
       {overview.awaitingReview > 0 && (
         <p className="rounded-xl bg-tint px-3 py-2 text-sm text-ink ring-1 ring-edge">
           <strong>{overview.awaitingReview}</strong> new report{overview.awaitingReview === 1 ? " is" : "s are"} waiting for a moderator. A report appears here once a moderator refers it.

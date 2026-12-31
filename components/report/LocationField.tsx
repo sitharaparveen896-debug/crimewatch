@@ -127,7 +127,12 @@ export function LocationField({ id, label, areas, area, place, error, onArea, on
       ref={root}
       className="min-w-0 scroll-mt-20"
       onBlur={(e) => {
-        if (!root.current?.contains(e.relatedTarget)) setOpen(false);
+        if (root.current?.contains(e.relatedTarget)) return;
+        setOpen(false);
+        // Typed in full but not tapped in the list: the same choice.
+        const name = (i: Item) => (i.kind === "area" ? [i.area.name, t(i.area.name)] : [i.label, i.place.name]);
+        const same = q && items.find((i) => name(i).some((n) => n.toLowerCase() === q.toLowerCase()));
+        if (same) choose(same);
       }}
     >
       <label htmlFor={id} className="label">

@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
  * Append-only audit log (Section 9 rule 7, FR-33). This module only ever
  * creates rows; no code path updates or deletes AuditLog entries.
  */
-export type AuditTarget = "REPORT" | "COMMENT" | "FLAG" | "ALERT" | "AREA" | "CATEGORY" | "TIP" | "USER" | "REFERRAL" | "SETTING" | "INSIGHT";
+export type AuditTarget = "REPORT" | "COMMENT" | "FLAG" | "ALERT" | "AREA" | "CATEGORY" | "TIP" | "USER" | "REFERRAL" | "SETTING" | "INSIGHT" | "SOS";
 
 export interface AuditEntry {
   actorId: string | null;

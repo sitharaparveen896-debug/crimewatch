@@ -1,5 +1,7 @@
 import "server-only";
+import { contactIds } from "@/lib/contacts";
 import { db } from "@/lib/db";
+import { nearestArea } from "@/lib/pin";
 import type { Prisma } from "@prisma/client";
 import type { Role } from "@/lib/constants";
 import { translatorFor } from "@/lib/i18n/server";
@@ -117,6 +119,29 @@ export function pushNewReport(reportId: string): Promise<void> {
     const report = await db.report.findUnique({ where: { id: reportId }, select: { area: { select: { name: true } } } });
     if (report) await send(toRole("ADMIN"), { title: `New report in ${report.area.name}`, body: "A report is waiting for review.", url: `/admin/queue/${reportId}`, tag: `new-${reportId}` });
   });
+}
+
+/** SOS: rings on the phones of all staff, and of the accounts the person trusts. */
+export function pushSos(id: string): Promise<void> {
+  return quietly(async () => {
+    const view = await db.sosAlert.findFirst({ where: { id, status: { in: ["OPEN", "RESPONDING"] } }, select: { userId: true, lat: true, lng: true, user: { select: { name: true } } } });
+    if (!view) return;
+    const areas = await db.area.findMany({ where: { isActive: true }, select: { name: true, latitude: true, longitude: true } });
+    const near = view.lat !== null && view.lng !== null ? nearestArea(areas.map((a) => ({ name: a.name, lat: a.latitude, lng: a.longitude })), { lat: view.lat, lng: view.lng }) : null;
+    const where = near ? `Near ${near.name}. Open to see the exact location.` : view.lat !== null ? "Open to see the exact location." : "The location is not known yet. Open to follow it.";
+    const m = { title: `SOS: ${view.user?.name ?? "Person without an account"}`, body: where, url: `/sos/${id}`, tag: `sos-${id}`, urgent: true };
+    const contacts = view.userId ? await contactIds(view.userId) : [];
+    await Promise.all([send(loggedIn({ role: { in: ["ADMIN", "POLICE"] } }), m), contacts.length ? send(loggedIn({ id: { in: contacts }, role: "USER" }), m) : null]);
+  });
+}
+
+export function pushWalk(userIds: string[], name: string, link: string): Promise<void> {
+  return quietly(() => send(loggedIn({ id: { in: userIds } }), { title: `${name} is walking`, body: "Open to follow the walk live.", url: `/walk/live#${link}`, tag: `walk-${link.slice(0, 22)}`, urgent: true }));
+}
+
+/** Somebody chose this account as a trusted contact. */
+export function pushChosen(userId: string, name: string): Promise<void> {
+  return quietly(() => send(loggedIn({ id: userId }), { title: `${name} chose you as a trusted contact`, body: "You are told when they press SOS or share a walk.", url: "/profile#contacts", tag: "contact" }));
 }
 
 export function pushReferral(referralId: string): Promise<void> {

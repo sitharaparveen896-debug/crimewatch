@@ -2,9 +2,12 @@
 <resources>
     <string name="sos_label" translatable="false">SOS</string>
     <string name="sos_title">Emergency SOS</string>
-    <string name="sos_text">Tap SOS for help. Nothing is called or sent until you confirm it.</string>
+    <string name="sos_text">Tap SOS to alert the police and admins with your location.</string>
     <string name="sos_call">Call 112</string>
     <string name="sos_walk">Walk With Me</string>
     <string name="sos_channel">SOS button</string>
     <string name="sos_channel_about">Keeps the SOS button in the notification bar.</string>
+    <string name="sos_alarm">SOS from other people</string>
+    <string name="sos_alarm_about">A siren when somebody presses SOS</string>
+    <string name="sos_allow">To keep the SOS button in your notification bar, allow notifications for CrimeWatch on the next screen.</string>
 </resources>

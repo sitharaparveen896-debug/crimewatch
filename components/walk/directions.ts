@@ -15,13 +15,16 @@ const NOT_FOUND = "Your location could not be found. Turn on Location in your ph
 
 export const toFix = (p: GeolocationPosition): Fix => ({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.max(1, Math.round(p.coords.accuracy)), time: Date.now() });
 
-export function findMe(): Promise<{ fix: Fix } | { error: string }> {
-  return new Promise((done) => {
-    if (!("geolocation" in navigator)) return done({ error: "This browser cannot share a location." });
-    navigator.geolocation.getCurrentPosition(
-      (p) => done({ fix: toFix(p) }),
-      (e) => done({ error: e.code === e.PERMISSION_DENIED ? LOCATION_OFF : NOT_FOUND }),
-      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 10_000 },
-    );
-  });
+const ask = (options: PositionOptions) => new Promise<Fix | "denied" | "failed">((done) => navigator.geolocation.getCurrentPosition((p) => done(toFix(p)), (e) => done(e.code === e.PERMISSION_DENIED ? "denied" : "failed"), options));
+
+/** The exact location, else a rough one. Always ends, also when the phone's question is never answered. */
+export async function findMe(): Promise<{ fix: Fix } | { error: string }> {
+  if (!("geolocation" in navigator)) return { error: "This browser cannot share a location." };
+  const search = async () => {
+    const exact = await ask({ enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 });
+    return exact === "failed" ? ask({ enableHighAccuracy: false, timeout: 8_000, maximumAge: 5 * 60_000 }) : exact;
+  };
+  const found = await Promise.race([search(), new Promise<"failed">((done) => setTimeout(() => done("failed"), 25_000))]);
+  if (typeof found === "object") return { fix: found };
+  return { error: found === "denied" ? LOCATION_OFF : NOT_FOUND };
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { SessionUser } from "@/lib/session";
 import { getActiveAlerts } from "@/lib/queries/alerts";
+import { listSos, sosForContact } from "@/lib/sos-alerts";
 
 export interface NotificationItem {
   id: string;
@@ -63,8 +64,22 @@ export async function getNotifications(user: SessionUser | null): Promise<Notifi
     return [];
   };
 
-  const [mine, alerts] = await Promise.all([own(), getActiveAlerts({ limit: 5 })]);
-  return [...mine, ...alerts.map((a) => ({ id: `alert-${a.id}`, title: `Safety alert: ${a.area?.name ?? "city-wide"}`, text: a.title, href: "/alerts", at: a.startsAt.toISOString() }))]
+  /** SOS alerts and live walks that were sent to this person. */
+  const urgent = async (): Promise<NotificationItem[]> => {
+    if (!user) return [];
+    const staff = user.role === "ADMIN" || user.role === "POLICE";
+    const [sos, walks] = await Promise.all([
+      staff ? listSos(false) : sosForContact(user.id),
+      db.walkNotice.findMany({ where: { userId: user.id, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, take: 5 }),
+    ]);
+    return [
+      ...sos.map((s) => ({ id: `sos-${s.id}`, title: `SOS: ${s.person?.name ?? "Person without an account"}`, text: s.status === "CANCELLED" ? "They said they are safe." : "Open to see the exact location.", href: `/sos/${s.id}`, at: s.at })),
+      ...walks.map((w) => ({ id: `walk-${w.id}`, title: `${w.fromName} is walking`, text: "Open to follow the walk live.", href: `/walk/live#${w.link}`, at: w.createdAt.toISOString() })),
+    ];
+  };
+
+  const [mine, sent, alerts] = await Promise.all([own(), urgent(), getActiveAlerts({ limit: 5 })]);
+  return [...sent, ...mine, ...alerts.map((a) => ({ id: `alert-${a.id}`, title: `Safety alert: ${a.area?.name ?? "city-wide"}`, text: a.title, href: "/alerts", at: a.startsAt.toISOString() }))]
     .sort((a, b) => b.at.localeCompare(a.at))
     .slice(0, 15);
 }

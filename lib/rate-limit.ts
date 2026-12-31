@@ -48,6 +48,14 @@ export const RATE_RULES = {
   safetyText: { limit: 1, windowMs: 30 * 60 * 1000 },
   safetyTextDay: { limit: 100, windowMs: 24 * 60 * 60 * 1000 },
   resubmit: { limit: 5, windowMs: 60 * 60 * 1000 },
+  /** SOS: generous for people with an account; guests also share one cap, because their address can be forged. */
+  sos: { limit: 10, windowMs: 60 * 60 * 1000 },
+  sosGuest: { limit: 5, windowMs: 60 * 60 * 1000 },
+  sosGuestGlobal: { limit: 60, windowMs: 60 * 60 * 1000 },
+  sosUpdate: { limit: 150, windowMs: 10 * 60 * 1000 },
+  contactSearch: { limit: 60, windowMs: 10 * 60 * 1000 },
+  contactAdd: { limit: 20, windowMs: 24 * 60 * 60 * 1000 },
+  contactWalk: { limit: 20, windowMs: 60 * 60 * 1000 },
   /** Walk With Me: sharing a walk, and looking up a walking route. */
   walk: { limit: 20, windowMs: 60 * 60 * 1000 },
   walkGlobal: { limit: 1000, windowMs: 60 * 60 * 1000 },

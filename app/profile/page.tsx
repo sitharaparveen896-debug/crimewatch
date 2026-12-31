@@ -9,7 +9,11 @@ import { EmailForm, PasswordForm } from "@/components/profile/LoginDetailsForms"
 import { PictureForm } from "@/components/profile/PictureForm";
 import { ProfileNameForm } from "@/components/profile/ProfileNameForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { PhoneContacts } from "@/components/contacts/PhoneContacts";
+import { TrustedAccounts } from "@/components/contacts/TrustedAccounts";
+import { db } from "@/lib/db";
 import { getPictureUrl } from "@/lib/profile-picture";
+import { showPhone } from "@/lib/sos";
 import { getMyReports } from "@/lib/queries/my-reports";
 import { PUBLIC_STATUSES, type ReportStatus } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
@@ -20,7 +24,8 @@ export const metadata: Metadata = { title: "My account" };
 const ROLE_LABEL = { USER: "Citizen", ADMIN: "Admin / moderator", POLICE: "Police viewer" } as const;
 
 async function ProfileContent({ user }: { user: SessionUser }) {
-  const [reports, picture] = await Promise.all([getMyReports(user.id), getPictureUrl(user.id)]);
+  const [reports, picture, me] = await Promise.all([getMyReports(user.id), getPictureUrl(user.id), db.user.findUnique({ where: { id: user.id }, select: { phone: true } })]);
+  const phone = me?.phone ? showPhone(me.phone) : "";
 
   return (
     <div className="space-y-6">
@@ -61,7 +66,15 @@ async function ProfileContent({ user }: { user: SessionUser }) {
         <Setting title="Names">
           <ProfileNameForm kind="nickname" value={user.alias} />
           <ProfileNameForm kind="name" value={user.name} />
+          <ProfileNameForm kind="phone" value={phone} />
         </Setting>
+        <div id="contacts" className="scroll-mt-24">
+          <Setting title="Trusted contacts">
+            <TrustedAccounts next="/profile" />
+            <h4 className="font-semibold text-ink">Phone numbers for WhatsApp and SMS</h4>
+            <PhoneContacts />
+          </Setting>
+        </div>
         <Setting title="Email">
           <EmailForm current={user.email} />
         </Setting>
